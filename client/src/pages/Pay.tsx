@@ -19,11 +19,10 @@ export default function Pay() {
 
     const params = new URLSearchParams(searchString);
     const urlOrderId = params.get('orderId');
-    const urlAmount = params.get('amount');
     const urlRzpOrderId = params.get('razorpayOrderId');
 
     const [pageOrderId, setPageOrderId] = useState(urlOrderId || "");
-    const [pageAmount, setPageAmount] = useState(urlAmount || "");
+    const [pageAmount, setPageAmount] = useState("");
     const [pageRzpOrderId, setPageRzpOrderId] = useState(urlRzpOrderId || "");
     const [pageRzpKeyId, setPageRzpKeyId] = useState("");
 
@@ -38,30 +37,32 @@ export default function Pay() {
         return () => { try { document.body.removeChild(script); } catch(e) {} };
     }, []);
 
-    // Auto-fetch key_id when we already have orderId + amount from URL (coming from Orders page)
+    // Auto-fetch order details & amount directly from server when orderId is provided
     useEffect(() => {
-        if (urlOrderId && urlAmount && !pageRzpKeyId) {
-            fetchRazorpayOrder(urlOrderId, Number(urlAmount));
+        if (urlOrderId && !pageRzpKeyId) {
+            fetchRazorpayOrder(urlOrderId);
         }
-    }, [urlOrderId, urlAmount]);
+    }, [urlOrderId]);
 
-    const fetchRazorpayOrder = async (orderId: string, amount: number) => {
+    const fetchRazorpayOrder = async (orderId: string) => {
         setIsProcessing(true);
         try {
             const res = await fetch('https://zsevqsmpvgoipwlhzjoy.supabase.co/functions/v1/create-razorpay-order', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
-                    amount: amount,
                     service_name: 'SAGEDO Service',
                     order_id: orderId
                 })
             });
             const data = await res.json();
-            if (res.ok && data.razorpay_order_id) {
+            if (res.ok && (data.razorpay_order_id || data.id)) {
                 setPageOrderId(orderId);
-                setPageAmount(amount.toString());
-                setPageRzpOrderId(data.razorpay_order_id);
+                const returnedAmount = data.amount != null 
+                    ? String(data.amount) 
+                    : (data.amount_paise ? String(data.amount_paise / 100) : "0");
+                setPageAmount(returnedAmount);
+                setPageRzpOrderId(data.razorpay_order_id || data.id);
                 setPageRzpKeyId(data.key_id);
             } else {
                 toast({ title: "Error", description: data.error || "Failed to initialize payment", variant: "destructive" });
@@ -74,9 +75,8 @@ export default function Pay() {
     };
 
     const handleLookup = async () => {
-        if (!lookupId) return;
-        await fetchRazorpayOrder(lookupId, 0);
-        setPageOrderId(lookupId);
+        if (!lookupId.trim()) return;
+        await fetchRazorpayOrder(lookupId.trim());
     };
 
     const handlePayment = async () => {
