@@ -1,4 +1,5 @@
 import { Resend } from 'resend';
+import { CONTACT } from '@shared/contact';
 
 // Initialize Resend with API key
 // MOCK: If no key, create a dummy object to safely log emails without crashing
@@ -98,8 +99,8 @@ export async function sendOrderConfirmationEmail(data: OrderEmailData) {
       </p>
       
       <p style="margin-top: 32px; color: #94a3b8; font-size: 14px;">
-        — The SAGE DO AI Crew 🤖<br>
-        WhatsApp: +91 7018709291
+        — The ${CONTACT.brandName} AI Crew 🤖<br>
+        WhatsApp: ${CONTACT.phone}
       </p>
     </div>
   `;
@@ -439,8 +440,8 @@ export async function sendWelcomeEmail(email: string, name: string) {
           </div>
           
           <p style="margin-top: 32px; color: #94a3b8; font-size: 14px;">
-            Questions? WhatsApp us: <strong>+91 7018709291</strong>
-            <br>— The SAGE DO AI Crew
+            Questions? WhatsApp us: <strong>${CONTACT.phone}</strong>
+            <br>— The ${CONTACT.brandName} AI Crew
           </p>
         </div>
       `,
