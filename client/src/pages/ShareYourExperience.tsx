@@ -543,7 +543,7 @@ export default function ShareYourExperience() {
                     <Input
                       value={userContact}
                       onChange={(e) => setUserContact(e.target.value)}
-                      placeholder="+91 XXXXX XXXXX (Leave if you want Mukul to personally review or offer custom terms)"
+                      placeholder="+91 98765 43210 (Leave if you want Mukul to personally review or offer custom terms)"
                       className="bg-neutral-950/60 border-neutral-800 focus:border-amber-500/60 text-white text-xs sm:text-sm h-10 rounded-xl"
                     />
                     <p className="text-[10px] text-neutral-500 mt-1">

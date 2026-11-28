@@ -2,6 +2,7 @@ import { Link } from "wouter";
 import { FeedbackDialog } from "./FeedbackDialog";
 import { Mail, Phone, MessageCircle } from "lucide-react";
 import { WhatsAppIcon, InstagramIcon, LinkedInIcon, YouTubeIcon, GooglePlayIcon } from "@/components/icons/PlatformIcons";
+import { CONTACT } from "@shared/contact";
 
 export default function Footer() {
   const currentYear = new Date().getFullYear();
@@ -56,8 +57,7 @@ export default function Footer() {
             </div>
 
             <div className="text-xs text-neutral-400/90 space-y-1 leading-relaxed">
-              <p><strong className="text-neutral-300">Registered Office:</strong> Himachal Pradesh, India</p>
-              <p><strong className="text-neutral-300">Operating Office:</strong> SCO-38, Mohali City Centre, Aerocity, Mohali, Punjab 140306</p>
+              <p><strong className="text-neutral-300">Office:</strong> {CONTACT.address}</p>
               <p className="flex flex-wrap items-center gap-1 pt-0.5">
                 <span className="text-neutral-300 font-medium">MSME (Udyam) Reg:</span>{' '}
                 <a
@@ -75,21 +75,21 @@ export default function Footer() {
             {/* Monochrome Social & Contact Icons - 44px on mobile */}
             <div className="flex items-center gap-2 sm:gap-1.5 pt-1 flex-wrap">
               <a
-                href="mailto:hello@sagedo.in"
+                href={`mailto:${CONTACT.email}`}
                 className="min-w-[44px] min-h-[44px] sm:min-w-0 sm:min-h-0 p-3 sm:p-1.5 flex items-center justify-center rounded-xl sm:rounded-lg bg-neutral-800/80 hover:bg-neutral-800 text-neutral-400 hover:text-white border border-neutral-700/40 hover:border-neutral-600 transition-colors"
-                title="Email hello@sagedo.in"
+                title={`Email ${CONTACT.email}`}
               >
                 <Mail className="w-4 h-4" />
               </a>
               <a
-                href="tel:+916284925684"
+                href={CONTACT.telHref}
                 className="min-w-[44px] min-h-[44px] sm:min-w-0 sm:min-h-0 p-3 sm:p-1.5 flex items-center justify-center rounded-xl sm:rounded-lg bg-neutral-800/80 hover:bg-neutral-800 text-neutral-400 hover:text-white border border-neutral-700/40 hover:border-neutral-600 transition-colors"
-                title="Phone +91-6284925684"
+                title={`Phone ${CONTACT.phone}`}
               >
                 <Phone className="w-4 h-4" />
               </a>
               <a
-                href="https://wa.me/916284925684"
+                href={CONTACT.whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 title="WhatsApp Direct"

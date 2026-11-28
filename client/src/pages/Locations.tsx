@@ -21,7 +21,7 @@ const metroHubs: LocationLink[] = [
   },
   {
     title: "Chandigarh Tri-City",
-    description: "Flagship engineering headquarters and AI agency services in Chandigarh, Mohali & Panchkula.",
+    description: "Regional AI & digital engineering hub serving Chandigarh, Mohali & Panchkula from SCO-38, Mohali City Centre.",
     href: "/digital-marketing-chandigarh.html",
     isExternalHtml: true,
     tag: "HQ Hub"

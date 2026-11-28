@@ -36,6 +36,7 @@ import { useState, useEffect, useRef } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Helmet } from "react-helmet-async";
 import { Gallery as GalleryType } from "@shared/schema";
+import { CONTACT } from "@shared/contact";
 import { samplePortfolio, sampleTestimonials } from "@/data/sampleData";
 
 function RevealSection({ children, className = "" }: { children: React.ReactNode; className?: string }) {
@@ -903,21 +904,21 @@ export default function About() {
                 <h3 className="text-base font-bold text-foreground uppercase tracking-wider text-primary">Direct Contact</h3>
                 <div className="space-y-1 text-neutral-300 text-sm">
                   <p className="flex items-center">
-                    <a href="tel:+916284925684" className="inline-flex items-center gap-2.5 py-2.5 min-h-[44px] hover:text-white transition-colors">
+                    <a href={CONTACT.telHref} className="inline-flex items-center gap-2.5 py-2.5 min-h-[44px] hover:text-white transition-colors">
                       <Phone className="w-4 h-4 text-emerald-400 shrink-0" />
-                      <span>+91 6284925684</span>
+                      <span>{CONTACT.phone}</span>
                     </a>
                   </p>
                   <p className="flex items-center">
-                    <a href="mailto:hello@sagedo.in" className="inline-flex items-center gap-2.5 py-2.5 min-h-[44px] hover:text-white transition-colors">
+                    <a href={`mailto:${CONTACT.email}`} className="inline-flex items-center gap-2.5 py-2.5 min-h-[44px] hover:text-white transition-colors">
                       <Mail className="w-4 h-4 text-blue-400 shrink-0" />
-                      <span>hello@sagedo.in</span>
+                      <span>{CONTACT.email}</span>
                     </a>
                   </p>
                   <p className="flex items-center">
-                    <a href="https://wa.me/916284925684" className="inline-flex items-center gap-2.5 py-2.5 min-h-[44px] hover:text-white transition-colors">
+                    <a href={CONTACT.whatsappUrl} className="inline-flex items-center gap-2.5 py-2.5 min-h-[44px] hover:text-white transition-colors">
                       <WhatsAppIcon className="w-4 h-4 text-[#25D366] shrink-0" />
-                      <span>+91 6284925684 (WhatsApp)</span>
+                      <span>{CONTACT.phone} (WhatsApp)</span>
                     </a>
                   </p>
                 </div>
@@ -926,10 +927,9 @@ export default function About() {
               <div className="space-y-4 md:border-l md:border-border/30 md:pl-8">
                 <h3 className="text-base font-bold text-foreground uppercase tracking-wider text-primary">Headquarters &amp; MSME</h3>
                 <div className="space-y-2 text-neutral-300 text-sm">
-                  <p className="font-semibold text-white">SAGEDO</p>
+                  <p className="font-semibold text-white">{CONTACT.brandName}</p>
                   <p className="text-xs text-neutral-400 leading-relaxed">
-                    SCO-38, Mohali City Centre, Aerocity<br />
-                    Mohali, Punjab 140306, India
+                    {CONTACT.address}
                   </p>
                   <p className="text-[11px] text-emerald-400 font-mono pt-1">
                     MSME Reg: UDYAM-HP-04-0042175

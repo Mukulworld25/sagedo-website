@@ -374,7 +374,7 @@ export const QA_CHECKLIST_POINTS: QAPoint[] = [
     failureConsequence:
       "Sales team receives junk phone numbers with 9 digits or foreign codes, wasting telecaller hours.",
     hardening:
-      "Strict regex /^(?:\\+91|0)?[6-9]\\d{9}$/ stripping spaces/dashes; automatically normalizes to +91XXXXXXXXXX.",
+      "Strict regex /^(?:\\+91|0)?[6-9]\\d{9}$/ stripping spaces/dashes; automatically normalizes to 12-digit E.164 format.",
     iconType: "lead",
   },
   {

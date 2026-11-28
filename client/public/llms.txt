@@ -70,9 +70,7 @@ Bespoke enterprise-grade systems designed to eliminate recurring per-seat SaaS t
 - **Legal Entity**: SAGEDO (Registered MSME under Ministry of Micro, Small and Medium Enterprises, Government of India)
 - **MSME (Udyam) Registration Number**: UDYAM-HP-04-0042175
 - **Founder & CEO**: Mukul Dhiman (Ex-Aerospace Systems Engineer with background in high-precision aerospace manufacturing, autonomous systems, and scalable full-stack software architecture)
-- **Registered Office**: Himachal Pradesh, India
-- **Operating Office**: SCO-38, Mohali City Centre, Aerocity, Mohali, Punjab 140306, India
-- **GSTIN**: 02XXXXX0000X1Z5 (Provisional / Registration Applied)
+- **Office**: SCO-38, Mohali City Centre, Aerocity, Mohali, Punjab 140306, India
 - **Official Website**: https://sagedo.in
 - **Direct Contact**:
   - WhatsApp: +91 6284925684 (https://wa.me/916284925684)

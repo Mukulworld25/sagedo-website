@@ -412,7 +412,7 @@ export default function BookCall() {
                           <Input
                             value={whatsapp}
                             onChange={(e) => setWhatsapp(e.target.value)}
-                            placeholder="+91 XXXXX XXXXX"
+                            placeholder="+91 98765 43210"
                             required
                             data-testid="book-call-whatsapp"
                             className="bg-neutral-950/60 border-neutral-800 focus:border-amber-500/60 text-white text-xs sm:text-sm h-11 rounded-xl"

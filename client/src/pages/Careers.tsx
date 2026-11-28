@@ -278,7 +278,7 @@ const Careers = () => {
                         name="whatsapp"
                         value={formData.whatsapp}
                         onChange={handleChange}
-                        placeholder="+91 XXXXX XXXXX"
+                        placeholder="+91 98765 43210"
                         required
                         className="mt-1 bg-zinc-800/50 border-zinc-700"
                       />

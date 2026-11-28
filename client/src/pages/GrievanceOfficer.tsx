@@ -1,4 +1,5 @@
 import { Card } from "@/components/ui/card";
+import { CONTACT } from "@shared/contact";
 
 export default function GrievanceOfficer() {
     return (
@@ -18,23 +19,27 @@ export default function GrievanceOfficer() {
                         <div className="bg-accent/20 p-6 rounded-lg space-y-3">
                             <div>
                                 <p className="text-sm text-muted-foreground">Name</p>
-                                <p className="text-lg font-semibold text-foreground">SAGEDO Support Team</p>
+                                <p className="text-lg font-semibold text-foreground">{CONTACT.brandName} Support Team</p>
                             </div>
                             <div>
                                 <p className="text-sm text-muted-foreground">Email</p>
-                                <p className="text-lg font-semibold text-foreground">hello@sagedo.in</p>
+                                <p className="text-lg font-semibold text-foreground">{CONTACT.email}</p>
                             </div>
                             <div>
                                 <p className="text-sm text-muted-foreground">Phone</p>
-                                <p className="text-lg font-semibold text-foreground">+91 6284925684</p>
+                                <p className="text-lg font-semibold text-foreground">{CONTACT.phone}</p>
                             </div>
                             <div>
                                 <p className="text-sm text-muted-foreground">WhatsApp</p>
                                 <p className="text-lg font-semibold text-foreground">
-                                    <a href="https://wa.me/916284925684" className="text-primary hover:underline" target="_blank" rel="noopener noreferrer">
-                                        +91 6284925684
+                                    <a href={CONTACT.whatsappUrl} className="text-primary hover:underline" target="_blank" rel="noopener noreferrer">
+                                        {CONTACT.phone}
                                     </a>
                                 </p>
+                            </div>
+                            <div>
+                                <p className="text-sm text-muted-foreground">Office Address</p>
+                                <p className="text-lg font-semibold text-foreground">{CONTACT.address}</p>
                             </div>
                             <div>
                                 <p className="text-sm text-muted-foreground">Response Time</p>

@@ -296,7 +296,7 @@ export default function ChatWidget() {
         if (lowerQuery.includes('founder') || lowerQuery.includes('mukul') || lowerQuery.includes('who are you') || lowerQuery.includes('who made') || lowerQuery.includes('team')) {
             return {
                 id: Date.now().toString(),
-                text: "SAGEDO was founded by Mukul Dhiman, an ex-aerospace engineer based in Chandigarh.\n\nWe build sovereign digital infrastructure for Indian MSMEs: websites, custom CRMs, and ERP bridges that you own outright forever with zero monthly software taxes.",
+                text: "SAGEDO was founded by Mukul Dhiman, an ex-aerospace engineer headquartered at SCO-38, Mohali City Centre (Chandigarh Tricity).\n\nWe build sovereign digital infrastructure for Indian MSMEs: websites, custom CRMs, and ERP bridges that you own outright forever with zero monthly software taxes.",
                 sender: 'bot',
                 options: [
                     { label: "Inspect Wall of Fame", action: "wall_of_fame" },

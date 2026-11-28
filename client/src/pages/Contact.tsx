@@ -5,6 +5,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import { useState } from "react";
 import { WhatsAppIcon } from "@/components/icons/PlatformIcons";
+import { CONTACT } from "@shared/contact";
 import {
   Mail,
   Phone,
@@ -184,8 +185,8 @@ export default function Contact() {
                   </div>
                   <div>
                     <h3 className="font-semibold">Email</h3>
-                    <a href="mailto:hello@sagedo.in" className="text-primary hover:underline">
-                      hello@sagedo.in
+                    <a href={`mailto:${CONTACT.email}`} className="text-primary hover:underline">
+                      {CONTACT.email}
                     </a>
                     <p className="text-sm text-muted-foreground mt-1">
                       For general inquiries and support
@@ -199,8 +200,8 @@ export default function Contact() {
                   </div>
                   <div>
                     <h3 className="font-semibold">Phone</h3>
-                    <a href="tel:+916284925684" className="text-primary hover:underline">
-                      +91 6284925684
+                    <a href={CONTACT.telHref} className="text-primary hover:underline">
+                      {CONTACT.phone}
                     </a>
                     <p className="text-sm text-muted-foreground mt-1">
                       Mon-Sat, 10:00 AM - 7:00 PM IST
@@ -215,12 +216,12 @@ export default function Contact() {
                   <div>
                     <h3 className="font-semibold">WhatsApp</h3>
                     <a
-                      href="https://wa.me/916284925684"
+                      href={CONTACT.whatsappUrl}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="text-[#25D366] hover:underline"
                     >
-                      +91 6284925684
+                      {CONTACT.phone}
                     </a>
                     <p className="text-sm text-muted-foreground mt-1">
                       Quick responses, available 24/7
@@ -235,9 +236,8 @@ export default function Contact() {
                   <div>
                     <h3 className="font-semibold">Address</h3>
                     <p className="text-muted-foreground">
-                      SAGEDO<br />
-                      SCO-38, Mohali City Centre,<br />
-                      Aerocity, Mohali, Punjab 140306
+                      {CONTACT.brandName}<br />
+                      {CONTACT.address}
                     </p>
                   </div>
                 </div>

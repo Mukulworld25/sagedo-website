@@ -168,7 +168,7 @@ You're now in "Real Talk" mode - be brutally honest but constructive. Don't suga
             lowerMsg.includes('who built') || lowerMsg.includes('ceo') || lowerMsg.includes('team') ||
             lowerMsg.includes('behind')) {
             return {
-                text: "SAGEDO was founded by Mukul Dhiman 🚀 — an ex-aerospace entrepreneur from Chandigarh, India. He built SAGEDO to bridge the gap between expensive agencies and unreliable freelancers. Connect: hello@sagedo.in | WhatsApp: +91 6284925684 💪",
+                text: "SAGEDO was founded by Mukul Dhiman 🚀 — an ex-aerospace entrepreneur based at SCO-38, Mohali City Centre (Chandigarh Tricity), India. He built SAGEDO to bridge the gap between expensive agencies and unreliable freelancers. Connect: hello@sagedo.in | WhatsApp: +91 6284925684 💪",
                 options: ['View About Page', 'View Services', 'Talk to Human']
             };
         }

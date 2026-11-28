@@ -5,7 +5,7 @@ export default function AboutFounder() {
     <div className="min-h-screen bg-black text-white">
       <Helmet>
         <title>Mukul Dhiman — Founder of SAGEDO | Aerospace Engineer Turned AI Builder</title>
-        <meta name="description" content="Mukul Dhiman is the founder of SAGEDO, India's First AI + Human Hybrid Execution Team. Ex-aerospace systems engineer, building in Chandigarh." />
+        <meta name="description" content="Mukul Dhiman is the founder of SAGEDO, India's First AI + Human Hybrid Execution Team. Ex-aerospace systems engineer, building at Mohali City Centre (Chandigarh Tricity)." />
       </Helmet>
 
       <div className="max-w-3xl mx-auto px-6 py-20">
@@ -30,7 +30,7 @@ export default function AboutFounder() {
             Results in 24-48 hours. Startup-friendly pricing.
           </p>
           <p>
-            Based in Chandigarh. Building in public.
+            Based at SCO-38, Mohali City Centre (Chandigarh Tricity). Building in public.
           </p>
         </div>
 

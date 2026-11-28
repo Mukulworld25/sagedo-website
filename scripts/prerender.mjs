@@ -156,7 +156,7 @@ const routes = [
       </ul>
       <h2>Contact</h2>
       <p>Phone: +91 6284925684 | Email: hello@sagedo.in | WhatsApp: +91 6284925684</p>
-      <p>Office: SAGEDO, Chandigarh, India, PIN 160014. Mon–Sat, 10:00 AM – 7:00 PM IST.</p>
+      <p>Office: SAGEDO, SCO-38, Mohali City Centre, Aerocity, Mohali, Punjab 140306, India. Mon–Sat, 10:00 AM – 7:00 PM IST.</p>
     `,
   },
 
@@ -164,7 +164,7 @@ const routes = [
   {
     path: '/contact',
     title: "Contact SAGEDO — Get In Touch | WhatsApp, Email, Phone",
-    description: "Contact SAGEDO for AI + Human business services. WhatsApp: +91 6284925684, Email: hello@sagedo.in. Based in Chandigarh, serving all India. We respond within 24 hours.",
+    description: "Contact SAGEDO for AI + Human business services. WhatsApp: +91 6284925684, Email: hello@sagedo.in. Based at SCO-38, Mohali City Centre (Chandigarh Tricity), serving all India. We respond within 24 hours.",
     content: `
       <h1>Contact SAGEDO</h1>
       <p>Have a question or need help? We're here for you. Reach out and we'll get back to you within 24 hours.</p>
@@ -173,7 +173,7 @@ const routes = [
         <li>Email: hello@sagedo.in</li>
         <li>Phone: +91 6284925684</li>
         <li>WhatsApp: +91 6284925684 (Quick responses, available 24/7)</li>
-        <li>Address: SAGEDO, Chandigarh, India</li>
+        <li>Address: SAGEDO, SCO-38, Mohali City Centre, Aerocity, Mohali, Punjab 140306, India</li>
       </ul>
       <p>We typically respond within 24 hours. For urgent matters, reach out via WhatsApp for faster support.</p>
     `,
@@ -195,7 +195,7 @@ const routes = [
       <h2>Who founded SAGEDO?</h2>
       <p>Mukul Dhiman, systems architect and AI founder. He personally oversees every project.</p>
       <h2>Is SAGEDO available in my city?</h2>
-      <p>Yes! SAGEDO serves all of India remotely. Based in Chandigarh, we work with clients across Delhi, Mumbai, Bangalore, Hyderabad, and all other cities via WhatsApp.</p>
+      <p>Yes! SAGEDO serves all of India. Based at SCO-38, Mohali City Centre (Chandigarh Tricity), we work with clients across Delhi, Mumbai, Bangalore, Hyderabad, and all other cities via WhatsApp.</p>
       <h2>How much does an AI website cost in India?</h2>
       <p>At SAGEDO, a professional AI-powered website starts at ₹45,000 with the Digital Presence Engine — live in 14 days or full refund. Traditional agencies charge ₹2-5 Lakhs.</p>
       <h2>What is the best budget CRM setup for Indian small businesses?</h2>
@@ -802,7 +802,7 @@ const routes = [
     content: `
       <h1>Get found on Google Maps and in AI search</h1>
       <p>When someone nearby searches for what you sell, your business should show up with the right name, phone and hours. We set that up so customers reach you by call or WhatsApp.</p>
-      <p>Based in Mohali, built for businesses across Punjab, Chandigarh and Himachal.</p>
+      <p>Based in Mohali, built for businesses across Punjab, Chandigarh and North India.</p>
       <h2>Pick your kind of business</h2>
       <h3>Shop / Retail / Services</h3>
       <p>Be the shop people find when they search nearby</p>
