@@ -439,9 +439,9 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
   },
   {
     id: "sagedo-platform",
-    title: "SAGE DO Sovereign AI Operating Platform — Production Core",
+    title: "SAGEDO Sovereign AI Operating Platform — Production Core",
     shortTitle: "Sovereign AI Operating Platform",
-    client: "SAGE DO AI Service & Commercial Engine (sagedo.in)",
+    client: "SAGEDO Service & Commercial Engine (sagedo.in)",
     industry: "Autonomous AI Web & Automation Systems",
     category: "Enterprise & ERP",
     sprint: "Continuous Live Production",
@@ -532,7 +532,7 @@ export function InteractivePortfolioGallery() {
           </h2>
 
           <p className="mt-4 text-base sm:text-lg text-neutral-300 leading-relaxed">
-            Inspect real production builds engineered by SAGE DO. Every card features verified client metrics, production screenshots, delivery timelines, and full architecture blueprints.
+            Inspect real production builds engineered by SAGEDO. Every card features verified client metrics, production screenshots, delivery timelines, and full architecture blueprints.
           </p>
         </div>
 
@@ -862,7 +862,7 @@ export function InteractivePortfolioGallery() {
                 <div className="p-5 rounded-xl bg-emerald-950/15 border border-emerald-500/25">
                   <div className="text-xs font-bold text-emerald-400 uppercase tracking-wider mb-2 flex items-center gap-1.5">
                     <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
-                    SAGE DO Sovereign Architecture
+                    SAGEDO Sovereign Architecture
                   </div>
                   <p className="text-xs sm:text-sm text-neutral-200 leading-relaxed">
                     {selectedProject.solution}

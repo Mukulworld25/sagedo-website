@@ -216,7 +216,7 @@ export function TCOAsymmetryTable() {
           </h2>
 
           <p className="mt-4 text-base sm:text-lg text-neutral-300 leading-relaxed">
-            Why Indian enterprises and fast-growing SMBs are dumping recurring per-seat SaaS taxes in favor of SAGE DO Sovereign Architecture.
+            Why Indian enterprises and fast-growing SMBs are dumping recurring per-seat SaaS taxes in favor of SAGEDO Sovereign Architecture.
           </p>
 
           {/* Value Summary Strip */}
@@ -256,7 +256,7 @@ export function TCOAsymmetryTable() {
             <div className="col-span-3 p-5 border-l border-emerald-500/30 bg-emerald-950/20 text-emerald-300 flex items-center justify-between">
               <div className="flex items-center gap-1.5">
                 <Sparkles className="w-3.5 h-3.5 text-emerald-400" />
-                <span className="text-white font-black">SAGE DO Sovereign</span>
+                <span className="text-white font-black">SAGEDO Sovereign</span>
               </div>
               <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500 text-black font-extrabold tracking-wide">
                 WINNER
@@ -318,7 +318,7 @@ export function TCOAsymmetryTable() {
                   </div>
                 </div>
 
-                {/* SAGE DO Sovereign Column (Highlighted Winner) */}
+                {/* SAGEDO Sovereign Column (Highlighted Winner) */}
                 <div className="col-span-3 p-5 border-l border-emerald-500/30 bg-emerald-950/25 flex flex-col justify-between">
                   <div>
                     <div className="flex items-center justify-between gap-2 mb-1.5">
@@ -410,13 +410,13 @@ export function TCOAsymmetryTable() {
                 )}
               </div>
 
-              {/* SAGE DO Highlight Card (Pinned Top Winner) */}
+              {/* SAGEDO Highlight Card (Pinned Top Winner) */}
               <div className="p-4 sm:p-5 bg-emerald-950/25 border-b border-emerald-500/20">
                 <div className="flex items-center justify-between gap-2 mb-2">
                   <div className="flex items-center gap-1.5">
                     <Sparkles className="w-4 h-4 text-emerald-400" />
                     <span className="text-xs font-bold text-emerald-400 uppercase tracking-wider">
-                      SAGE DO Sovereign Architecture
+                      SAGEDO Sovereign Architecture
                     </span>
                   </div>
                   <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/40">

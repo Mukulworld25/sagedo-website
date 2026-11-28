@@ -154,7 +154,7 @@ export default function FreeDemo() {
     return (
         <>
             <Helmet>
-                <title>Get Your Free Preview | SAGE DO</title>
+                <title>Get Your Free Preview | SAGEDO</title>
                 <meta 
                     name="description" 
                     content="See your business the way Google and AI will show it. Free preview in 24 hours. Concept homepage, Google profile draft, and AI snapshot." 
@@ -424,7 +424,7 @@ export default function FreeDemo() {
                                         className="mt-1 border-zinc-600 data-[state=checked]:bg-rose-500 data-[state=checked]:border-rose-500"
                                     />
                                     <span className="text-xs text-zinc-400 group-hover:text-zinc-300 leading-relaxed select-none">
-                                        I agree SAGE DO may contact me on WhatsApp about this request{' '}
+                                        I agree SAGEDO may contact me on WhatsApp about this request{' '}
                                         <span className="text-rose-500">*</span>{' '}
                                         (view our{' '}
                                         <Link href="/privacy-policy" className="text-rose-400 hover:underline">

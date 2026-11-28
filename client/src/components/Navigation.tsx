@@ -88,7 +88,7 @@ export default function Navigation() {
                   <span className="bg-gradient-to-r from-neutral-100 via-primary to-neutral-200 bg-clip-text text-transparent bg-[length:200%_auto] animate-shimmer">
                     SAGE
                   </span>
-                  <span className="text-foreground ml-0.5">DO</span>
+                  <span className="text-foreground">DO</span>
                 </span>
                 {/* Glow effect */}
                 <div className="absolute inset-0 blur-lg bg-primary/20 opacity-0 group-hover:opacity-100 transition-opacity" />
@@ -186,7 +186,7 @@ export default function Navigation() {
 
                       {/* Modern Refined WhatsApp Button with Emerald Gradient & Halo Glow */}
                       <a 
-                        href="https://wa.me/916284925684?text=Hi%20Mukul!%20I%20visited%20SAGE%20DO%20and%20I'm%20interested%20in%20your%20services." 
+                        href="https://wa.me/916284925684?text=Hi%20Mukul!%20I%20visited%20SAGEDO%20and%20I'm%20interested%20in%20your%20services." 
                         target="_blank" 
                         rel="noopener noreferrer"
                         onClick={() => trackWhatsAppClick('navbar_desktop_cta')}
@@ -313,7 +313,7 @@ export default function Navigation() {
                   ) : (
                     <div className="space-y-2.5">
                       <a 
-                        href="https://wa.me/916284925684?text=Hi%20Mukul!%20I%20visited%20SAGE%20DO%20and%20I'm%20interested%20in%20your%20services." 
+                        href="https://wa.me/916284925684?text=Hi%20Mukul!%20I%20visited%20SAGEDO%20and%20I'm%20interested%20in%20your%20services." 
                         target="_blank" 
                         rel="noopener noreferrer"
                         onClick={() => {

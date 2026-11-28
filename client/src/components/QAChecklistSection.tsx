@@ -579,7 +579,7 @@ export function QAChecklistSection() {
           </h2>
 
           <p className="mt-4 text-base sm:text-lg text-neutral-300 leading-relaxed">
-            Every system delivered by SAGE DO passes an uncompromising 30-point engineering audit across security, performance, database sovereignty, routing resilience, and AI guardrails.
+            Every system delivered by SAGEDO passes an uncompromising 30-point engineering audit across security, performance, database sovereignty, routing resilience, and AI guardrails.
           </p>
 
           {/* Quick Metrics Bar */}
@@ -786,7 +786,7 @@ export function QAChecklistSection() {
                       <div className="p-4 rounded-xl bg-emerald-950/20 border border-emerald-500/25">
                         <div className="text-[11px] font-bold text-emerald-400 uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
                           <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-                          SAGE DO Hardening Implementation
+                          SAGEDO Hardening Implementation
                         </div>
                         <p className="text-xs text-neutral-200 leading-relaxed">
                           {point.hardening}

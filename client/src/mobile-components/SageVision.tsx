@@ -52,7 +52,7 @@ export const SageVision: React.FC<SageVisionProps> = ({ onClose }) => {
     
     try {
       const response = await generateChatResponse(
-        "Analyze this visual input. What is it, and how can SAGE DO help the user with this object/environment specifically? Be extremely concise, max 3 bullet points.",
+        "Analyze this visual input. What is it, and how can SAGEDO help the user with this object/environment specifically? Be extremely concise, max 3 bullet points.",
         [],
         base64Image,
         'standard'

@@ -7,8 +7,8 @@ export default function AgencyPartner() {
   return (
     <>
       <Helmet>
-        <title>White-Label Agency Partner Program | SAGE DO</title>
-        <meta name="description" content="Partner with SAGE DO as your white-label AI development arm. We build websites, apps, and AI solutions under your brand. NDA-protected, 48-hour delivery, wholesale pricing." />
+        <title>White-Label Agency Partner Program | SAGEDO</title>
+        <meta name="description" content="Partner with SAGEDO as your white-label AI development arm. We build websites, apps, and AI solutions under your brand. NDA-protected, 48-hour delivery, wholesale pricing." />
       </Helmet>
 
       <main className="min-h-screen bg-[#09090b] text-white pt-24 pb-16">

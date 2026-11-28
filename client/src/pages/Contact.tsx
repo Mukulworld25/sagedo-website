@@ -235,7 +235,7 @@ export default function Contact() {
                   <div>
                     <h3 className="font-semibold">Address</h3>
                     <p className="text-muted-foreground">
-                      SAGE DO<br />
+                      SAGEDO<br />
                       SCO-38, Mohali City Centre,<br />
                       Aerocity, Mohali, Punjab 140306
                     </p>
@@ -264,7 +264,7 @@ export default function Contact() {
                 Chat with us directly on WhatsApp for instant support.
               </p>
               <a
-                href="https://wa.me/916284925684?text=Hi,%20I%20need%20help%20with%20SAGE%20DO"
+                href="https://wa.me/916284925684?text=Hi,%20I%20need%20help%20with%20SAGEDO"
                 target="_blank"
                 rel="noopener noreferrer"
               >

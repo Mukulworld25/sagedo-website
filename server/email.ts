@@ -61,14 +61,14 @@ export async function sendOrderConfirmationEmail(data: OrderEmailData) {
   const amountText = data.isFree ? 'FREE (Golden Ticket Used)' : `₹${data.amount}`;
 
   const subject = data.isFree
-    ? `Order Confirmed (Golden Ticket) #${shortId} - SAGE DO`
-    : `Order & Payment Confirmed #${shortId} - SAGE DO`;
+    ? `Order Confirmed (Golden Ticket) #${shortId} - SAGEDO`
+    : `Order & Payment Confirmed #${shortId} - SAGEDO`;
 
   const customerHtml = `
     <div style="font-family: 'Segoe UI', Arial, sans-serif; max-width: 600px; margin: 0 auto; background: #1a1a2e; color: #ffffff; padding: 30px; border-radius: 16px;">
       <div style="text-align: center; margin-bottom: 24px;">
-        <img src="https://sagedo.in/sagedo_logo_pro_clean.png" alt="SAGE DO" style="width: 60px; height: 60px;" />
-        <p style="color: #f43f5e; font-weight: bold; margin: 8px 0 0 0; font-size: 18px;">SAGE DO</p>
+        <img src="https://sagedo.in/sagedo_logo_pro_clean.png" alt="SAGEDO" style="width: 60px; height: 60px;" />
+        <p style="color: #f43f5e; font-weight: bold; margin: 8px 0 0 0; font-size: 18px;">SAGEDO</p>
       </div>
       <h1 style="color: #f43f5e; font-size: 28px; margin-bottom: 20px;">
         ${data.isFree ? '🎫 You Just Used a GOLDEN TICKET!' : '💸 Money Gone, Magic Incoming!'}
@@ -99,7 +99,7 @@ export async function sendOrderConfirmationEmail(data: OrderEmailData) {
       </p>
       
       <p style="margin-top: 32px; color: #94a3b8; font-size: 14px;">
-        — The ${CONTACT.brandName} AI Crew 🤖<br>
+        — The ${CONTACT.brandName} Team 🤖<br>
         WhatsApp: ${CONTACT.phone}
       </p>
     </div>
@@ -108,7 +108,7 @@ export async function sendOrderConfirmationEmail(data: OrderEmailData) {
   try {
     // Send to customer
     const { data: result, error } = await resend.emails.send({
-      from: 'SAGE DO <noreply@sagedo.in>',
+      from: 'SAGEDO <noreply@sagedo.in>',
       to: [data.customerEmail],
       subject,
       html: customerHtml,
@@ -122,7 +122,7 @@ export async function sendOrderConfirmationEmail(data: OrderEmailData) {
 
     // Admin notification
     const { error: adminError } = await resend.emails.send({
-      from: 'SAGE DO <noreply@sagedo.in>',
+      from: 'SAGEDO <noreply@sagedo.in>',
       to: [ADMIN_EMAIL],
       subject: `🆕 New Order #${shortId} - ${data.serviceName} - ₹${data.amount}`,
       html: `
@@ -154,9 +154,9 @@ export async function sendPaymentSuccessEmail(data: PaymentEmailData) {
 
   try {
     const { error } = await resend.emails.send({
-      from: 'SAGE DO <noreply@sagedo.in>',
+      from: 'SAGEDO <noreply@sagedo.in>',
       to: [data.customerEmail],
-      subject: `Payment Confirmed #${shortId} - SAGE DO`,
+      subject: `Payment Confirmed #${shortId} - SAGEDO`,
       html: `
         <div style="font-family: 'Segoe UI', Arial, sans-serif; max-width: 600px; margin: 0 auto; background: #1a1a2e; color: #ffffff; padding: 30px; border-radius: 16px;">
           <h1 style="color: #10b981; font-size: 28px;">💳 Payment Successful!</h1>
@@ -191,13 +191,13 @@ export async function sendOrderDeliveredEmail(data: DeliveryEmailData) {
 
   try {
     const { error } = await resend.emails.send({
-      from: 'SAGE DO <noreply@sagedo.in>',
+      from: 'SAGEDO <noreply@sagedo.in>',
       to: [data.customerEmail],
-      subject: `🎉 Order Delivered #${shortId} - SAGE DO`,
+      subject: `🎉 Order Delivered #${shortId} - SAGEDO`,
       html: `
         <div style="font-family: 'Segoe UI', Arial, sans-serif; max-width: 600px; margin: 0 auto; background: #1a1a2e; color: #ffffff; padding: 30px; border-radius: 16px;">
           <div style="text-align: center; margin-bottom: 20px;">
-            <img src="https://sagedo.in/sagedo_logo.png" alt="SAGE DO" style="width: 120px; height: auto;" />
+            <img src="https://sagedo.in/sagedo_logo.png" alt="SAGEDO" style="width: 120px; height: auto;" />
           </div>
           <h1 style="color: #10b981; font-size: 28px;">🎉 Your Order is Delivered!</h1>
           <p style="color: #e2e8f0;">Hey ${data.customerName}! Great news - your order is complete!</p>
@@ -228,8 +228,8 @@ export async function sendOrderDeliveredEmail(data: DeliveryEmailData) {
           </p>
           
           <p style="margin-top: 32px; color: #94a3b8; font-size: 14px;">
-            Thanks for choosing SAGE DO! 🙏<br>
-            — The SAGE DO AI Crew
+            Thanks for choosing ${CONTACT.brandName}! 🙏<br>
+            — The ${CONTACT.brandName} Team
           </p>
         </div>
       `,
@@ -252,16 +252,16 @@ export async function sendOrderDeliveredEmail(data: DeliveryEmailData) {
 export async function sendAccountDeletionEmail(email: string, name: string) {
   try {
     const { error } = await resend.emails.send({
-      from: 'SAGE DO <noreply@sagedo.in>',
+      from: 'SAGEDO <noreply@sagedo.in>',
       to: [email],
-      subject: 'Account Deleted - SAGE DO',
+      subject: 'Account Deleted - SAGEDO',
       html: `
         <div style="font-family: 'Segoe UI', Arial, sans-serif; max-width: 600px; margin: 0 auto; background: #1a1a2e; color: #ffffff; padding: 30px; border-radius: 16px;">
           <h1 style="color: #f43f5e; font-size: 28px;">Account Deleted</h1>
           <p style="color: #e2e8f0;">Hey ${name},</p>
-          <p style="color: #e2e8f0;">Your SAGE DO account has been permanently deleted as requested.</p>
+          <p style="color: #e2e8f0;">Your SAGEDO account has been permanently deleted as requested.</p>
           <p style="color: #94a3b8; margin-top: 20px;">We're sad to see you go! If you change your mind, you can always create a new account.</p>
-          <p style="margin-top: 32px; color: #94a3b8; font-size: 14px;">— The SAGE DO AI Crew</p>
+          <p style="margin-top: 32px; color: #94a3b8; font-size: 14px;">— The ${CONTACT.brandName} Team</p>
         </div>
       `,
     });
@@ -283,9 +283,9 @@ export async function sendPasswordResetEmail(email: string, name: string, resetT
 
   try {
     const { error } = await resend.emails.send({
-      from: 'SAGE DO <noreply@sagedo.in>',
+      from: 'SAGEDO <noreply@sagedo.in>',
       to: [email],
-      subject: 'Reset Your Password - SAGE DO',
+      subject: 'Reset Your Password - SAGEDO',
       html: `
         <div style="font-family: 'Segoe UI', Arial, sans-serif; max-width: 600px; margin: 0 auto; background: #1a1a2e; color: #ffffff; padding: 30px; border-radius: 16px;">
           <h1 style="color: #f43f5e; font-size: 28px;">Reset Your Password 🔐</h1>
@@ -300,7 +300,7 @@ export async function sendPasswordResetEmail(email: string, name: string, resetT
           
           <p style="color: #94a3b8; font-size: 14px;">This link expires in 1 hour. If you didn't request this, you can safely ignore this email.</p>
           
-          <p style="margin-top: 32px; color: #94a3b8; font-size: 14px;">— The SAGE DO AI Crew</p>
+          <p style="margin-top: 32px; color: #94a3b8; font-size: 14px;">— The ${CONTACT.brandName} Team</p>
         </div>
       `,
     });
@@ -329,7 +329,7 @@ export async function sendContactEmail(name: string, email: string, subject: str
     const safeMessage = escapeHtml(message);
 
     const { error } = await resend.emails.send({
-      from: 'SAGE DO Contact <noreply@sagedo.in>',
+      from: 'SAGEDO Contact <noreply@sagedo.in>',
       to: [ADMIN_EMAIL],
       replyTo: email,
       subject: `📬 New Contact Message: ${safeSubject}`,
@@ -346,7 +346,7 @@ export async function sendContactEmail(name: string, email: string, subject: str
             <p style="white-space: pre-wrap; color: #555;">${safeMessage}</p>
           </div>
           <hr style="border: none; border-top: 1px solid #eee; margin: 20px 0;">
-          <p style="color: #888; font-size: 12px;">This message was sent via the SAGE DO website contact form.</p>
+          <p style="color: #888; font-size: 12px;">This message was sent via the SAGEDO website contact form.</p>
         </div>
       `,
     });
@@ -371,14 +371,14 @@ export async function sendVerificationEmail(email: string, name: string, token: 
 
   try {
     const { error } = await resend.emails.send({
-      from: 'SAGE DO <noreply@sagedo.in>',
+      from: 'SAGEDO <noreply@sagedo.in>',
       to: [email],
-      subject: 'Verify your email - SAGE DO',
+      subject: 'Verify your email - SAGEDO',
       html: `
         <div style="font-family: 'Segoe UI', Arial, sans-serif; max-width: 600px; margin: 0 auto; background: #1a1a2e; color: #ffffff; padding: 30px; border-radius: 16px;">
           <h1 style="color: #f43f5e; font-size: 28px;">Verify Your Email 📧</h1>
           <p style="color: #e2e8f0;">Hey ${name},</p>
-          <p style="color: #e2e8f0;">Welcome to SAGE DO! Please verify your email address to get started.</p>
+          <p style="color: #e2e8f0;">Welcome to SAGEDO! Please verify your email address to get started.</p>
           
           <div style="text-align: center; margin: 32px 0;">
             <a href="${verifyLink}" style="display: inline-block; background: linear-gradient(to right, #10b981, #059669); color: white; padding: 14px 32px; border-radius: 8px; text-decoration: none; font-weight: bold;">
@@ -388,7 +388,7 @@ export async function sendVerificationEmail(email: string, name: string, token: 
           
           <p style="color: #94a3b8; font-size: 14px;">If you didn't create an account, you can safely ignore this email.</p>
           
-          <p style="margin-top: 32px; color: #94a3b8; font-size: 14px;">— The SAGE DO AI Crew</p>
+          <p style="margin-top: 32px; color: #94a3b8; font-size: 14px;">— The ${CONTACT.brandName} Team</p>
         </div>
       `,
     });
@@ -410,12 +410,12 @@ export async function sendVerificationEmail(email: string, name: string, token: 
 export async function sendWelcomeEmail(email: string, name: string) {
   try {
     const { error } = await resend.emails.send({
-      from: 'SAGE DO <noreply@sagedo.in>',
+      from: 'SAGEDO <noreply@sagedo.in>',
       to: [email],
-      subject: 'Welcome to the Future of Work! 🚀 - SAGE DO',
+      subject: 'Welcome to the Future of Work! 🚀 - SAGEDO',
       html: `
         <div style="font-family: 'Segoe UI', Arial, sans-serif; max-width: 600px; margin: 0 auto; background: #1a1a2e; color: #ffffff; padding: 30px; border-radius: 16px;">
-          <h1 style="color: #f43f5e; font-size: 28px;">Welcome to SAGE DO! 🌟</h1>
+          <h1 style="color: #f43f5e; font-size: 28px;">Welcome to SAGEDO! 🌟</h1>
           <p style="color: #e2e8f0;">Hey ${name},</p>
           <p style="color: #e2e8f0;">Thanks for joining the revolution. You just took the first step towards smarter business execution.</p>
           
@@ -441,7 +441,7 @@ export async function sendWelcomeEmail(email: string, name: string) {
           
           <p style="margin-top: 32px; color: #94a3b8; font-size: 14px;">
             Questions? WhatsApp us: <strong>${CONTACT.phone}</strong>
-            <br>— The ${CONTACT.brandName} AI Crew
+            <br>— The ${CONTACT.brandName} Team
           </p>
         </div>
       `,

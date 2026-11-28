@@ -12,7 +12,7 @@ export default function TermsOfService() {
                             Last Updated: October 25, 2026
                         </p>
                         <p className="text-muted-foreground">
-                            Welcome to SAGE DO. By accessing or using our website and services, you agree to be bound by these Terms of Service. Please read them carefully.
+                            Welcome to SAGEDO. By accessing or using our website and services, you agree to be bound by these Terms of Service. Please read them carefully.
                         </p>
                     </section>
 
@@ -26,7 +26,7 @@ export default function TermsOfService() {
                     <section>
                         <h2 className="text-2xl font-bold text-foreground mb-3">2. Services Offered</h2>
                         <p className="text-muted-foreground mb-3">
-                            SAGE DO provides AI-powered services including but not limited to:
+                            SAGEDO provides AI-powered services including but not limited to:
                         </p>
                         <ul className="list-disc pl-6 space-y-1 text-muted-foreground">
                             <li>Content creation (ad copies, presentations, documents)</li>
@@ -71,7 +71,7 @@ export default function TermsOfService() {
                     <section>
                         <h2 className="text-2xl font-bold text-foreground mb-3">6. Intellectual Property</h2>
                         <div className="space-y-3 text-muted-foreground">
-                            <p><strong>Our Content:</strong> All content, trademarks, and intellectual property on this website are owned by SAGE DO.</p>
+                            <p><strong>Our Content:</strong> All content, trademarks, and intellectual property on this website are owned by SAGEDO.</p>
                             <p><strong>Your Content:</strong> You retain ownership of content you provide to us. By using our services, you grant us a license to use your content to deliver the requested services.</p>
                             <p><strong>Deliverables:</strong> Upon full payment, you receive the rights to use the deliverables for your stated purpose.</p>
                         </div>
@@ -94,11 +94,11 @@ export default function TermsOfService() {
                         <h2 className="text-2xl font-bold text-foreground mb-3">8. AI Services Disclaimer ⚠️</h2>
                         <div className="space-y-3 text-muted-foreground bg-amber-500/10 p-4 rounded-lg border border-amber-500/30">
                             <p>
-                                The services provided by <strong className="text-foreground">SAGE DO</strong> utilize artificial intelligence technologies, including Large Language Models (LLMs).
+                                The services provided by <strong className="text-foreground">SAGEDO</strong> utilize artificial intelligence technologies, including Large Language Models (LLMs).
                                 <strong className="text-foreground"> You acknowledge that these technologies are probabilistic and may produce inaccurate, offensive, biased, or otherwise erroneous outputs ("Hallucinations").</strong>
                             </p>
                             <p>
-                                All AI-generated outputs, including but not limited to code, text, resumes, and strategies, are provided <strong className="text-foreground">"as-is"</strong> without warranty of any kind, express or implied. SAGE DO does not guarantee the accuracy, completeness, or reliability of any AI-generated content.
+                                All AI-generated outputs, including but not limited to code, text, resumes, and strategies, are provided <strong className="text-foreground">"as-is"</strong> without warranty of any kind, express or implied. SAGEDO does not guarantee the accuracy, completeness, or reliability of any AI-generated content.
                             </p>
                             <p className="font-semibold text-amber-600 dark:text-amber-400">
                                 ⚠️ You act on AI-generated advice strictly at your own risk.
@@ -110,7 +110,7 @@ export default function TermsOfService() {
                         <h2 className="text-2xl font-bold text-foreground mb-3">9. 30-Point Human Engineering Verification Warranty & Technical Guarantee 🛡️</h2>
                         <div className="space-y-3 text-muted-foreground bg-emerald-500/10 p-5 rounded-xl border border-emerald-500/30">
                             <p>
-                                In accordance with our mission-critical engineering heritage, <strong className="text-foreground">SAGE DO guarantees that every deliverable undergoes our proprietary 30-Point Human Engineering Verification Inspection</strong> prior to production handover. No automated AI output is shipped without rigorous human code audit, mobile viewport qualification (down to 360px), API security verification, and performance stress-testing.
+                                In accordance with our mission-critical engineering heritage, <strong className="text-foreground">SAGEDO guarantees that every deliverable undergoes our proprietary 30-Point Human Engineering Verification Inspection</strong> prior to production handover. No automated AI output is shipped without rigorous human code audit, mobile viewport qualification (down to 360px), API security verification, and performance stress-testing.
                             </p>
                             <p>
                                 Deliverables are backed by a <strong className="text-foreground">7 calendar-day technical warranty</strong> following handover ("Warranty Period"). Any verifiable functional defect, script error, or discrepancy against agreed specifications reported during this window will be remediated at zero additional cost.
@@ -151,7 +151,7 @@ export default function TermsOfService() {
                     <section>
                         <h2 className="text-2xl font-bold text-foreground mb-3">11. Limitation of Liability</h2>
                         <p className="text-muted-foreground">
-                            SAGE DO shall not be liable for any indirect, incidental, special, or consequential damages arising from the use or inability to use our services. Our total liability shall not exceed the amount paid by you for the specific service.
+                            SAGEDO shall not be liable for any indirect, incidental, special, or consequential damages arising from the use or inability to use our services. Our total liability shall not exceed the amount paid by you for the specific service.
                         </p>
                     </section>
 
@@ -199,7 +199,7 @@ export default function TermsOfService() {
 
                     <section className="border-t pt-6 mt-6">
                         <p className="text-sm text-muted-foreground italic">
-                            By using SAGE DO services, you acknowledge that you have read, understood, and agree to be bound by these Terms of Service.
+                            By using SAGEDO services, you acknowledge that you have read, understood, and agree to be bound by these Terms of Service.
                         </p>
                     </section>
                 </Card>

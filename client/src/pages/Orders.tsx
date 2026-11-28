@@ -226,8 +226,8 @@ export default function Orders() {
         key: paymentOrder.keyId || paymentOrder.key_id,
         amount: paymentOrder.amount_paise ?? paymentOrder.amount,
         currency: paymentOrder.currency || 'INR',
-        name: 'SAGE DO',
-        description: serviceDescription || paymentOrder.serviceName || 'SAGE DO Service',
+        name: 'SAGEDO',
+        description: serviceDescription || paymentOrder.serviceName || 'SAGEDO Service',
         order_id: paymentOrder.razorpayOrderId || paymentOrder.razorpay_order_id || paymentOrder.id,
         handler: async function (rpResponse: any) {
           try {
@@ -247,7 +247,7 @@ export default function Orders() {
               trackOrderPaid({
                 orderId,
                 value: dueToday,
-                serviceName: serviceDescription || paymentOrder.serviceName || 'SAGE DO Service',
+                serviceName: serviceDescription || paymentOrder.serviceName || 'SAGEDO Service',
               });
               navigate(`/order-success?orderId=${encodeURIComponent(orderId)}`);
             } else {
@@ -307,7 +307,7 @@ export default function Orders() {
         return;
       }
 
-      const serviceLabel = selectedPackage ? selectedPackage.name : (formData.service || 'SAGE DO Service');
+      const serviceLabel = selectedPackage ? selectedPackage.name : (formData.service || 'SAGEDO Service');
       await launchRazorpayCheckout(orderId, formData.name, formData.email, serviceLabel);
     },
     onError: (error: Error) => {
@@ -433,7 +433,7 @@ export default function Orders() {
     }
 
     const pkgId = selectedPackage?.id || (isGoldenService ? 'starter_credit' : '');
-    const pkgName = selectedPackage?.name || formData.service || 'SAGE DO Service';
+    const pkgName = selectedPackage?.name || formData.service || 'SAGEDO Service';
 
     orderMutation.mutate({
       customerName: formData.name,
@@ -452,7 +452,7 @@ export default function Orders() {
 
   const handlePayment = async () => {
     if (!createdOrderId) return;
-    const serviceLabel = selectedPackage ? selectedPackage.name : (formData.service || 'SAGE DO Service');
+    const serviceLabel = selectedPackage ? selectedPackage.name : (formData.service || 'SAGEDO Service');
     await launchRazorpayCheckout(createdOrderId, formData.name, formData.email, serviceLabel);
   };
 

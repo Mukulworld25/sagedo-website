@@ -29,25 +29,25 @@ export default function WallOfFame() {
   return (
     <div className="min-h-screen bg-[#07090E] text-gray-100 selection:bg-amber-500/30">
       <Helmet>
-        <title>Wall of Fame | SAGE DO — Speed of AI. Precision of Humans. Portfolio & Case Studies</title>
+        <title>Wall of Fame | SAGEDO — Speed of AI. Precision of Humans. Portfolio & Case Studies</title>
         <meta
           name="description"
           content="Explore 150+ custom systems delivered across India. Hand-coded sub-second web platforms, zero-seat custom CRMs, WhatsApp AI sales gateways, and defence-grade engineering case studies. Mohali, Chandigarh, India."
         />
         <meta
           name="keywords"
-          content="SAGE DO portfolio, AI case studies, custom CRM portfolio, website speed portfolio, Kizen CRM case study, healthcare web case study, ERP system Chandigarh, Mohali AI agency, Mukul Dhiman portfolio"
+          content="SAGEDO portfolio, AI case studies, custom CRM portfolio, website speed portfolio, Kizen CRM case study, healthcare web case study, ERP system Chandigarh, Mohali AI agency, Mukul Dhiman portfolio"
         />
         <link rel="canonical" href="https://sagedo.in/wall-of-fame" />
-        <meta property="og:title" content="Wall of Fame | SAGE DO Sovereign Systems & Case Studies" />
+        <meta property="og:title" content="Wall of Fame | SAGEDO Sovereign Systems & Case Studies" />
         <meta
           property="og:description"
-          content="Explore real production systems engineered and shipped by SAGE DO. Sub-second performance, 100% data sovereignty, and zero per-seat software taxes."
+          content="Explore real production systems engineered and shipped by SAGEDO. Sub-second performance, 100% data sovereignty, and zero per-seat software taxes."
         />
         <meta property="og:url" content="https://sagedo.in/wall-of-fame" />
         <meta property="og:type" content="website" />
         <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:title" content="Wall of Fame | SAGE DO" />
+        <meta name="twitter:title" content="Wall of Fame | SAGEDO" />
         <meta
           name="twitter:description"
           content="150+ custom systems delivered across India. Hand-coded 0.8s websites, zero-seat CRMs, and WhatsApp sales bots."
@@ -56,12 +56,13 @@ export default function WallOfFame() {
           {JSON.stringify({
             "@context": "https://schema.org",
             "@type": "CollectionPage",
-            "name": "SAGE DO Wall of Fame",
+            "name": "SAGEDO Wall of Fame",
             "url": "https://sagedo.in/wall-of-fame",
-            "description": "Production case studies and live interactive portfolio of systems shipped by SAGE DO.",
+            "description": "Production case studies and live interactive portfolio of systems shipped by SAGEDO.",
             "provider": {
               "@type": "Organization",
-              "name": "SAGE DO AI",
+              "name": "SAGEDO",
+              "alternateName": ["SAGE DO", "SageDo"],
               "url": "https://sagedo.in"
             }
           })}

@@ -110,7 +110,7 @@ export function RevenueLeakageCalculator() {
   // 4. 3-Year Status Quo Capital Bleed
   const threeYearCapitalBleedINR = (annualLeakedSalesINR + annualSeatTaxINR) * 3;
 
-  // 5. Recoverable Revenue with SAGE DO (65% on lead decay + 100% on seat tax elimination)
+  // 5. Recoverable Revenue with SAGEDO (65% on lead decay + 100% on seat tax elimination)
   // For default (250 leads, 45k, 8 seats, moderate):
   // annualLeakedSales = 9 * 45k * 12 = 48,60,000 -> 65% = 31,59,000
   // annualSeatTax = 8 * 1500 * 12 = 1,44,000 -> 100% = 1,44,000
@@ -419,7 +419,7 @@ export function RevenueLeakageCalculator() {
               <div className="p-4 rounded-2xl bg-gradient-to-br from-green-500/10 to-emerald-500/5 border border-green-500/30 mb-5">
                 <div className="flex items-center gap-2 text-green-400 font-bold text-xs uppercase tracking-wider font-mono mb-1">
                   <Sparkles className="w-3.5 h-3.5" />
-                  <span>Recoverable with SAGE DO</span>
+                  <span>Recoverable with SAGEDO</span>
                 </div>
                 <div className="text-2xl sm:text-3xl font-black text-green-400 font-orbitron">
                   {formatAmount(recoverableAnnualINR)} <span className="text-xs text-green-500 font-mono font-normal">/ year</span>

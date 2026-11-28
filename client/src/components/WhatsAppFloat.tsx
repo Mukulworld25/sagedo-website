@@ -3,7 +3,7 @@ import { trackWhatsAppClick } from "@/hooks/useAnalytics";
 
 export default function WhatsAppFloat() {
   const whatsappNumber = "916284925684";
-  const message = "Hi! I need help with SAGEDO AI services.";
+  const message = "Hi! I need help with SAGEDO services.";
   const whatsappUrl = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`;
 
   return (

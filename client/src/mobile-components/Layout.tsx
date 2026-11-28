@@ -150,10 +150,10 @@ export const Header: React.FC<{
         ) : (
           <div className="flex items-center gap-2">
             <div className="w-9 h-9 rounded-xl overflow-hidden bg-black flex items-center justify-center shadow-lg shadow-red-500/10 border border-red-500/20">
-              <img src="/sagedo_logo_final_circle.png" className="w-8 h-8 object-contain" alt="SAGE DO" />
+              <img src="/sagedo_logo_final_circle.png" className="w-8 h-8 object-contain" alt="SAGEDO" />
             </div>
             <div className="flex flex-col">
-              <span className="font-black text-sm tracking-tight text-white leading-none">SAGE DO</span>
+              <span className="font-black text-sm tracking-tight text-white leading-none">SAGEDO</span>
               <span className="text-[8px] font-black text-red-500 uppercase tracking-[0.2em] leading-none mt-0.5">AI + Human Excellence</span>
             </div>
           </div>

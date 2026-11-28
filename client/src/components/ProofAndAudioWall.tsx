@@ -52,7 +52,7 @@ const VOICE_NOTES: VoiceNote[] = [
     topic: 'CapEx vs Perpetual SaaS Taxes',
     durationSeconds: 22,
     durationFormatted: '0:22',
-    transcript: 'Most agencies rent you WordPress templates and lock your database. When you hit 50 employees, you are bleeding lakhs every year to American SaaS. SAGE DO delivers raw PostgreSQL and clean React. You own every line of code.',
+    transcript: 'Most agencies rent you WordPress templates and lock your database. When you hit 50 employees, you are bleeding lakhs every year to American SaaS. SAGEDO delivers raw PostgreSQL and clean React. You own every line of code.',
     keyTakeaway: '100% full IP and database ownership. ₹0 per-seat tax forever.'
   },
   {
@@ -93,7 +93,7 @@ const CHAT_STREAMS: ChatScreenshot[] = [
       },
       {
         sender: 'mukul',
-        senderName: 'Mukul (SAGE DO)',
+        senderName: 'Mukul (SAGEDO)',
         text: 'Boom! That is the power of the Tally ledger bridge + WhatsApp Cloud API webhook. Did they approve the initial spec tolerances?',
         time: '02:18 AM'
       },
@@ -128,7 +128,7 @@ const CHAT_STREAMS: ChatScreenshot[] = [
       },
       {
         sender: 'mukul',
-        senderName: 'Mukul (SAGE DO)',
+        senderName: 'Mukul (SAGEDO)',
         text: 'You own 100% of that PostgreSQL database and codebase. Never pay another per-seat rupee to SaaS vendors.',
         time: '11:25 AM'
       }
@@ -151,7 +151,7 @@ const CHAT_STREAMS: ChatScreenshot[] = [
       },
       {
         sender: 'mukul',
-        senderName: 'Mukul (SAGE DO)',
+        senderName: 'Mukul (SAGEDO)',
         text: 'Love hearing that! The PostgreSQL RLS security and automated WhatsApp reminders are keeping no-shows under 4%.',
         time: '04:15 PM'
       },
@@ -186,7 +186,7 @@ const CHAT_STREAMS: ChatScreenshot[] = [
       },
       {
         sender: 'mukul',
-        senderName: 'Mukul (SAGE DO)',
+        senderName: 'Mukul (SAGEDO)',
         text: 'Zero plugin bloat, custom Vite bundles, and edge caching. Ready to scale your ad traffic with zero slowdowns.',
         time: '01:12 PM'
       }
@@ -406,7 +406,7 @@ export function ProofVerificationWall() {
                   Discuss architecture with Mukul directly:
                 </div>
                 <a
-                  href="https://wa.me/916284925684?text=Hi%20Mukul,%20I%20have%20a%20technical%20question%20about%20SAGE%20DO%20architecture."
+                  href="https://wa.me/916284925684?text=Hi%20Mukul,%20I%20have%20a%20technical%20question%20about%20SAGEDO%20architecture."
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={() => trackWhatsAppClick('proof_wall_founder_chat')}

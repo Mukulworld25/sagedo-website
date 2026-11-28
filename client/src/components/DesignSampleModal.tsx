@@ -176,7 +176,7 @@ export default function DesignSampleModal({ model, isOpen, onClose }: DesignSamp
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
             {model.variations.map((variation, index) => {
               const waText = encodeURIComponent(
-                `Hi Mukul! I was browsing the SAGE DO Showroom and I like the "${variation.title}" style for "${model.name}". Let's discuss starting the 48-hour functional prototype!`
+                `Hi Mukul! I was browsing the SAGEDO Showroom and I like the "${variation.title}" style for "${model.name}". Let's discuss starting the 48-hour functional prototype!`
               );
 
               return (

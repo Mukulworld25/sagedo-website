@@ -49,7 +49,7 @@ export default function BookCall() {
 
   const buildWhatsAppUrl = () => {
     const waText = encodeURIComponent(
-      `Hi Mukul! I've booked a strategy session on SAGE DO.\n\n` +
+      `Hi Mukul! I've booked a strategy session on SAGEDO.\n\n` +
       `• Name: ${name || 'Founder'}\n` +
       `• WhatsApp: ${whatsapp || 'Shared below'}\n` +
       (email ? `• Email: ${email}\n` : '') +
@@ -119,10 +119,10 @@ export default function BookCall() {
   return (
     <>
       <Helmet>
-        <title>Book a Strategy Call & Architecture Scoping | SAGE DO</title>
+        <title>Book a Strategy Call & Architecture Scoping | SAGEDO</title>
         <meta
           name="description"
-          content="Talk directly to Mukul Dhiman, founder of SAGE DO. Guaranteed 48-Hour functional prototype with 90% SLA money-back warranty."
+          content="Talk directly to Mukul Dhiman, founder of SAGEDO. Guaranteed 48-Hour functional prototype with 90% SLA money-back warranty."
         />
       </Helmet>
 
@@ -251,7 +251,7 @@ export default function BookCall() {
                     </div>
                   </div>
                   <a
-                    href="https://wa.me/916284925684?text=Hi%20Mukul!%20I'm%20exploring%20a%20project%20with%20SAGE%20DO%20and%20want%20to%20discuss%20pricing%20and%20timeline."
+                    href="https://wa.me/916284925684?text=Hi%20Mukul!%20I'm%20exploring%20a%20project%20with%20SAGEDO%20and%20want%20to%20discuss%20pricing%20and%20timeline."
                     target="_blank"
                     rel="noopener noreferrer"
                     onClick={() => trackWhatsAppClick('book_call_fast_wa')}

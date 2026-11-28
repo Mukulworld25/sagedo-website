@@ -39,13 +39,13 @@ export default function SovereignHero() {
         style={{ background: 'radial-gradient(ellipse 70% 60% at 50% 40%, #150606 0%, #030303 75%)' }} 
       />
 
-      {/* Center SAGE DO AI Core Logo */}
+      {/* Center SAGEDO Core Logo */}
       <picture className="contents">
         <source media="(max-width: 767px)" srcSet="/sagedo_logo_mobile.webp" type="image/webp" />
         <source srcSet="/sagedo_logo_final_circle.webp" type="image/webp" />
         <img
           src="/sagedo_logo_final_circle.png"
-          alt="SAGE DO Sovereign AI Core"
+          alt="SAGEDO Sovereign AI Core"
           className="hero-logo-bg"
           // @ts-ignore
           fetchpriority="high"

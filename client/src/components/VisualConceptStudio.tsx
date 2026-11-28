@@ -107,7 +107,7 @@ export default function VisualConceptStudio() {
     }
   };
 
-  const whatsAppText = `Hi Mukul! I configured a system for my business on SAGE DO:
+  const whatsAppText = `Hi Mukul! I configured a system for my business on SAGEDO:
 • Business Type: ${businessType.toUpperCase()}
 • System Needed: ${getSystemLabel(systemType)}
 • Target Investment: ${getTierLabel(budgetTier)}

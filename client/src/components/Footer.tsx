@@ -28,10 +28,10 @@ export default function Footer() {
             <div className="flex items-center gap-2.5">
               <img
                 src="/sagedo_logo_pro_clean.png"
-                alt="SAGE DO"
+                alt="SAGEDO"
                 className="w-9 h-9 rounded-full object-cover border border-neutral-800 shadow-sm"
               />
-              <span className="text-xl font-bold tracking-tight text-white">SAGE DO</span>
+              <span className="text-xl font-bold tracking-tight text-white">SAGEDO</span>
             </div>
 
             <p className="text-sm text-neutral-400 leading-relaxed">
@@ -253,7 +253,7 @@ export default function Footer() {
         <div className="pt-6 border-t border-border/20">
           <div className="flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-neutral-400">
             <div className="flex items-center gap-2 flex-wrap text-center md:text-left">
-              <span>© 2026 SAGE DO AI. All rights reserved.</span>
+              <span>© 2026 SAGEDO. All rights reserved.</span>
               <span className="hidden sm:inline opacity-30">•</span>
               <span className="text-neutral-400/80">Speed of AI. Precision of Humans.</span>
             </div>

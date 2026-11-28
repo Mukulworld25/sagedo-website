@@ -164,7 +164,7 @@ export default function StudioReleaseCertificate() {
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between pb-4 border-b-2 border-[#0B0E14]/20 gap-3">
               <div>
                 <span className="text-xs font-mono font-black uppercase tracking-widest text-emerald-800 block">
-                  SAGE DO · SOVEREIGN ENGINEERING STUDIO
+                  SAGEDO · SOVEREIGN ENGINEERING STUDIO
                 </span>
                 <h3 className="text-xl sm:text-2xl font-black tracking-tight text-[#0B0E14]">
                   SOFTWARE SYSTEM RELEASE CERTIFICATE
@@ -254,7 +254,7 @@ export default function StudioReleaseCertificate() {
               <div className="flex items-center gap-3">
                 <div className="w-16 h-16 rounded-full bg-gradient-to-tr from-sky-400 via-emerald-400 to-amber-400 p-0.5 shadow-md flex items-center justify-center">
                   <div className="w-full h-full rounded-full bg-[#ECE9E1] flex flex-col items-center justify-center text-[8px] font-mono font-black text-emerald-950 text-center leading-none">
-                    <span>SAGE DO</span>
+                    <span>SAGEDO</span>
                     <span className="text-emerald-700 my-0.5">★ ★ ★</span>
                     <span>SEALED</span>
                   </div>

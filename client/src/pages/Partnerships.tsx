@@ -83,7 +83,7 @@ export default function Partnerships() {
       points: [
         "White-label client billing & compliance portals with native Tally Prime ledger sync",
         "Zero illegal commission / fee-splitting — you purchase at wholesale partner rates and set your own client advisory margin",
-        "Practice Tech Barter: Receive a free SAGE DO automated document collection & statutory reminder bot for your firm after 2 client introductions",
+        "Practice Tech Barter: Receive a free SAGEDO automated document collection & statutory reminder bot for your firm after 2 client introductions",
         "Subcontracted schema mapping retainers on large enterprise CRM deployments"
       ]
     },
@@ -97,7 +97,7 @@ export default function Partnerships() {
         "Custom IP assignment, Master Services Agreement (MSA), and founder vesting automation",
         "No solicitation or referral fees — we provide private-label technical execution under your legal advisory umbrella",
         "Dedicated client onboarding portals that prevent contract tampering and track digital execution",
-        "Direct bilateral reciprocal routing: SAGE DO clients needing trademark, incorporation, or litigation are routed to empaneled partners"
+        "Direct bilateral reciprocal routing: SAGEDO clients needing trademark, incorporation, or litigation are routed to empaneled partners"
       ]
     },
     {
@@ -105,11 +105,11 @@ export default function Partnerships() {
       icon: <Users className="w-6 h-6 text-amber-400" />,
       title: "HR, Staffing & Fractional CTO Firms",
       regulation: "Engineering Placement Rail",
-      headline: "Place vetted tech talent and CRM telecalling teams with businesses scaling on SAGE DO.",
+      headline: "Place vetted tech talent and CRM telecalling teams with businesses scaling on SAGEDO.",
       points: [
         "Empaneled recruitment rail for senior React/Node engineers and trained CRM telecallers",
-        "Every client deploying a custom SAGE DO CRM receives immediate staffing recommendations to operate their pipeline",
-        "Fractional CTO partnerships: Architect sovereign digital roadmaps while SAGE DO handles the 48-hour build velocity",
+        "Every client deploying a custom SAGEDO CRM receives immediate staffing recommendations to operate their pipeline",
+        "Fractional CTO partnerships: Architect sovereign digital roadmaps while SAGEDO handles the 48-hour build velocity",
         "Structured monthly placement margins"
       ]
     },
@@ -131,10 +131,10 @@ export default function Partnerships() {
   return (
     <div className="min-h-screen bg-[#030303] text-white">
       <Helmet>
-        <title>Partnerships · SAGE DO | Empaneled Partner Network</title>
+        <title>Partnerships · SAGEDO | Empaneled Partner Network</title>
         <meta 
           name="description" 
-          content="Partner with SAGE DO. For CAs, Lawyers, HR firms, and Agencies looking to offer verified digital infrastructure to their clients under compliant partner rates." 
+          content="Partner with SAGEDO. For CAs, Lawyers, HR firms, and Agencies looking to offer verified digital infrastructure to their clients under compliant partner rates." 
         />
       </Helmet>
 
@@ -165,7 +165,7 @@ export default function Partnerships() {
               </Button>
             </a>
             <a
-              href="https://wa.me/916284925684?text=Hi%20Mukul!%20I%20am%20interested%20in%20partnering%20with%20SAGE%20DO."
+              href="https://wa.me/916284925684?text=Hi%20Mukul!%20I%20am%20interested%20in%20partnering%20with%20SAGEDO."
               target="_blank"
               rel="noopener noreferrer"
               onClick={() => trackWhatsAppClick("partnerships_hero_direct")}
@@ -207,7 +207,7 @@ export default function Partnerships() {
             </div>
             <h3 className="text-lg font-bold text-white mb-2">White-Label or Co-Branded</h3>
             <p className="text-sm text-neutral-400 leading-relaxed">
-              Deliver entirely under your firm's brand name, or introduce SAGE DO as your dedicated technical execution arm. You choose the working model.
+              Deliver entirely under your firm's brand name, or introduce SAGEDO as your dedicated technical execution arm. You choose the working model.
             </p>
           </div>
         </div>
@@ -273,7 +273,7 @@ export default function Partnerships() {
               <Badge className="bg-amber-500/10 text-amber-400 border-amber-500/20 text-xs font-bold uppercase tracking-wider mb-3">
                 Empanelment Form
               </Badge>
-              <h2 className="text-2xl sm:text-3xl font-black text-white mb-2">Apply to Partner with SAGE DO</h2>
+              <h2 className="text-2xl sm:text-3xl font-black text-white mb-2">Apply to Partner with SAGEDO</h2>
               <p className="text-xs sm:text-sm text-neutral-400">
                 Takes 20 seconds. Founder Mukul Dhiman will review your firm and connect on WhatsApp.
               </p>
@@ -406,10 +406,10 @@ export default function Partnerships() {
       <section className="py-16 px-4 border-t border-white/10 text-center">
         <div className="max-w-2xl mx-auto space-y-4">
           <p className="text-sm text-neutral-400 italic leading-relaxed">
-            "Indian businesses deserve software built with aerospace-grade precision that they own outright. When you partner with SAGE DO, your clients get verified results, and your firm gets an unfair technological advantage."
+            "Indian businesses deserve software built with aerospace-grade precision that they own outright. When you partner with SAGEDO, your clients get verified results, and your firm gets an unfair technological advantage."
           </p>
           <p className="text-xs font-bold text-amber-400 tracking-wider uppercase">
-            — Mukul Dhiman, Founder, SAGE DO
+            — Mukul Dhiman, Founder, SAGEDO
           </p>
         </div>
       </section>

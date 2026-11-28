@@ -174,7 +174,7 @@ export const Home: React.FC<HomeProps> = ({ onNavigate }) => {
       </div>
 
       {/* ═══════════════════════════════════════════════════════════════════
-          THE EXECUTION GAP — Old Way vs SAGE DO Way
+          THE EXECUTION GAP — Old Way vs SAGEDO Way
       ═══════════════════════════════════════════════════════════════════ */}
       <section className="py-12 px-5" style={{ background: '#0a0a0a' }}>
         <h2 className="text-2xl font-black text-white text-center mb-2">The Execution Gap</h2>
@@ -202,11 +202,11 @@ export const Home: React.FC<HomeProps> = ({ onNavigate }) => {
           </div>
         </div>
 
-        {/* SAGE DO Way */}
+        {/* SAGEDO Way */}
         <div className="p-6 rounded-3xl border border-red-500/30 relative overflow-hidden" style={{ background: '#111', boxShadow: '0 0 40px rgba(239,68,68,0.08)' }}>
           <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-red-500 to-transparent opacity-50" />
           <h3 className="text-lg font-bold text-red-400 mb-5 flex items-center gap-2">
-            <ShieldCheck className="w-5 h-5 text-red-400 shrink-0" /> The SAGE DO Way
+            <ShieldCheck className="w-5 h-5 text-red-400 shrink-0" /> The SAGEDO Way
           </h3>
           <div className="space-y-4">
             {[

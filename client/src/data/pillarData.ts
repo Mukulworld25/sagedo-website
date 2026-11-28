@@ -263,8 +263,8 @@ export const pillarPages: Record<string, PillarPageData> = {
       'When a prospect fills an ad form on Facebook or Instagram for a 3BHK flat on PR7, they are simultaneously clicking on 3 other projects. If your sales team calls them 3 hours later, they have already booked a site visit with your competitor.',
       'SAGEDO implements instantaneous AI WhatsApp responders that greet the buyer in under 45 seconds, send floor plans and walkthrough videos, qualify budget, and schedule site visits directly on your sales reps\' calendars 24/7/365.',
     ],
-    comparisonTitle: 'Human Telecallers Only vs. Generic Chatbots vs. SAGEDO AI Revenue Engine',
-    comparisonHeaders: ['Metric', 'Traditional Telecalling Team', 'SAGEDO AI Sales Engine'],
+    comparisonTitle: 'Human Telecallers Only vs. Generic Chatbots vs. SAGEDO Revenue Engine',
+    comparisonHeaders: ['Metric', 'Traditional Telecalling Team', 'SAGEDO Sales Engine'],
     comparisonRows: [
       { feature: 'Night & Weekend Inquiries', competitor: 'Unanswered until Monday 10:00 AM', sagedo: 'Instant Conversational Reply in <45s' },
       { feature: 'Monthly Payroll Expense', competitor: '₹45,000–₹1,00,000/mo in staff overhead', sagedo: 'One-Time Setup with Zero Per-Lead Fees' },

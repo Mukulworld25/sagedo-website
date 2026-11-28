@@ -106,7 +106,7 @@ export default function SovereignEngineShowcase() {
           <div className="flex items-center justify-between pb-6 border-b border-white/[0.08] text-xs font-mono text-neutral-400">
             <div className="flex items-center gap-3">
               <span className="inline-block w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
-              <span className="text-white font-bold tracking-wider">SAGE DO CONSOLE v2.4</span>
+              <span className="text-white font-bold tracking-wider">SAGEDO CONSOLE v2.4</span>
               <span className="hidden sm:inline text-neutral-600">|</span>
               <span className="hidden sm:inline text-emerald-400 font-semibold">● VERIFIED ENCLAVE</span>
             </div>
@@ -165,7 +165,7 @@ export default function SovereignEngineShowcase() {
                     </div>
 
                     <div className="p-3 rounded-xl bg-emerald-950/40 text-emerald-200 border border-emerald-500/30 space-y-1">
-                      <span className="text-emerald-400 text-[10px] block font-mono">SAGE DO Automated Reply (24s):</span>
+                      <span className="text-emerald-400 text-[10px] block font-mono">SAGEDO Automated Reply (24s):</span>
                       <p>"Hello! Wholesale rate card attached. 200 units ready for 48-hour dispatch. Would you like our engineer to confirm specs tomorrow at 11 AM?"</p>
                     </div>
 

@@ -80,7 +80,7 @@ const FreeAudit = () => {
     return (
         <>
             <Helmet>
-                <title>Free SAGEDO AI Audit | 24-Hour Delivery</title>
+                <title>Free SAGEDO Audit | 24-Hour Delivery</title>
                 <meta name="description" content="Get a 5-point AI Audit for your business delivered via WhatsApp in 24 hours. Uncover visibility, automation, and revenue gaps." />
             </Helmet>
 
@@ -219,7 +219,7 @@ const FreeAudit = () => {
                                                     onChange={handleChange}
                                                     required
                                                     className="bg-zinc-900 border-zinc-700 text-white placeholder:text-zinc-600 focus-visible:ring-rose-500"
-                                                    placeholder="e.g. SAGE DO"
+                                                    placeholder="e.g. SAGEDO"
                                                 />
                                             </div>
 

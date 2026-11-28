@@ -9,7 +9,7 @@ export default function GrievanceOfficer() {
                 <Card className="glass p-8 space-y-6">
                     <section>
                         <p className="text-muted-foreground mb-6">
-                            In compliance with the Digital Personal Data Protection Act, 2023 (DPDP Act) and Information Technology Act, 2000, SAGE DO has appointed a Grievance Officer to address concerns related to data privacy, content, and user experience.
+                            In compliance with the Digital Personal Data Protection Act, 2023 (DPDP Act) and Information Technology Act, 2000, SAGEDO has appointed a Grievance Officer to address concerns related to data privacy, content, and user experience.
                         </p>
                     </section>
 
@@ -18,7 +18,7 @@ export default function GrievanceOfficer() {
                         <div className="bg-accent/20 p-6 rounded-lg space-y-3">
                             <div>
                                 <p className="text-sm text-muted-foreground">Name</p>
-                                <p className="text-lg font-semibold text-foreground">SAGE DO Support Team</p>
+                                <p className="text-lg font-semibold text-foreground">SAGEDO Support Team</p>
                             </div>
                             <div>
                                 <p className="text-sm text-muted-foreground">Email</p>

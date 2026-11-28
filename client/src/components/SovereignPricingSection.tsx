@@ -205,7 +205,7 @@ export default function SovereignPricingSection() {
 
           <div className="flex flex-col sm:flex-row items-center gap-3 shrink-0 w-full sm:w-auto">
             <a 
-              href="https://wa.me/916284925684?text=Hi%20SAGE%20DO!%20I%20have%20a%20specific%20business%20bottleneck.%20Can%20you%20give%20me%20a%20straight%20answer%20on%20what%20I%20need%3F" 
+              href="https://wa.me/916284925684?text=Hi%20SAGEDO!%20I%20have%20a%20specific%20business%20bottleneck.%20Can%20you%20give%20me%20a%20straight%20answer%20on%20what%20I%20need%3F" 
               target="_blank" 
               rel="noopener noreferrer"
               onClick={() => trackWhatsAppClick('pricing_bottom_cta')}

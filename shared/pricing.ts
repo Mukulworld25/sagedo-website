@@ -1,5 +1,5 @@
 /**
- * Canonical Single Source of Truth for SAGE DO Pricing, Packages & SLAs.
+ * Canonical Single Source of Truth for SAGEDO Pricing, Packages & SLAs.
  * Covers all commercial tracks:
  * - Track 1: SMB LaunchPad (One-time builds: ₹15,000 / ₹35,000 / ₹50,000)
  * - Track 2: Enterprise Sovereign Suites (Sovereign infrastructure: ₹45,000 / ₹1,50,000 / ₹3,50,000)
@@ -420,7 +420,7 @@ export function isValidPackageId(id: string | null | undefined): boolean {
 export function getPackagePrice(id: string): number {
   const pkg = getPackageById(id);
   if (!pkg) {
-    throw new Error(`Invalid package id: "${id}". Must be a valid SAGE DO package SKU or ID.`);
+    throw new Error(`Invalid package id: "${id}". Must be a valid SAGEDO package SKU or ID.`);
   }
   return pkg.price;
 }

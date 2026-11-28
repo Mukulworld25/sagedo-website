@@ -21,7 +21,7 @@ export default function ChatWidget() {
     const [messages, setMessages] = useState<Message[]>([
         {
             id: 'welcome',
-            text: "Namaste! I'm Bruno, Chief of Staff at SAGE DO. How can I assist your business systems today?",
+            text: "Namaste! I'm Bruno, Chief of Staff at SAGEDO. How can I assist your business systems today?",
             sender: 'bot',
             options: [
                 { label: "Check Pricing", action: "pricing" },
@@ -296,7 +296,7 @@ export default function ChatWidget() {
         if (lowerQuery.includes('founder') || lowerQuery.includes('mukul') || lowerQuery.includes('who are you') || lowerQuery.includes('who made') || lowerQuery.includes('team')) {
             return {
                 id: Date.now().toString(),
-                text: "SAGE DO was founded by Mukul Dhiman, an ex-aerospace engineer based in Chandigarh.\n\nWe build sovereign digital infrastructure for Indian MSMEs: websites, custom CRMs, and ERP bridges that you own outright forever with zero monthly software taxes.",
+                text: "SAGEDO was founded by Mukul Dhiman, an ex-aerospace engineer based in Chandigarh.\n\nWe build sovereign digital infrastructure for Indian MSMEs: websites, custom CRMs, and ERP bridges that you own outright forever with zero monthly software taxes.",
                 sender: 'bot',
                 options: [
                     { label: "Inspect Wall of Fame", action: "wall_of_fame" },
@@ -309,7 +309,7 @@ export default function ChatWidget() {
         // Default Intelligent Fallback with deep-links
         return {
             id: Date.now().toString(),
-            text: "I can guide you through any SAGE DO system:\n\n1. Fixed-price SMB systems & Enterprise suites\n2. Turnkey Combos (from ₹2,999)\n3. 48-Hour Prototype Guarantee (90% Money-Back SLA)\n\nWhat would you like to explore?",
+            text: "I can guide you through any SAGEDO system:\n\n1. Fixed-price SMB systems & Enterprise suites\n2. Turnkey Combos (from ₹2,999)\n3. 48-Hour Prototype Guarantee (90% Money-Back SLA)\n\nWhat would you like to explore?",
             sender: 'bot',
             options: [
                 { label: "View Services Catalog", action: "services" },
@@ -339,7 +339,7 @@ export default function ChatWidget() {
                     <div className="w-full h-full rounded-full p-2 flex items-center justify-center overflow-hidden">
                         <img
                             src="/sagedo_logo_final_circle.webp"
-                            alt="SAGE DO Bruno"
+                            alt="SAGEDO Bruno"
                             className="w-full h-full object-contain"
                         />
                     </div>
@@ -359,7 +359,7 @@ export default function ChatWidget() {
                     <div className="p-4 bg-gradient-to-r from-neutral-900 via-neutral-950 to-black border-b border-white/10 flex items-center justify-between text-white shadow-md">
                         <div className="flex items-center gap-3">
                             <div className="w-10 h-10 rounded-full overflow-hidden border border-amber-500/50 p-1 bg-black shrink-0 flex items-center justify-center">
-                                <img src="/sagedo_logo_final_circle.webp" alt="SAGE DO Bruno" className="w-full h-full object-contain filter drop-shadow-[0_0_6px_rgba(239,68,68,0.7)]" />
+                                <img src="/sagedo_logo_final_circle.webp" alt="SAGEDO Bruno" className="w-full h-full object-contain filter drop-shadow-[0_0_6px_rgba(239,68,68,0.7)]" />
                             </div>
                             <div>
                                 <h3 className="font-bold text-sm text-white flex items-center gap-1.5">

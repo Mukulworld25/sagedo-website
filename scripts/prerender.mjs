@@ -30,12 +30,12 @@ const routes = [
   // ── HOMEPAGE ─────────────────────────────────────────────────────────
   {
     path: '/',
-    title: "SAGE DO | Speed of AI. Precision of Humans. Custom Websites, CRMs & AI Automations",
-    description: "SAGE DO hand-codes 0.8s websites, 24/7 WhatsApp auto-qualifiers, and zero-seat custom CRMs. Fixed milestone pricing from ₹15,000 with 100% code ownership. Mohali, Chandigarh, India.",
+    title: "SAGEDO | Speed of AI. Precision of Humans. Custom Websites, CRMs & AI Automations",
+    description: "SAGEDO hand-codes 0.8s websites, 24/7 WhatsApp auto-qualifiers, and zero-seat custom CRMs. Fixed milestone pricing from ₹15,000 with 100% code ownership. Mohali, Chandigarh, India.",
     content: `
-      <h1>SAGE DO — Speed of AI. Precision of Humans.</h1>
-      <p>SAGE DO is a Sovereign AI + Human hybrid execution team. We deliver hand-coded 0.8s websites, custom zero-seat CRMs, WhatsApp RAG bots, and business automation in 24-48 hours with fixed milestone pricing.</p>
-      <h2>Why Choose SAGE DO?</h2>
+      <h1>SAGEDO — Speed of AI. Precision of Humans.</h1>
+      <p>SAGEDO is a Sovereign AI + Human hybrid execution team. We deliver hand-coded 0.8s websites, custom zero-seat CRMs, WhatsApp RAG bots, and business automation in 24-48 hours with fixed milestone pricing.</p>
+      <h2>Why Choose SAGEDO?</h2>
       <p>Every AI needs a human in the loop. We're the best AI generalists in the game. We prompt it right, verify the output, and polish it until it's not just good — it's perfect.</p>
       <h2>Our Top Demand Services</h2>
       <ul>
@@ -55,7 +55,7 @@ const routes = [
         <li>Receive Your Answer — Get a clear, actionable solution sent right back to you.</li>
       </ol>
       <h2>Meet the Founder — Mukul Dhiman</h2>
-      <p>Systems architect and founder of SAGE DO. With 150+ custom systems delivered across India, Mukul founded SAGE DO around an uncompromising zero-defect engineering standard. He personally oversees every project.</p>
+      <p>Systems architect and founder of SAGEDO. With 150+ custom systems delivered across India, Mukul founded SAGEDO around an uncompromising zero-defect engineering standard. He personally oversees every project.</p>
       <h2>Verified Client Operational Outcomes</h2>
       <p>"European buyers get dynamic CAD specs and estimates at 2 AM automatically. Closed a ₹14.2L purchase order in week two." — Managing Partner, Industrial Precision Forge, Ludhiana</p>
       <p>"Replaced 4.8s WordPress site with sub-second React booking. Automated 2-hour WhatsApp reminders slashed no-shows to 3.8%." — Clinic Director, Multispecialty Practice, Tri-City</p>
@@ -69,10 +69,10 @@ const routes = [
     // ── SERVICES ────────────────────────────────────────────────────────
   {
     path: '/services',
-    title: "Services & Commercial Catalog | SAGE DO — Speed of AI. Precision of Humans.",
-    description: "SAGE DO Commercial Catalog: SMB LaunchPad (₹15,000 / ₹35,000 / ₹50,000) and Enterprise Sovereign Suites (₹45,000 / ₹1,50,000 / ₹3,50,000). Backed by 48-Hour Functional Prototype Guarantee.",
+    title: "Services & Commercial Catalog | SAGEDO — Speed of AI. Precision of Humans.",
+    description: "SAGEDO Commercial Catalog: SMB LaunchPad (₹15,000 / ₹35,000 / ₹50,000) and Enterprise Sovereign Suites (₹45,000 / ₹1,50,000 / ₹3,50,000). Backed by 48-Hour Functional Prototype Guarantee.",
     content: `
-      <h1>SAGE DO Commercial Catalog &amp; Services — Speed of AI. Precision of Humans.</h1>
+      <h1>SAGEDO Commercial Catalog &amp; Services — Speed of AI. Precision of Humans.</h1>
       <p>Precision-engineered digital machines for founders and growing businesses. Interactive functional prototype guaranteed in 48 hours.</p>
 
       <h2>Track 1: SMB LaunchPad — One-Time Fixed Price Builds</h2>
@@ -93,7 +93,7 @@ const routes = [
       <h3>Enterprise Infrastructure — Starting at ₹3,50,000</h3>
       <p>Bespoke sovereign systems: Cross-platform native mobile apps (Android/iOS), enterprise role-based CRM, Tally Prime ledger bridge, and dedicated growth engineering.</p>
 
-      <h2>Track 3: Combos &amp; Specialized Add-ons — The SAGE DO Showroom</h2>
+      <h2>Track 3: Combos &amp; Specialized Add-ons — The SAGEDO Showroom</h2>
       <p>Explore our full catalog of 21 models across 4 specialized categories:</p>
       <ul>
         <li><strong>Websites &amp; Storefronts (6 Models):</strong> Factory B2B Catalog, High-Speed D2C Storefront, Clinic Booking Portal, Coaching EdTech Platform, Hyperlocal Retail Menu, Executive Corporate Portfolio.</li>
@@ -109,11 +109,11 @@ const routes = [
   // ── WALL OF FAME ───────────────────────────────────────────────────
   {
     path: '/wall-of-fame',
-    title: "Wall of Fame | SAGE DO — Speed of AI. Precision of Humans. Portfolio & Case Studies",
+    title: "Wall of Fame | SAGEDO — Speed of AI. Precision of Humans. Portfolio & Case Studies",
     description: "Explore 150+ custom systems delivered across India. Hand-coded sub-second web platforms, zero-seat custom CRMs, WhatsApp AI sales gateways, and defence-grade engineering case studies. Mohali, Chandigarh, India.",
     content: `
-      <h1>SAGE DO Wall of Fame — Sovereign Systems &amp; Engineering Proof</h1>
-      <p>Explore real production systems engineered and shipped by SAGE DO. Sub-second performance, 100% data sovereignty, and zero per-seat software taxes.</p>
+      <h1>SAGEDO Wall of Fame — Sovereign Systems &amp; Engineering Proof</h1>
+      <p>Explore real production systems engineered and shipped by SAGEDO. Sub-second performance, 100% data sovereignty, and zero per-seat software taxes.</p>
       <h2>Featured Client Case Studies</h2>
       <ul>
         <li><strong>Kizen Education — Zero-Seat Custom CRM:</strong> Lead response latency slashed from 6 hours to 45 seconds. ₹3.6L/year recurring SaaS fees eliminated. 29 SQL migrations, 4-tier Supabase RLS.</li>
@@ -123,23 +123,23 @@ const routes = [
         <li><strong>Aura Essentials — Headless E-Commerce &amp; WhatsApp Cart:</strong> 0.7s LCP storefront with zero-drop WhatsApp cart recovery and 3.2x checkout conversion.</li>
         <li><strong>Local Domination Engine — Hyperlocal SEO &amp; Maps Infrastructure:</strong> Rank #1 in Google Local 3-Pack across 12 target geo-coordinates.</li>
         <li><strong>Corporate Treasury Engine — Automated Revenue &amp; Expense Ledger:</strong> Multi-entity margin analytics, automated GST reconciliation, real-time runway telemetry.</li>
-        <li><strong>SAGE DO Sovereign AI Operating Platform:</strong> End-to-end multi-agent execution pipeline delivering sub-48h client deployments with zero-defect QA.</li>
+        <li><strong>SAGEDO Sovereign AI Operating Platform:</strong> End-to-end multi-agent execution pipeline delivering sub-48h client deployments with zero-defect QA.</li>
       </ul>
       <h2>The 30-Point Defence-Grade QA Protocol</h2>
       <p>Every system shipped must pass 30 automated and human verification gates across speed, mobile responsiveness, SQL integrity, schema compliance, and legal sovereignty.</p>
       <h2>Total Cost of Ownership (TCO) Asymmetry</h2>
-      <p>Why pay ₹3,60,000 to ₹12,00,000 annually in per-seat software taxes and agency retainers? SAGE DO delivers fixed milestone builds with 100% code ownership.</p>
+      <p>Why pay ₹3,60,000 to ₹12,00,000 annually in per-seat software taxes and agency retainers? SAGEDO delivers fixed milestone builds with 100% code ownership.</p>
     `,
   },
 
   // ── ABOUT ───────────────────────────────────────────────────────────
   {
     path: '/about',
-    title: "About SAGE DO — Speed of AI. Precision of Humans.",
-    description: "Learn about SAGE DO, founded by Mukul Dhiman. Delivering hand-coded 0.8s websites, WhatsApp RAG bots, and custom zero-seat CRMs with 150+ systems delivered across India. Based in Mohali (Chandigarh Tricity).",
+    title: "About SAGEDO — Speed of AI. Precision of Humans.",
+    description: "Learn about SAGEDO, founded by Mukul Dhiman. Delivering hand-coded 0.8s websites, WhatsApp RAG bots, and custom zero-seat CRMs with 150+ systems delivered across India. Based in Mohali (Chandigarh Tricity).",
     content: `
-      <h1>About SAGE DO</h1>
-      <p>SAGE DO is a Sovereign AI + Human hybrid execution partner. We combine the speed of artificial intelligence with the precision of senior systems architects to deliver production-grade digital systems.</p>
+      <h1>About SAGEDO</h1>
+      <p>SAGEDO is a Sovereign AI + Human hybrid execution partner. We combine the speed of artificial intelligence with the precision of senior systems architects to deliver production-grade digital systems.</p>
       <p>With 30+ services across Startup Launch, Marketing, Design, and Engineering categories, we serve visionary founders, high-growth startups, and elite enterprises. Every task is analyzed by AI, verified by humans, and delivered within 24-48 hours.</p>
       <h2>Founder — Mukul Dhiman</h2>
       <p>Senior systems architect and operations leader with deep experience in precision manufacturing and high-tolerance systems. Led 25-person engineering teams; architected 150+ systems and custom software platforms.</p>
@@ -156,7 +156,7 @@ const routes = [
       </ul>
       <h2>Contact</h2>
       <p>Phone: +91 6284925684 | Email: hello@sagedo.in | WhatsApp: +91 6284925684</p>
-      <p>Office: SAGE DO AI, Chandigarh, India, PIN 160014. Mon–Sat, 10:00 AM – 7:00 PM IST.</p>
+      <p>Office: SAGEDO, Chandigarh, India, PIN 160014. Mon–Sat, 10:00 AM – 7:00 PM IST.</p>
     `,
   },
 
@@ -173,7 +173,7 @@ const routes = [
         <li>Email: hello@sagedo.in</li>
         <li>Phone: +91 6284925684</li>
         <li>WhatsApp: +91 6284925684 (Quick responses, available 24/7)</li>
-        <li>Address: SAGE DO, Chandigarh, India</li>
+        <li>Address: SAGEDO, Chandigarh, India</li>
       </ul>
       <p>We typically respond within 24 hours. For urgent matters, reach out via WhatsApp for faster support.</p>
     `,
@@ -186,29 +186,29 @@ const routes = [
     description: "Answers to common questions about SAGEDO services, pricing, delivery, payment, refunds, and support. AI + Human hybrid execution for Indian businesses.",
     content: `
       <h1>Frequently Asked Questions — SAGEDO</h1>
-      <h2>What is SAGE DO?</h2>
-      <p>SAGE DO is a Sovereign AI + Human Hybrid Execution Team. We combine AI speed with senior human systems engineering to deliver 0.8s websites, zero-seat CRMs, and WhatsApp automations with 100% code ownership.</p>
-      <h2>How much does SAGE DO cost?</h2>
-      <p>SAGE DO pricing is structured in three tiers: Digital Presence Engine (₹45,000–₹75,000 one-time, AMC ₹15,000/month), Sovereign Revenue Engine™ (₹1,50,000–₹2,50,000 one-time, AMC ₹25,000/month), and Enterprise Infrastructure (starting at ₹3,50,000, AMC ₹35,000/month).</p>
-      <h2>How fast does SAGE DO deliver?</h2>
+      <h2>What is SAGEDO?</h2>
+      <p>SAGEDO is a Sovereign AI + Human Hybrid Execution Team. We combine AI speed with senior human systems engineering to deliver 0.8s websites, zero-seat CRMs, and WhatsApp automations with 100% code ownership.</p>
+      <h2>How much does SAGEDO cost?</h2>
+      <p>SAGEDO pricing is structured in three tiers: Digital Presence Engine (₹45,000–₹75,000 one-time, AMC ₹15,000/month), Sovereign Revenue Engine™ (₹1,50,000–₹2,50,000 one-time, AMC ₹25,000/month), and Enterprise Infrastructure (starting at ₹3,50,000, AMC ₹35,000/month).</p>
+      <h2>How fast does SAGEDO deliver?</h2>
       <p>The Digital Presence Engine is live in 14 days or you receive a full refund. Sovereign Revenue Engine™ goes live in 28 days, 10-gate QA certified. Enterprise Infrastructure timelines are scoped per engagement.</p>
-      <h2>Who founded SAGE DO?</h2>
+      <h2>Who founded SAGEDO?</h2>
       <p>Mukul Dhiman, systems architect and AI founder. He personally oversees every project.</p>
-      <h2>Is SAGE DO available in my city?</h2>
-      <p>Yes! SAGE DO serves all of India remotely. Based in Chandigarh, we work with clients across Delhi, Mumbai, Bangalore, Hyderabad, and all other cities via WhatsApp.</p>
+      <h2>Is SAGEDO available in my city?</h2>
+      <p>Yes! SAGEDO serves all of India remotely. Based in Chandigarh, we work with clients across Delhi, Mumbai, Bangalore, Hyderabad, and all other cities via WhatsApp.</p>
       <h2>How much does an AI website cost in India?</h2>
-      <p>At SAGE DO, a professional AI-powered website starts at ₹45,000 with the Digital Presence Engine — live in 14 days or full refund. Traditional agencies charge ₹2-5 Lakhs.</p>
+      <p>At SAGEDO, a professional AI-powered website starts at ₹45,000 with the Digital Presence Engine — live in 14 days or full refund. Traditional agencies charge ₹2-5 Lakhs.</p>
       <h2>What is the best budget CRM setup for Indian small businesses?</h2>
-      <p>CRM and revenue automation at SAGE DO is delivered through Sovereign Revenue Engine™ (₹1,50,000–₹2,50,000 one-time, AMC ₹25,000/month) — CRM setup, lead automation, and WhatsApp integration, live in 28 days with 10-gate QA certification.</p>
+      <p>CRM and revenue automation at SAGEDO is delivered through Sovereign Revenue Engine™ (₹1,50,000–₹2,50,000 one-time, AMC ₹25,000/month) — CRM setup, lead automation, and WhatsApp integration, live in 28 days with 10-gate QA certification.</p>
       <h2>How much does a WhatsApp sales bot cost in India?</h2>
-      <p>WhatsApp sales automation at SAGE DO is included in the Sovereign Revenue Engine™ tier (₹1,50,000–₹2,50,000 one-time, AMC ₹25,000/month), live in 28 days with 10-gate QA certification.</p>
+      <p>WhatsApp sales automation at SAGEDO is included in the Sovereign Revenue Engine™ tier (₹1,50,000–₹2,50,000 one-time, AMC ₹25,000/month), live in 28 days with 10-gate QA certification.</p>
     `,
   },
 
   // ── FREE PREVIEW ────────────────────────────────────────────────────
   {
     path: '/free-demo',
-    title: "Get Your Free Preview | SAGE DO",
+    title: "Get Your Free Preview | SAGEDO",
     description: "See your business the way Google and AI will show it. Free preview in 24 hours. Tell us about your business. We'll send a concept homepage, a Google profile draft and a snapshot of how AI could describe you. No payment. No obligation.",
     content: `
       <h1>See your business the way Google and AI will show it. Free preview in 24 hours.</h1>
@@ -227,7 +227,7 @@ const routes = [
   {
     path: '/blog',
     title: "SAGEDO Blog — AI Execution Tips for Indian Startups & Founders",
-    description: "Learn how AI + human execution helps Indian startups grow faster. Case studies, pricing guides, SEO tips, and strategies from SAGE DO — Sovereign AI + human execution team.",
+    description: "Learn how AI + human execution helps Indian startups grow faster. Case studies, pricing guides, SEO tips, and strategies from SAGEDO — Sovereign AI + human execution team.",
     content: `
       <h1>SAGEDO Blog — Insights &amp; Case Studies</h1>
       <p>Real stories from the frontlines of AI execution. No fluff. No theory. Just what works for Indian founders.</p>
@@ -363,9 +363,9 @@ const routes = [
   // ── ABOUT FOUNDER ───────────────────────────────────────────────────
   {
     path: '/about-founder',
-    title: "Mukul Dhiman — Founder of SAGE DO | Systems Architect & AI Execution Partner",
-    description: "Meet Mukul Dhiman, founder of SAGE DO. Systems architect with 150+ digital systems delivered across India, Operations Leader, Full-stack Developer.",
-    content: `<h1>Mukul Dhiman — Founder &amp; CEO, SAGE DO</h1><p>Systems architect and operations leader with deep experience in precision manufacturing and high-tolerance systems. Founded SAGE DO to bring zero-defect execution precision to Indian businesses with fixed milestone pricing and 100% code ownership.</p>`,
+    title: "Mukul Dhiman — Founder of SAGEDO | Systems Architect & AI Execution Partner",
+    description: "Meet Mukul Dhiman, founder of SAGEDO. Systems architect with 150+ digital systems delivered across India, Operations Leader, Full-stack Developer.",
+    content: `<h1>Mukul Dhiman — Founder &amp; CEO, SAGEDO</h1><p>Systems architect and operations leader with deep experience in precision manufacturing and high-tolerance systems. Founded SAGEDO to bring zero-defect execution precision to Indian businesses with fixed milestone pricing and 100% code ownership.</p>`,
   },
 
   // ── LEGAL PAGES ─────────────────────────────────────────────────────
@@ -373,13 +373,13 @@ const routes = [
     path: '/privacy-policy',
     title: "Privacy Policy — SAGEDO",
     description: "SAGEDO privacy policy. Learn how we collect, use, and protect your personal information.",
-    content: `<h1>Privacy Policy — SAGEDO</h1><p>This privacy policy explains how SAGE DO collects, uses, and protects your personal information when you use our services.</p>`,
+    content: `<h1>Privacy Policy — SAGEDO</h1><p>This privacy policy explains how SAGEDO collects, uses, and protects your personal information when you use our services.</p>`,
   },
   {
     path: '/terms-of-service',
     title: "Terms of Service — SAGEDO",
-    description: "SAGEDO terms of service. Read our terms and conditions for using SAGE DO services.",
-    content: `<h1>Terms of Service — SAGEDO</h1><p>These terms govern your use of SAGE DO services. By using our platform, you agree to these terms.</p>`,
+    description: "SAGEDO terms of service. Read our terms and conditions for using SAGEDO services.",
+    content: `<h1>Terms of Service — SAGEDO</h1><p>These terms govern your use of SAGEDO services. By using our platform, you agree to these terms.</p>`,
   },
   {
     path: '/refund-policy',
@@ -399,15 +399,15 @@ const routes = [
     path: '/book-call',
     title: "Book a Free Strategy Call — SAGEDO | Talk to the Founder",
     description: "Book a free 30-minute strategy call with Mukul Dhiman, founder of SAGEDO. Discuss your business challenges and get a tailored execution roadmap. No sales pitch.",
-    content: `<h1>Book a Free Strategy Call with the Founder</h1><p>Talk directly to Mukul Dhiman — systems architect and founder of SAGE DO. Get a brutally honest assessment of where your business stands digitally and exactly what to fix first.</p><h2>What You'll Get</h2><ul><li>5-Point Digital Health Check — Website, SEO, Social, Automation, Lead Capture scored honestly</li><li>Custom Execution Roadmap — Exactly what to build first, how long, and what it costs</li><li>Competitor Analysis — Quick scan of your top 3 competitors</li><li>No-BS Pricing — Transparent quote on the spot</li></ul><p>Book your slot now at sagedo.in/book-call or WhatsApp +91 6284925684</p>`,
+    content: `<h1>Book a Free Strategy Call with the Founder</h1><p>Talk directly to Mukul Dhiman — systems architect and founder of SAGEDO. Get a brutally honest assessment of where your business stands digitally and exactly what to fix first.</p><h2>What You'll Get</h2><ul><li>5-Point Digital Health Check — Website, SEO, Social, Automation, Lead Capture scored honestly</li><li>Custom Execution Roadmap — Exactly what to build first, how long, and what it costs</li><li>Competitor Analysis — Quick scan of your top 3 competitors</li><li>No-BS Pricing — Transparent quote on the spot</li></ul><p>Book your slot now at sagedo.in/book-call or WhatsApp +91 6284925684</p>`,
   },
 
   // ── CAREERS ───────────────────────────────────────────────────────
   {
     path: '/careers',
-    title: "Careers at SAGE DO — Join Our Sovereign AI Execution Team",
-    description: "Join SAGE DO and work at the intersection of AI and human execution. Open roles in systems engineering, architecture, copywriting, SEO, and performance marketing. Remote-first, founder-led.",
-    content: `<h1>Careers at SAGE DO — Build the Future of Execution</h1><p>SAGE DO isn't just another agency. We're building a Sovereign AI + Human hybrid execution engine. If you want to ship real work for real businesses — not sit in meetings — this is your place.</p><h2>Open Positions</h2><ul><li>Senior AI Prompt &amp; Systems Engineer — Full-time / Remote</li><li>Full-Stack Systems Architect (React / Node / Python) — Full-time / Remote</li><li>Conversion Copywriter &amp; Brand Strategist — Full-time / Remote</li><li>Technical SEO &amp; Programmatic Growth Specialist — Full-time / Remote</li><li>Growth Operations &amp; Client Delivery Manager — Full-time / Chandigarh</li><li>Performance Marketing Specialist (Google &amp; Meta Ads) — Full-time / Remote</li></ul><h2>Why Join?</h2><ul><li>Founder-led — Work directly with Mukul, no middle management</li><li>Remote-first — Work from anywhere in India</li><li>Real impact — Every project ships, you see your work live within 48 hours</li></ul><p>Apply at sagedo.in/careers or WhatsApp +91 6284925684</p>`,
+    title: "Careers at SAGEDO — Join Our Sovereign AI Execution Team",
+    description: "Join SAGEDO and work at the intersection of AI and human execution. Open roles in systems engineering, architecture, copywriting, SEO, and performance marketing. Remote-first, founder-led.",
+    content: `<h1>Careers at SAGEDO — Build the Future of Execution</h1><p>SAGEDO isn't just another agency. We're building a Sovereign AI + Human hybrid execution engine. If you want to ship real work for real businesses — not sit in meetings — this is your place.</p><h2>Open Positions</h2><ul><li>Senior AI Prompt &amp; Systems Engineer — Full-time / Remote</li><li>Full-Stack Systems Architect (React / Node / Python) — Full-time / Remote</li><li>Conversion Copywriter &amp; Brand Strategist — Full-time / Remote</li><li>Technical SEO &amp; Programmatic Growth Specialist — Full-time / Remote</li><li>Growth Operations &amp; Client Delivery Manager — Full-time / Chandigarh</li><li>Performance Marketing Specialist (Google &amp; Meta Ads) — Full-time / Remote</li></ul><h2>Why Join?</h2><ul><li>Founder-led — Work directly with Mukul, no middle management</li><li>Remote-first — Work from anywhere in India</li><li>Real impact — Every project ships, you see your work live within 48 hours</li></ul><p>Apply at sagedo.in/careers or WhatsApp +91 6284925684</p>`,
   },
 
   // ── PILLAR: CUSTOM CRM VS ZOHO (Sept 2026) ──────────────────────────
@@ -692,9 +692,9 @@ const routes = [
 <p>Zirakpur real estate developers, hospitality venues, and retail businesses lose up to 45% of potential buyers who inquire after business hours. SAGEDO builds 24/7 autonomous WhatsApp sales bots and lead routers that engage prospects under 60 seconds from ₹45,000.</p>
 <h2>The 60-Second Rule in Zirakpur's Hyper-Competitive Market</h2>
 <p>When buyers click ads for properties on PR7 or VIP Road, they simultaneously click 3 competitor projects. Inquiries that wait 3 hours for a sales callback lose to whoever responds first. SAGEDO deploys conversational AI bots that greet buyers in under 45 seconds with floor plans and booking invites.</p>
-<h2>Human Telecallers Alone vs SAGEDO AI Sales Engine</h2>
+<h2>Human Telecallers Alone vs SAGEDO Sales Engine</h2>
 <table>
-<tr><th>Metric</th><th>Traditional Telecalling Team</th><th>SAGEDO AI Sales Engine</th></tr>
+<tr><th>Metric</th><th>Traditional Telecalling Team</th><th>SAGEDO Sales Engine</th></tr>
 <tr><td>Night &amp; Weekend Inquiries</td><td>Unanswered until Monday morning</td><td>Instant Conversational Reply in &lt;45s</td></tr>
 <tr><td>Monthly Payroll Expense</td><td>₹45,000–₹1,00,000/mo in staff</td><td>One-Time Setup with Zero Per-Lead Fees</td></tr>
 <tr><td>Catalog / Brochure Delivery</td><td>Manual typing or delayed email</td><td>Instant Automated PDF &amp; Video Delivery</td></tr>
@@ -773,8 +773,8 @@ const routes = [
   {
     path: '/locations',
     title: 'Regional Service Locations & Hubs | SAGEDO',
-    description: "Explore SAGE DO's regional hubs, local SEO landing pages, and specialized AI automation infrastructure across Bangalore, Chandigarh, Delhi NCR, Mumbai, and nationwide.",
-    content: `<h1>Regional Service Locations &amp; Hubs | SAGEDO</h1><p>Headquartered at Mohali City Centre, SAGE DO deploys sovereign revenue engines, AI agent workflows, and digital infrastructure for businesses across every major Indian metro.</p><h2>Major Metro Hubs</h2><ul><li><a href="/digital-marketing-bangalore.html">Bangalore</a></li><li><a href="/digital-marketing-chandigarh.html">Chandigarh Tri-City</a></li><li><a href="/digital-marketing-delhi.html">Delhi NCR</a></li><li><a href="/digital-marketing-hyderabad.html">Hyderabad</a></li><li><a href="/digital-marketing-mumbai.html">Mumbai</a></li><li><a href="/digital-marketing-pune.html">Pune</a></li></ul><h2>Regional Tri-City &amp; Industrial Pillars</h2><ul><li><a href="/custom-crm-development-chandigarh">Custom CRM Development Chandigarh</a></li><li><a href="/custom-crm-development-ludhiana">Custom CRM Development Ludhiana</a></li><li><a href="/custom-crm-development-panchkula">Custom CRM Development Panchkula</a></li><li><a href="/ai-automation-agency-zirakpur">AI Automation Agency Zirakpur</a></li></ul><h2>Nationwide Digital Solutions</h2><ul><li><a href="/website-development-india.html">Website Development India</a></li><li><a href="/app-development-india.html">Mobile App Development India</a></li><li><a href="/google-business-profile-setup.html">Google Business Profile Setup</a></li><li><a href="/new-business-setup-india.html">New Business Setup India</a></li><li><a href="/ai-automation-agency-india">AI Automation Agency India</a></li><li><a href="/b2b-lead-generation-systems">B2B Lead Generation Systems</a></li></ul>`,
+    description: "Explore SAGEDO's regional hubs, local SEO landing pages, and specialized AI automation infrastructure across Bangalore, Chandigarh, Delhi NCR, Mumbai, and nationwide.",
+    content: `<h1>Regional Service Locations &amp; Hubs | SAGEDO</h1><p>Headquartered at Mohali City Centre, SAGEDO deploys sovereign revenue engines, AI agent workflows, and digital infrastructure for businesses across every major Indian metro.</p><h2>Major Metro Hubs</h2><ul><li><a href="/digital-marketing-bangalore.html">Bangalore</a></li><li><a href="/digital-marketing-chandigarh.html">Chandigarh Tri-City</a></li><li><a href="/digital-marketing-delhi.html">Delhi NCR</a></li><li><a href="/digital-marketing-hyderabad.html">Hyderabad</a></li><li><a href="/digital-marketing-mumbai.html">Mumbai</a></li><li><a href="/digital-marketing-pune.html">Pune</a></li></ul><h2>Regional Tri-City &amp; Industrial Pillars</h2><ul><li><a href="/custom-crm-development-chandigarh">Custom CRM Development Chandigarh</a></li><li><a href="/custom-crm-development-ludhiana">Custom CRM Development Ludhiana</a></li><li><a href="/custom-crm-development-panchkula">Custom CRM Development Panchkula</a></li><li><a href="/ai-automation-agency-zirakpur">AI Automation Agency Zirakpur</a></li></ul><h2>Nationwide Digital Solutions</h2><ul><li><a href="/website-development-india.html">Website Development India</a></li><li><a href="/app-development-india.html">Mobile App Development India</a></li><li><a href="/google-business-profile-setup.html">Google Business Profile Setup</a></li><li><a href="/new-business-setup-india.html">New Business Setup India</a></li><li><a href="/ai-automation-agency-india">AI Automation Agency India</a></li><li><a href="/b2b-lead-generation-systems">B2B Lead Generation Systems</a></li></ul>`,
   },
   {
     path: '/visibility',
@@ -789,6 +789,7 @@ const routes = [
       "provider": {
         "@type": "Organization",
         "name": "SAGEDO",
+        "alternateName": ["SAGE DO", "SageDo"],
         "url": "https://sagedo.in"
       },
       "areaServed": {
@@ -935,7 +936,8 @@ function prerender() {
         },
         "publisher": {
           "@type": "Organization",
-          "name": "SAGE DO",
+          "name": "SAGEDO",
+          "alternateName": ["SAGE DO", "SageDo"],
           "url": "https://sagedo.in",
           "logo": {
             "@type": "ImageObject",

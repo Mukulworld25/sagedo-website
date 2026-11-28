@@ -218,7 +218,7 @@ export default function PersonaCalibrationEngine() {
             What do you run?
           </h2>
           <p className="text-sm sm:text-base text-neutral-400 mt-2 max-w-xl mx-auto">
-            Tap your business type. SAGE DO instantly adapts to your daily operational reality.
+            Tap your business type. SAGEDO instantly adapts to your daily operational reality.
           </p>
         </div>
 
@@ -349,10 +349,10 @@ export default function PersonaCalibrationEngine() {
                     </p>
                   </div>
 
-                  {/* Automated SAGE DO Execution */}
+                  {/* Automated SAGEDO Execution */}
                   <div className="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/25 text-neutral-200 pl-4 border-l-4 border-l-amber-500">
                     <div className="flex justify-between items-center text-[10px] text-amber-400 font-bold mb-1">
-                      <span>⚡ SAGE DO SYSTEM RESPONSE</span>
+                      <span>⚡ SAGEDO SYSTEM RESPONSE</span>
                       <span>Under 45s</span>
                     </div>
                     <p className="text-neutral-200">

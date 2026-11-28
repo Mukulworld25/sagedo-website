@@ -18,7 +18,7 @@ export default function DevToolsCrimeScene() {
             <span className="text-primary">Before Your Website Even Opens</span>
           </h2>
           <p className="mt-4 text-base sm:text-lg text-neutral-400">
-            Compare a typical ₹50,000 bloated agency theme against SAGE DO's hand-coded architecture. 
+            Compare a typical ₹50,000 bloated agency theme against SAGEDO's hand-coded architecture. 
             Drag the slider to inspect the network crime scene.
           </p>
         </div>
@@ -45,7 +45,7 @@ export default function DevToolsCrimeScene() {
             {/* Right Business Box */}
             <div className="p-4 sm:p-5 rounded-2xl bg-emerald-950/25 border border-emerald-500/30">
               <div className="flex items-center gap-2 text-emerald-400 font-bold text-xs uppercase tracking-wider mb-1">
-                <CheckCircle2 className="w-4 h-4" /> The SAGE DO Standard (Hand-Coded)
+                <CheckCircle2 className="w-4 h-4" /> The SAGEDO Standard (Hand-Coded)
               </div>
               <p className="text-lg sm:text-xl font-black text-white">
                 "Opens faster than WhatsApp — captures 2.4x more inquiries from the exact same ad spend."
@@ -107,12 +107,12 @@ export default function DevToolsCrimeScene() {
                 </div>
               </div>
 
-              {/* Right Panel: SAGE DO Architecture */}
+              {/* Right Panel: SAGEDO Architecture */}
               <div className="p-5 sm:p-7 bg-[#0a1410]/90 flex flex-col justify-between">
                 <div>
                   <div className="flex items-center justify-between mb-4">
                     <span className="text-xs font-mono text-emerald-400 font-bold uppercase tracking-wider">
-                      SAGE DO Hand-Coded Architecture
+                      SAGEDO Hand-Coded Architecture
                     </span>
                     <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
                       Score: 98 / 100

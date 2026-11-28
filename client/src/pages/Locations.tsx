@@ -130,10 +130,10 @@ export default function Locations() {
   return (
     <div className="min-h-screen pt-28 pb-20 px-4 sm:px-6 lg:px-8 bg-background text-foreground">
       <Helmet>
-        <title>Regional Service Locations &amp; Hubs | SAGE DO</title>
+        <title>Regional Service Locations &amp; Hubs | SAGEDO</title>
         <meta
           name="description"
-          content="Explore SAGE DO's regional hubs, local SEO landing pages, and specialized AI automation infrastructure across Bangalore, Chandigarh, Delhi NCR, Mumbai, and nationwide."
+          content="Explore SAGEDO's regional hubs, local SEO landing pages, and specialized AI automation infrastructure across Bangalore, Chandigarh, Delhi NCR, Mumbai, and nationwide."
         />
         <link rel="canonical" href="https://sagedo.in/locations" />
       </Helmet>
@@ -149,7 +149,7 @@ export default function Locations() {
             Service Locations &amp; Regional Hubs
           </h1>
           <p className="text-base sm:text-lg text-muted-foreground">
-            Headquartered at Mohali City Centre, SAGE DO deploys sovereign revenue engines, AI agent workflows, and digital infrastructure for businesses across every major Indian metro.
+            Headquartered at Mohali City Centre, SAGEDO deploys sovereign revenue engines, AI agent workflows, and digital infrastructure for businesses across every major Indian metro.
           </p>
         </div>
 

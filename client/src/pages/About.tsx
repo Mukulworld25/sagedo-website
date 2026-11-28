@@ -93,7 +93,7 @@ export default function About() {
   const socialMedia = [
     { name: "WhatsApp", icon: WhatsAppIcon, handle: "+91 6284925684", color: "from-[#25D366] to-[#128C7E]", url: "https://wa.me/916284925684" },
     { name: "Instagram", icon: InstagramIcon, handle: "@sagedoai00", color: "from-[#f09433] via-[#dc2743] to-[#bc1888]", url: "https://www.instagram.com/sagedoai00/" },
-    { name: "LinkedIn", icon: LinkedInIcon, handle: "SAGE DO", color: "from-[#0A66C2] to-[#004182]", url: "https://www.linkedin.com/company/sagedo-in/" },
+    { name: "LinkedIn", icon: LinkedInIcon, handle: "SAGEDO", color: "from-[#0A66C2] to-[#004182]", url: "https://www.linkedin.com/company/sagedo-in/" },
     { name: "YouTube", icon: YouTubeIcon, handle: "@SageDo-Ai", color: "from-[#FF0000] to-[#CC0000]", url: "https://www.youtube.com/@SageDo-Ai" },
     { name: "Email", icon: Mail, handle: "hello@sagedo.in", color: "from-orange-600 to-red-600", url: "mailto:hello@sagedo.in" },
   ];
@@ -120,7 +120,7 @@ export default function About() {
     {
       emoji: "🤖",
       title: "AI Systems Engineering",
-      subtitle: "150+ Systems Shipped at SAGE DO",
+      subtitle: "150+ Systems Shipped at SAGEDO",
       detail: "Multi-agent workflows, brand execution, and advanced AI systems integration."
     },
   ];
@@ -132,10 +132,11 @@ export default function About() {
     "jobTitle": "Founder & CEO",
     "worksFor": {
       "@type": "Organization",
-      "name": "SAGE DO",
+      "name": "SAGEDO",
+      "alternateName": ["SAGE DO", "SageDo"],
       "url": "https://sagedo.in"
     },
-    "description": "Founder & CEO of SAGE DO. Systems engineer and technology leader delivering hand-coded websites, WhatsApp automations, and custom zero-seat CRMs across India.",
+    "description": "Founder & CEO of SAGEDO. Systems engineer and technology leader delivering hand-coded websites, WhatsApp automations, and custom zero-seat CRMs across India.",
     "sameAs": [
       "https://www.linkedin.com/in/mukul-dhiman",
       "https://x.com/dhiman_muk17135"
@@ -145,8 +146,8 @@ export default function About() {
   const wallOfFameSchema = {
     "@context": "https://schema.org",
     "@type": "ItemList",
-    "name": "SAGE DO Wall of Fame - Delivered Projects",
-    "description": "Real commercial deliverables engineered and shipped by SAGE DO across web, CRM, ERP, and AI systems.",
+    "name": "SAGEDO Wall of Fame - Delivered Projects",
+    "description": "Real commercial deliverables engineered and shipped by SAGEDO across web, CRM, ERP, and AI systems.",
     "itemListElement": samplePortfolio.map((item, idx) => ({
       "@type": "ListItem",
       "position": idx + 1,
@@ -157,7 +158,8 @@ export default function About() {
         "image": `https://sagedo.in${item.imageUrl}`,
         "creator": {
           "@type": "Organization",
-          "name": "SAGE DO"
+          "name": "SAGEDO",
+          "alternateName": ["SAGE DO", "SageDo"]
         }
       }
     }))
@@ -176,9 +178,9 @@ export default function About() {
   return (
     <div className="min-h-screen pt-24 pb-16 relative overflow-hidden" style={{ background: 'linear-gradient(180deg, hsl(0 0% 3.9%) 0%, hsl(0 0% 4.8%) 50%, hsl(0 0% 3.5%) 100%)' }}>
       <Helmet>
-        <title>About SAGE DO — Speed of AI. Precision of Humans.</title>
-        <meta name="description" content="Learn about SAGE DO, founded by Mukul Dhiman. Delivering hand-coded 0.8s websites, WhatsApp RAG bots, and custom zero-seat CRMs with 150+ systems delivered across India." />
-        <meta property="og:title" content="About SAGE DO — What We've Already Delivered" />
+        <title>About SAGEDO — Speed of AI. Precision of Humans.</title>
+        <meta name="description" content="Learn about SAGEDO, founded by Mukul Dhiman. Delivering hand-coded 0.8s websites, WhatsApp RAG bots, and custom zero-seat CRMs with 150+ systems delivered across India." />
+        <meta property="og:title" content="About SAGEDO — What We've Already Delivered" />
         <meta property="og:description" content="Explore our Wall of Fame — custom CRMs, enterprise ERPs, dual-platform apps, and conversion infrastructure shipped across India." />
         <meta property="og:image" content="https://sagedo.in/portfolio-erp-system.webp" />
         <meta name="twitter:card" content="summary_large_image" />
@@ -201,7 +203,7 @@ export default function About() {
       <div className="max-w-6xl mx-auto px-4 sm:px-6 relative z-10">
 
         {/* ═══════════════════════════════════════════════════════════════════
-            SECTION 1: WHAT IS SAGE DO — Architectural Depth & The Hybrid Model
+            SECTION 1: WHAT IS SAGEDO — Architectural Depth & The Hybrid Model
         ═══════════════════════════════════════════════════════════════════ */}
         <RevealSection className="mb-24">
           <div className="text-center mb-12">
@@ -210,7 +212,7 @@ export default function About() {
               <span>About Us · Architecture & Origin</span>
             </div>
             <h1 className="text-4xl md:text-5xl lg:text-6xl font-black text-foreground tracking-tight max-w-3xl mx-auto">
-              What is <span className="text-primary">SAGE DO</span>?
+              What is <span className="text-primary">SAGEDO</span>?
             </h1>
             <p className="text-lg md:text-xl text-neutral-300 max-w-2xl mx-auto mt-4 font-normal">
               India's Sovereign Revenue &amp; AI Execution Partner. Speed of AI. Precision of Humans.
@@ -223,10 +225,10 @@ export default function About() {
             <div className="grid md:grid-cols-12 gap-8 items-center mb-8">
               <div className="md:col-span-8 space-y-4">
                 <p className="text-xl md:text-2xl text-foreground font-medium leading-relaxed">
-                  <strong className="text-white font-bold">SAGE DO is a Sovereign AI + Human hybrid execution partner.</strong> We eliminate the painful compromise between slow, overpriced traditional agencies and fragile, unverified DIY artificial intelligence.
+                  <strong className="text-white font-bold">SAGEDO is a Sovereign AI + Human hybrid execution partner.</strong> We eliminate the painful compromise between slow, overpriced traditional agencies and fragile, unverified DIY artificial intelligence.
                 </p>
                 <p className="text-base text-neutral-300 leading-relaxed">
-                  Founded in Mohali (Chandigarh Tricity), India, SAGE DO was engineered around a simple, undeniable truth: <span className="text-primary font-semibold">ambitious Indian founders and modern enterprises deserve agency-caliber digital systems at startup-accessible pricing</span>. No more paying ₹5–15 Lakhs for 4 months of bloated agency meetings. No more chasing unreliable freelancers. No more wrestling with raw AI tools that hallucinate code and lack production finish.
+                  Founded in Mohali (Chandigarh Tricity), India, SAGEDO was engineered around a simple, undeniable truth: <span className="text-primary font-semibold">ambitious Indian founders and modern enterprises deserve agency-caliber digital systems at startup-accessible pricing</span>. No more paying ₹5–15 Lakhs for 4 months of bloated agency meetings. No more chasing unreliable freelancers. No more wrestling with raw AI tools that hallucinate code and lack production finish.
                 </p>
               </div>
 
@@ -378,7 +380,7 @@ export default function About() {
                     <h3 className="text-xl font-black text-foreground">Why Hybrid Beats Everything</h3>
                   </div>
                   <Badge variant="outline" className="border-emerald-500/30 text-emerald-400 bg-emerald-500/10 text-xs">
-                    The SAGE DO Standard
+                    The SAGEDO Standard
                   </Badge>
                 </div>
 
@@ -409,7 +411,7 @@ export default function About() {
                       <h4 className="text-sm font-bold text-foreground">Versus Freelancers &amp; Upwork</h4>
                     </div>
                     <p className="text-xs text-neutral-400 leading-relaxed pl-8">
-                      Freelancers ghost midway, miss critical deadlines, and leave you with undocumented spaghetti code. SAGE DO operates under legally registered MSME governance with guaranteed milestone delivery and a 90% Money-Back SLA.
+                      Freelancers ghost midway, miss critical deadlines, and leave you with undocumented spaghetti code. SAGEDO operates under legally registered MSME governance with guaranteed milestone delivery and a 90% Money-Back SLA.
                     </p>
                   </div>
                 </div>
@@ -434,7 +436,7 @@ export default function About() {
                 <div className="w-48 h-48 md:w-56 md:h-56 rounded-3xl bg-gradient-to-br from-primary via-red-500 to-amber-500 p-1 shadow-2xl shadow-primary/20 rotate-1 hover:rotate-0 transition-transform duration-500">
                   <img
                     src="/founder_mukul.webp"
-                    alt="Mukul Dhiman — Founder, SAGE DO"
+                    alt="Mukul Dhiman — Founder, SAGEDO"
                     width={224}
                     height={224}
                     className="w-full h-full rounded-3xl object-cover object-top"
@@ -462,21 +464,21 @@ export default function About() {
                     Mukul Dhiman
                   </h2>
                   <p className="text-base font-semibold text-primary/90 mt-1">
-                    Systems Architect · Operations Leader · Founder, SAGE DO
+                    Systems Architect · Operations Leader · Founder, SAGEDO
                   </p>
                 </div>
 
                 <div className="space-y-4 text-neutral-300 text-sm md:text-base leading-relaxed">
                   <p>
-                    With deep experience in precision manufacturing and high-tolerance systems, Mukul founded SAGE DO around an uncompromising zero-defect engineering standard where operational reliability is non-negotiable.
+                    With deep experience in precision manufacturing and high-tolerance systems, Mukul founded SAGEDO around an uncompromising zero-defect engineering standard where operational reliability is non-negotiable.
                   </p>
                   <p>
-                    Leading SAGE DO, he has architected and delivered 150+ custom digital systems across India—ranging from sub-0.8s mobile web apps to private zero-seat CRMs and 24/7 WhatsApp auto-qualifiers. Transitioning from leading 25+ person engineering teams to building modern AI hybrid infrastructure, he brings strict checklist discipline to everyday business execution.
+                    Leading SAGEDO, he has architected and delivered 150+ custom digital systems across India—ranging from sub-0.8s mobile web apps to private zero-seat CRMs and 24/7 WhatsApp auto-qualifiers. Transitioning from leading 25+ person engineering teams to building modern AI hybrid infrastructure, he brings strict checklist discipline to everyday business execution.
                   </p>
                   <div className="p-4 rounded-2xl bg-neutral-950/80 border border-primary/20 space-y-2">
                     <p className="text-xs font-bold uppercase tracking-wider text-primary">The "0 to 100" Philosophy</p>
                     <p className="text-sm sm:text-base text-neutral-200 italic leading-relaxed">
-                      "In mission-critical engineering, a 99% part is a failure. In business, Indian founders and executives lose months of critical runway and millions in revenue to sloppy, half-baked 80% agency work. At SAGE DO, we bring rigorous checklist discipline and zero-defect QA to the exponential speed of AI — taking systems from 0 to 100 without the bloat."
+                      "In mission-critical engineering, a 99% part is a failure. In business, Indian founders and executives lose months of critical runway and millions in revenue to sloppy, half-baked 80% agency work. At SAGEDO, we bring rigorous checklist discipline and zero-defect QA to the exponential speed of AI — taking systems from 0 to 100 without the bloat."
                     </p>
                   </div>
                 </div>
@@ -648,7 +650,7 @@ export default function About() {
                       The Hybrid Execution
                     </h4>
                     <p className="text-xs md:text-sm text-neutral-300 leading-relaxed">
-                      SAGE DO built a reactive web app with integrated Razorpay payment flows, designed the full brand identity, and generated a 30-day viral short-form content runway with scripted video hooks. Everything was orchestrated in parallel over 18 days.
+                      SAGEDO built a reactive web app with integrated Razorpay payment flows, designed the full brand identity, and generated a 30-day viral short-form content runway with scripted video hooks. Everything was orchestrated in parallel over 18 days.
                     </p>
                   </div>
                 </div>
@@ -704,7 +706,7 @@ export default function About() {
                       The Hybrid Execution
                     </h4>
                     <p className="text-xs md:text-sm text-neutral-300 leading-relaxed">
-                      SAGE DO deployed a dual-action takeover. We rebuilt a high-performance, conversion-optimized booking web app and simultaneously executed hyper-local SEO and high-intent Google Ads targeting high-ticket surgical and specialist procedures.
+                      SAGEDO deployed a dual-action takeover. We rebuilt a high-performance, conversion-optimized booking web app and simultaneously executed hyper-local SEO and high-intent Google Ads targeting high-ticket surgical and specialist procedures.
                     </p>
                   </div>
                 </div>
@@ -792,7 +794,7 @@ export default function About() {
                   What We've Already Delivered
                 </h2>
                 <p className="text-muted-foreground text-base max-w-2xl mx-auto mt-3">
-                  A selection of digital platforms, custom business systems, and conversion infrastructure engineered and shipped by SAGE DO across India.
+                  A selection of digital platforms, custom business systems, and conversion infrastructure engineered and shipped by SAGEDO across India.
                 </p>
               </div>
 
@@ -840,7 +842,7 @@ export default function About() {
                             <Check className="w-3.5 h-3.5" />
                             <span>Delivered</span>
                           </span>
-                          <span>SAGE DO Hybrid Sprint</span>
+                          <span>SAGEDO Hybrid Sprint</span>
                         </div>
                       </div>
                     </div>
@@ -924,7 +926,7 @@ export default function About() {
               <div className="space-y-4 md:border-l md:border-border/30 md:pl-8">
                 <h3 className="text-base font-bold text-foreground uppercase tracking-wider text-primary">Headquarters &amp; MSME</h3>
                 <div className="space-y-2 text-neutral-300 text-sm">
-                  <p className="font-semibold text-white">SAGE DO AI</p>
+                  <p className="font-semibold text-white">SAGEDO</p>
                   <p className="text-xs text-neutral-400 leading-relaxed">
                     SCO-38, Mohali City Centre, Aerocity<br />
                     Mohali, Punjab 140306, India
@@ -967,11 +969,11 @@ export default function About() {
                   </div>
                   <h3 className="text-lg font-bold text-white mb-2">Refer a Fellow Business Owner</h3>
                   <p className="text-xs text-neutral-300 leading-relaxed mb-4">
-                    Know a founder, clinic owner, or business bleeding leads on a slow website? Refer them to SAGE DO. When they launch, you both receive <strong className="text-emerald-400">₹10,000 in build credit</strong> or 2 months of free AI maintenance.
+                    Know a founder, clinic owner, or business bleeding leads on a slow website? Refer them to SAGEDO. When they launch, you both receive <strong className="text-emerald-400">₹10,000 in build credit</strong> or 2 months of free AI maintenance.
                   </p>
                 </div>
                 <a
-                  href="https://wa.me/916284925684?text=Hi%20Mukul!%20I%20want%20to%20refer%20a%20fellow%20founder%20for%20a%20SAGE%20DO%20build."
+                  href="https://wa.me/916284925684?text=Hi%20Mukul!%20I%20want%20to%20refer%20a%20fellow%20founder%20for%20a%20SAGEDO%20build."
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#25D366] hover:bg-[#20ba5a] text-white font-bold text-xs shadow-lg shadow-[#25D366]/25 transition-colors cursor-pointer"

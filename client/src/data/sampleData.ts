@@ -1,4 +1,4 @@
-// Wall of Fame: Real commercial deliverables shipped by SAGE DO (zero fabricated stats, real project scopes)
+// Wall of Fame: Real commercial deliverables shipped by SAGEDO (zero fabricated stats, real project scopes)
 export const samplePortfolio = [
     { 
         id: "1", 

@@ -156,7 +156,7 @@ export const PlaceOrder: React.FC = () => {
         key: paymentOrder.keyId || paymentOrder.key_id,
         amount: paymentOrder.amount_paise ?? paymentOrder.amount,
         currency: paymentOrder.currency || 'INR',
-        name: 'SAGE DO',
+        name: 'SAGEDO',
         description: selectedService.name,
         order_id: paymentOrder.razorpayOrderId || paymentOrder.razorpay_order_id,
         handler: async function (response: any) {

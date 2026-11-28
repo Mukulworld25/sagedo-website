@@ -1201,7 +1201,7 @@ export default function ShowroomSection() {
         {/* Header Block */}
         <div className="text-center max-w-3xl mx-auto mb-10">
           <Badge className="bg-amber-500/10 text-amber-400 border-amber-500/20 text-xs font-bold uppercase tracking-widest px-3 py-1 mb-3">
-            <Sparkles className="w-3.5 h-3.5 mr-1.5 inline" /> The SAGE DO Showroom
+            <Sparkles className="w-3.5 h-3.5 mr-1.5 inline" /> The SAGEDO Showroom
           </Badge>
           <h2 className="text-3xl sm:text-5xl font-black text-white tracking-tight">
             Browse Everything We Build.
@@ -1251,7 +1251,7 @@ export default function ShowroomSection() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
           {filteredModels.map((model) => {
             const waText = encodeURIComponent(
-              `Hi Mukul! I'm interested in the "${model.name}" from the SAGE DO Showroom. Can we discuss specs and the 48-hour prototype?`
+              `Hi Mukul! I'm interested in the "${model.name}" from the SAGEDO Showroom. Can we discuss specs and the 48-hour prototype?`
             );
 
             return (

@@ -78,7 +78,7 @@ const Careers = () => {
         `Experience: ${formData.experience}\n` +
         `LinkedIn: ${formData.linkedin}\n` +
         `Portfolio: ${formData.portfolio}\n` +
-        `Why SAGE DO: ${formData.whySagedo}`
+        `Why SAGEDO: ${formData.whySagedo}`
     );
     return `https://wa.me/916284925684?text=${message}`;
   };
@@ -127,7 +127,7 @@ const Careers = () => {
         <title>Careers at SAGEDO — Join India's First AI + Human Execution Team</title>
         <meta
           name="description"
-          content="Join SAGE DO and work at the intersection of AI and human execution. Open roles in AI development, video editing, business development, systems engineering, operations, and content strategy. Remote-first, founder-led."
+          content="Join SAGEDO and work at the intersection of AI and human execution. Open roles in AI development, video editing, business development, systems engineering, operations, and content strategy. Remote-first, founder-led."
         />
       </Helmet>
 
@@ -143,7 +143,7 @@ const Careers = () => {
               Build the Future of Execution
             </h1>
             <p className="text-lg text-zinc-400 max-w-2xl mx-auto">
-              SAGE DO isn't just another agency. We're building India's first AI + Human hybrid execution engine. If you want to ship real work for real businesses — not sit in meetings — this is your place.
+              SAGEDO isn't just another agency. We're building India's first AI + Human hybrid execution engine. If you want to ship real work for real businesses — not sit in meetings — this is your place.
             </p>
           </div>
 
@@ -359,7 +359,7 @@ const Careers = () => {
                   </div>
 
                   <div>
-                    <label className="text-sm font-medium text-zinc-300">Why SAGE DO? *</label>
+                    <label className="text-sm font-medium text-zinc-300">Why SAGEDO? *</label>
                     <Textarea
                       name="whySagedo"
                       value={formData.whySagedo}
