@@ -15,15 +15,18 @@ SAGEDO is a hybrid execution team combining AI speed with human precision. We op
 - **Digital Presence Engine — ₹45,000 – ₹75,000**: Logo + Brand Identity, 5-Page Website, Google Business Profile, SEO Basics, Business Email, Social Media Setup. Delivered in 14 days or full refund. AMC: ₹15,000/mo. 3 milestone installments available from ₹15,000/mo.
 - **Sovereign Revenue Engine™ — ₹1,50,000 – ₹2,50,000** (Most Popular): Everything in Digital Presence Engine + CRM + Lead Automation, WhatsApp Sales Bot + AI Website Chatbot, Sales Automation (Lead Scoring & Follow-up), Analytics Dashboard, Review Automation, SEO Setup + 4 Blog Posts, 30 Days Social Content. Delivered in 28 days, 10-gate QA certified. AMC: ₹25,000/mo. 3 milestone installments available from ₹50,000/mo.
 - **Enterprise Infrastructure — Starting at ₹3,50,000**: Enterprise Web + Native Mobile App, Admin 'God Mode' Dashboard, Dedicated Growth Engineer, Legal & IP Contracts, HR System Setup. Scoped per engagement. AMC: ₹35,000/mo. Custom milestone schedule.
-- **SAGEDO Revenue Infrastructure Blueprint — ₹25,000**: Full revenue infrastructure audit. 100% credited against any delivery tier started within 90 days. Delivered in 5 days.
+- **AI Workflow Consulting & Audit — ₹14,999**: 2-hour deep-dive operational audit revealing automation & cost savings. Delivered in 3–5 days.
 
 ## Specialized Execution Engines
-- Mobile App Development (iOS + Android): ₹75,000 – ₹1,50,000
+- Mobile App Development (iOS + Android): ₹75,000
 - AI Agent Development & Operations: ₹45,000
-- AI Voice Receptionist & Outbound Agent: ₹35,000
-- High-ROI Paid Ads Engine: ₹40,000/mo
-- Organic Content & Authority Engine: ₹30,000/mo
-- Programmatic & Technical SEO Retainer: ₹25,000/mo
+- AI Voice & Telephony Agents: ₹35,000
+- Lead Generation & Custom CRM: ₹30,000
+- Managed AI Cybersecurity & Risk: ₹29,999
+- Google & Meta Ads Management: ₹19,999/mo
+- Website Design & Development: ₹10,000 (SMB LaunchPad packages: ₹15,000 / ₹35,000 / ₹50,000)
+- WhatsApp Automation Bot: ₹8,000
+- Growth Retainer: ₹9,999/mo | Full Stack Maintenance: ₹7,999/mo | SEO Maintenance: ₹2,999/mo | Website Maintenance: ₹1,499/mo
 
 ## Key Pillars
 - Aerospace-grade engineering precision and high-tolerance systems background

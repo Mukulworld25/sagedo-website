@@ -740,7 +740,7 @@ export default function Orders() {
                               : 'text-neutral-400 hover:text-white'
                           }`}
                         >
-                          SMB LaunchPad (₹15k–₹95k)
+                          SMB LaunchPad (₹15k–₹50k)
                         </button>
                         <button
                           type="button"

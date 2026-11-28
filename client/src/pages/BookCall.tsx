@@ -20,7 +20,7 @@ const TIME_SLOTS = [
 
 export default function BookCall() {
   const searchParams = typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : new URLSearchParams();
-  const initialService = searchParams.get('service') || 'Website Design & Development (₹10k–₹30k)';
+  const initialService = searchParams.get('service') || 'Website Design & Development (₹10,000)';
 
   const [selectedService, setSelectedService] = useState(initialService);
   const [name, setName] = useState('');
@@ -361,27 +361,28 @@ export default function BookCall() {
                             <option value="First Discovery Call">First Discovery Call (15 min · FREE)</option>
                           </optgroup>
                           <optgroup label="Core Digital Engines">
-                            <option value="Website Design & Development (₹10k–₹30k)">Website Design & Development (SMB ₹10k–₹20k | Enterprise ₹15k–₹30k)</option>
-                            <option value="Lead Generation & Custom CRM (₹30k–₹1.20L)">Lead Generation & Custom CRM (SMB ₹30k–₹50k | Enterprise ₹50k–₹1.20L)</option>
-                            <option value="Google Business Profile & Local SEO (₹3,999–₹5,999)">Google Business Profile & Local SEO / GEO (₹3,999–₹5,999)</option>
-                            <option value="WhatsApp Automation Bot (₹8k–₹15k)">WhatsApp Automation Bot (₹8,000–₹15,000)</option>
+                            <option value="Website Design & Development (₹10,000)">Website Design & Development (From ₹10,000 | LaunchPad ₹15,000–₹50,000)</option>
+                            <option value="Lead Generation & Custom CRM (₹30,000+)">Lead Generation & Custom CRM (Standalone ₹30,000 | Sovereign Suite ₹1,50,000)</option>
+                            <option value="Google Business Profile & Local SEO (₹3,999)">Google Business Profile & Local SEO / GEO (₹3,999)</option>
+                            <option value="WhatsApp Automation Bot (₹8,000)">WhatsApp Automation Bot (₹8,000)</option>
                           </optgroup>
                           <optgroup label="Turnkey Combos">
-                            <option value="Brand Starter Combo (₹2,999)">Brand Starter Combo (₹2,999 – ₹3,499)</option>
-                            <option value="Legal Foundation Combo (₹3,999)">Legal Foundation Combo (₹3,999 – ₹5,999)</option>
-                            <option value="Sales Machine Combo (₹12,999)">Sales Machine Combo (₹12,999 – ₹14,999)</option>
+                            <option value="Brand Starter Combo (₹2,999)">Brand Starter Combo (₹2,999)</option>
+                            <option value="Legal Foundation Combo (₹3,999)">Legal Foundation Combo (₹3,999)</option>
+                            <option value="Sales Machine Combo (₹12,999)">Sales Machine Combo (₹12,999)</option>
+                            <option value="Google Presence Combo (₹16,999)">Google Presence Combo (₹16,999)</option>
                             <option value="Complete Business Launchpad Combo (₹19,999)">Complete Business Launchpad Combo (₹19,999)</option>
                             <option value="Revenue Command Center Combo (₹59,999)">Revenue Command Center Combo (₹59,999)</option>
-                            <option value="Enterprise Sovereign Suite (₹1,49,999+)">Enterprise Sovereign Suite (₹1,49,999+)</option>
+                            <option value="Enterprise Sovereign Suite (₹1,49,999)">Enterprise Sovereign Suite (₹1,49,999)</option>
                           </optgroup>
                           <optgroup label="Specialized Modular Builds">
-                            <option value="Professional Logo Design (₹4,999–₹9,999)">Professional Logo Design (₹4,999–₹9,999)</option>
+                            <option value="Professional Logo Design (₹4,999)">Professional Logo Design (₹4,999)</option>
                             <option value="GST Registration (₹2,499)">GST Registration (₹2,499)</option>
-                            <option value="MSME Registration (₹1,999)">MSME Udhyam Registration (₹1,999)</option>
-                            <option value="Trademark Filing (₹5,999)">Trademark Filing (₹5,999)</option>
-                            <option value="Pitch Deck Architecture (₹9,999)">Pitch Deck Architecture (₹9,999)</option>
-                            <option value="Mobile App Development (₹35,000+)">Mobile App Development (₹35,000+)</option>
-                            <option value="High-Authority SEO Blogs (₹1,499/blog)">High-Authority SEO Blogs (₹1,499/blog)</option>
+                            <option value="MSME Registration (₹1,999)">MSME Udyam Registration (₹1,999)</option>
+                            <option value="Trademark Filing (₹4,999)">Trademark Filing (₹4,999)</option>
+                            <option value="Pitch Deck Architecture (₹9,999)">Pitch Deck Design (₹9,999)</option>
+                            <option value="Mobile App Development (₹75,000)">Mobile App Development (₹75,000)</option>
+                            <option value="High-Authority SEO Blogs (₹1,499/blog)">High-Authority SEO Blogs (₹1,499/post)</option>
                           </optgroup>
                           <optgroup label="Enterprise & Partnerships">
                             <option value="Statutory CA / Legal Partnership">Statutory CA / Legal Partnership Inquiry</option>

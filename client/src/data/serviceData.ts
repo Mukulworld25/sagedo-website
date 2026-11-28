@@ -192,7 +192,7 @@ export const allServices: ServiceDetail[] = [
     imageUrl: "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?q=80&w=1000&auto=format&fit=crop",
     isGoldenEligible: false,
     deliveryTime: "24–48 hours",
-    whyBuy: "Access to crore-level government loans and schemes. Cost: ₹499.",
+    whyBuy: "Access to crore-level government loans and schemes. Cost: ₹1,999.",
     standardFeatures: ["Udyam portal registration", "Certificate delivery", "Benefits guide"],
     premiumFeatures: ["Multiple business registration", "Annual renewal reminder", "Scheme advisory"],
     maintenance: "Not required",
@@ -349,7 +349,7 @@ export const allServices: ServiceDetail[] = [
     standardFeatures: ["800–1200 words", "Keyword optimized", "Meta title + description", "1 revision", "Published or delivered"],
     premiumFeatures: ["2000+ words", "Custom graphics", "Social media snippets", "Email newsletter version", "Unlimited revisions"],
     maintenance: "1 post/month included in SEO / GEO / AEO maintenance plan",
-    maintenancePrice: "₹699/post standalone"
+    maintenancePrice: "₹1,499/post standalone"
   },
   {
     id: "b18",
@@ -515,7 +515,7 @@ export const allServices: ServiceDetail[] = [
     howWeStart: 'Share your business phone number and current call volume estimate.',
     whatItTakes: 'Active business phone number, WhatsApp Business account, and CRM access (or we set one up).',
     whatIsIncluded: ['Missed-call detection & instant auto-reply', '7-day multi-touch follow-up sequence', 'CRM integration with lead tagging', 'Call analytics dashboard', 'Business hours smart-routing', 'Setup & staff training session'],
-    costDetails: '₹9,999 one-time setup + ₹1,499/mo maintenance'
+    costDetails: '₹12,999 one-time setup + ₹1,499/mo maintenance'
   },
   {
     id: 'review_automation',
@@ -538,7 +538,7 @@ export const allServices: ServiceDetail[] = [
     howWeStart: 'Share your Google Business Profile link and customer contact workflow.',
     whatItTakes: 'Google Business Profile, customer phone numbers or email list, and job completion trigger (manual or CRM-based).',
     whatIsIncluded: ['Automated review request system (SMS + WhatsApp)', 'Sentiment-based routing (happy → Google, unhappy → private)', 'Google & Trustpilot integration', '20 pre-written response templates', 'Monthly review analytics report', 'Staff training guide'],
-    costDetails: '₹7,999 one-time setup + ₹999/mo maintenance'
+    costDetails: '₹9,999 one-time setup + ₹999/mo maintenance'
   },
   {
     id: 'paid_ads_management',
@@ -556,11 +556,11 @@ export const allServices: ServiceDetail[] = [
     standardFeatures: ['Google Ads setup & management', 'Meta Ads (Facebook + Instagram)', 'Keyword research & targeting', 'A/B testing', 'Weekly performance reports'],
     premiumFeatures: ['YouTube video ads', 'Retargeting campaigns', 'Landing page design', 'Call tracking integration', 'Competitor ad analysis'],
     maintenance: 'Ongoing campaign management (included in monthly fee)',
-    maintenancePrice: '₹14,999/mo (included)',
+    maintenancePrice: '₹19,999/mo (included)',
     howWeDoIt: 'Business analysis → Keyword/audience research → Ad copy & creative design → Campaign launch → Weekly optimization cycles',
     howWeStart: 'Share your target customer profile, budget, and past ad history (if any).',
     whatItTakes: 'Google Ads account, Meta Business Suite access, monthly ad budget (separate from management fee), and landing page or website.',
     whatIsIncluded: ['Google Search & Display ads management', 'Facebook & Instagram ads management', 'Keyword research & audience targeting', 'Ad copy & creative design', 'Conversion tracking setup', 'Weekly optimization & reporting'],
-    costDetails: '₹14,999/month management fee + ad spend (client-funded separately)'
+    costDetails: '₹19,999/month management fee + ad spend (client-funded separately)'
   },
 ];

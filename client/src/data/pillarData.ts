@@ -104,7 +104,7 @@ export const pillarPages: Record<string, PillarPageData> = {
     faqs: [
       { question: 'Why are traditional lead generation agencies failing in B2B?', answer: 'They focus on raw impression volume rather than conversion mechanics. B2B buyers require instant validation, clear pricing transparency, and immediate WhatsApp communication.' },
       { question: 'How quickly can a custom B2B lead system be deployed?', answer: 'SAGEDO delivers complete inbound systems—including landing pages, interactive calculators, and WhatsApp CRM pipelines—in 14 to 28 calendar days.' },
-      { question: 'Do you manage our ad spend or just build the system?', answer: 'We build the foundational conversion infrastructure first, and offer optional recurring Google & Meta B2B ad management retainers starting at ₹25,000/month.' },
+      { question: 'Do you manage our ad spend or just build the system?', answer: 'We build the foundational conversion infrastructure first, and offer optional recurring Google & Meta B2B ad management retainers starting at ₹19,999/month.' },
       { question: 'Can the system filter out spam leads?', answer: 'Yes. We integrate phone number validation, corporate email verification, and qualification questions that filter low-intent inquiries before they hit your sales team.' },
       { question: 'What ROI can we expect?', answer: 'By cutting lead response time from 4 hours to 45 seconds, our clients typically observe a 40% to 150% increase in qualified sales conversations within 60 days of launch.' },
     ],

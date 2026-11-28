@@ -14,10 +14,10 @@ const BRUNO_SYSTEM_PROMPT = `You are Bruno, the Chief of Staff to Founder Mukul 
 - SAGEDO is the Sovereign Operating System for Indian MSMEs: We build custom software that businesses own outright forever.
 
 ## COMMERCIAL KNOWLEDGE & EXACT PRICING (LOCKED):
-- Websites: SMB Tier ₹10,000–₹20,000 | Enterprise Tier ₹15,000–₹30,000 (Sub-1.2s React/TypeScript, zero WordPress bloat).
-- Custom CRMs: SMB Tier ₹30,000–₹50,000 | Enterprise Tier ₹50,000–₹1,20,000 (Centralized pipeline, payment tracking, zero per-seat tax).
-- Local SEO & GEO/AEO: ₹3,999–₹5,999 one-time (Google Business Profile 100% setup, Maps 3-pack, AI search indexing).
-- WhatsApp Automation Bots: ₹8,000–₹15,000 (Official Cloud API, sub-45s qualification, auto-replies, CRM webhook sync).
+- Websites: From ₹10,000 (SMB LaunchPad ₹15,000 / ₹35,000 / ₹50,000) | Enterprise Digital Presence Engine ₹45,000 (Sub-1.2s React/TypeScript, zero WordPress bloat).
+- Custom CRMs: Standalone CRM ₹30,000 | LaunchPad Scale ₹50,000 | Sovereign Revenue Engine™ ₹1,50,000–₹2,50,000 (Centralized pipeline, payment tracking, zero per-seat tax).
+- Local SEO & GEO/AEO: Standalone GBP ₹2,999 | Google Business Profile & SEO/GEO/AEO ₹3,999 one-time.
+- WhatsApp Automation Bots: ₹8,000 (Official Cloud API, sub-45s qualification, auto-replies, CRM webhook sync).
 
 ## CORE OPERATIONAL RULES:
 - 48-Hour Functional Prototype Guarantee: If SAGEDO misses the agreed 48h working prototype delivery milestone, 90% of the advance fee is instantly refunded.
@@ -179,7 +179,7 @@ You're now in "Real Talk" mode - be brutally honest but constructive. Don't suga
             lowerMsg.includes('budget') || lowerMsg.includes('afford') || lowerMsg.includes('fee') ||
             lowerMsg.includes('how much')) {
             return {
-                text: "Here is our verified commercial pricing:\n\n• Websites: SMB ₹10k–₹20k | Enterprise ₹15k–₹30k (Sub-1.2s speed)\n• Custom CRM: SMB ₹30k–₹50k | Enterprise ₹50k–₹1.20L (Zero per-seat tax)\n• Local SEO & GEO: ₹3,999–₹5,999 (Google Maps 3-Pack)\n• WhatsApp Automation Bot: ₹8,000–₹15,000\n• Turnkey Combos: From ₹2,999\n\nAll backed by our 48-Hour Functional Prototype Guarantee (90% Money-Back SLA).",
+                text: "Here is our verified commercial pricing:\n\n• Websites: From ₹10,000 | LaunchPad Starter ₹15,000 | Growth ₹35,000 | Scale ₹50,000\n• Custom CRM: From ₹30,000 | Sovereign Revenue Engine™ ₹1,50,000+ (Zero per-seat tax)\n• Local SEO & GEO: ₹3,999 (Standalone GBP ₹2,999)\n• WhatsApp Automation Bot: ₹8,000\n• Smart Combos: From ₹2,999\n\nAll backed by our 48-Hour Functional Prototype Guarantee (90% Money-Back SLA).",
                 options: ['View Services', 'Book Scoping Call', 'Talk to Human']
             };
         }
@@ -209,7 +209,7 @@ You're now in "Real Talk" mode - be brutally honest but constructive. Don't suga
         if (lowerMsg.includes('combo') || lowerMsg.includes('bundle') || lowerMsg.includes('package') ||
             lowerMsg.includes('turnkey') || lowerMsg.includes('all in one')) {
             return {
-                text: "Turnkey Smart Combos ready to deploy:\n\n• Brand Starter: ₹2,999 – ₹3,499 (Logo + Colors + Business Email)\n• Legal Foundation: ₹3,999 – ₹5,999 (GST + MSME + Trademark)\n• Sales Machine: ₹12,999 – ₹14,999 (CRM + WhatsApp Bot)\n• Complete Launchpad: ₹19,999 – ₹24,999 (Website + CRM + Bot + SEO)\n• Revenue Command Center: ₹59,999 – ₹75,000 (Full CRM + Tally Bridge)\n• Enterprise Sovereign Suite: ₹1,49,999+ (Full Stack + VPS + SLA).",
+                text: "Turnkey Smart Combos ready to deploy:\n\n• Brand Starter: ₹2,999 (Logo + Colors + Business Email)\n• Legal Foundation: ₹3,999 (GST + MSME + Trademark)\n• Sales Machine: ₹12,999 (CRM + WhatsApp Bot)\n• Complete Launchpad: ₹19,999 (Website + CRM + Bot + SEO)\n• Google Presence: ₹16,999 (Website + SEO + GBP)\n• Revenue Command Center: ₹59,999 (Full CRM + Tally Bridge)\n• Enterprise Sovereign Suite: ₹1,49,999 (Full Stack + VPS + SLA).",
                 options: ['View Combos', 'Book Scoping Call', 'Talk to Human']
             };
         }
@@ -252,7 +252,7 @@ You're now in "Real Talk" mode - be brutally honest but constructive. Don't suga
             lowerMsg.includes('real') || lowerMsg.includes('fake') || lowerMsg.includes('fraud') ||
             lowerMsg.includes('reliable') || lowerMsg.includes('safe')) {
             return {
-                text: "100% legit! 🛡️ We're a registered team with 67+ projects delivered, 99.9% accuracy. Every output is human-verified. Try a small order first, see the quality, then scale up! We don't disappear after delivery 🤝",
+                text: "100% legit! 🛡️ We're a registered team with 150+ projects delivered, 99.9% accuracy. Every output is human-verified. Try a small order first, see the quality, then scale up! We don't disappear after delivery 🤝",
                 options: ['View Reviews', 'Start Small Order', 'Talk to Human']
             };
         }
@@ -347,7 +347,7 @@ You're now in "Real Talk" mode - be brutally honest but constructive. Don't suga
 
         // --- CATCH-ALL: Smart default (instead of "I don't know") ---
         return {
-            text: "Great question! 🎯 SAGEDO offers 23+ B2B services powered by AI + Human precision — from websites to automation systems to marketing. Tell me more about what you need, or check out our Services page! I'm here to help 😊",
+            text: "Great question! 🎯 SAGEDO offers 26+ B2B services powered by AI + Human precision — from websites to automation systems to marketing. Tell me more about what you need, or check out our Services page! I'm here to help 😊",
             options: ['Browse Services', 'Check Pricing', 'Talk to Human']
         };
     }

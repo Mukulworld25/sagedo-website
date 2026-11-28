@@ -1078,7 +1078,7 @@ const SHOWROOM_MODELS: ShowroomModel[] = [
     category: "brand",
     categoryLabel: "Brand & Legal",
     tagline: "Brand name search and legal trademark filing assistance",
-    startingPrice: "₹6,500",
+    startingPrice: "₹4,999",
     variations: [
       {
         id: "trademark_search_report",
@@ -1097,7 +1097,7 @@ const SHOWROOM_MODELS: ShowroomModel[] = [
         archetype: "Application Filing",
         accentColor: "emerald",
         timeline: "2 Calendar Days",
-        price: "₹6,500",
+        price: "₹4,999",
         description: "Complete preparation and filing of Form TM-A with IP India. Enables immediate legal use of the ™ symbol.",
         features: ["Form TM-A Preparation & Submission", "Immediate Right to Use ™ Symbol", "Government Filing Receipt Handover", "Class Categorization Advice (Govt fees extra)"],
         mockupType: "browser"
@@ -1132,7 +1132,7 @@ const SHOWROOM_MODELS: ShowroomModel[] = [
     category: "brand",
     categoryLabel: "Brand & Legal",
     tagline: "12-slide institutional pitch deck and 3-year cash flow model for fundraising",
-    startingPrice: "₹15,000",
+    startingPrice: "₹9,999",
     variations: [
       {
         id: "angel_pitch_deck",
@@ -1140,7 +1140,7 @@ const SHOWROOM_MODELS: ShowroomModel[] = [
         archetype: "Seed Pitch Deck",
         accentColor: "amber",
         timeline: "5 Calendar Days",
-        price: "₹15,000",
+        price: "₹9,999",
         description: "Clean narrative deck: Problem, Solution, Market TAM, Business Model, Traction, and The Ask.",
         features: ["12 Bespoke Investor-Ready Slides", "Sharp Visual Charts & Unit Economics", "Editable PowerPoint & PDF Export", "Executive Elevator Pitch Summary"],
         mockupType: "browser"

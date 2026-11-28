@@ -51,20 +51,31 @@ Bespoke enterprise-grade systems designed to eliminate recurring per-seat SaaS t
   - Delivery: 48-Hour Functional Prototype Guarantee | 45–60 calendar days to production deployment.
 
 ## Specialized Execution Engines & Add-ons
-- SAGEDO Revenue Infrastructure Blueprint: ₹25,000 (Comprehensive revenue infrastructure audit, 100% credited toward any delivery tier commenced within 90 days, 5-day delivery).
-- Mobile App Development (iOS + Android): ₹75,000 – ₹1,50,000
-- AI Agent Development & Workflow Automation: ₹45,000
-- AI Voice Receptionist & Outbound Agent: ₹35,000
-- High-ROI Paid Ads Engine: ₹40,000/mo
-- Organic Content & Authority Engine: ₹30,000/mo
-- Programmatic & Technical SEO Retainer: ₹25,000/mo
-- Website Maintenance & Monitoring: ₹1,499/mo – ₹7,999/mo
+- Website Design & Development (5-Page): ₹10,000
+- Lead Generation & Custom CRM: ₹30,000
+- Google Business Profile & SEO / GEO / AEO: ₹3,999 (Standalone GBP: ₹2,999)
+- WhatsApp Automation Bot: ₹8,000
+- Mobile App Development (iOS + Android): ₹75,000
+- AI Agent Development & Operations: ₹45,000
+- AI Voice & Telephony Agents: ₹35,000
+- Managed AI Cybersecurity & Risk: ₹29,999
+- AI Workflow Consulting & Audit: ₹14,999
+- Sales Automation / HR System Setup: ₹14,999
+- Google & Meta Ads Management: ₹19,999/mo
+- Analytics Dashboard / Missed-Call Text-Back: ₹12,999
+- AI Website Chatbot / Pitch Deck Design / Reputation Management / LinkedIn Branding: ₹9,999
+- Growth Retainer Consultation: ₹9,999/mo (Strategic Consultation: ₹3,499; AI & Web Growth Audit: ₹1,999)
+- Full Stack Maintenance Plan: ₹7,999/mo (SEO Maintenance: ₹2,999/mo; Website Maintenance: ₹1,499/mo)
+- Professional Logo Design / Trademark Filing: ₹4,999 (GST Registration / Visibility Audit: ₹2,499; MSME / Business Email: ₹1,999; SEO Blog Post: ₹1,499)
 
 ## Smart Combos
-- Brand Starter Combo: ₹2,999 – ₹3,499 (Logo, brand guidelines, typography kit, social templates)
-- Google Presence Combo: ₹16,999 – ₹19,999 (GBP verification, 3-pack optimization, review cards)
-- Legal Foundation Combo: ₹3,999 – ₹5,999 (MSME Udyam, GST filing, compliance checklist)
-- Sales Machine Combo: ₹12,999 – ₹14,999 (Landing page + WhatsApp sales bot integration)
+- Brand Starter Combo: ₹2,999 (Logo, brand colors, business email)
+- Legal Foundation Combo: ₹3,999 (GST, MSME Udyam, trademark filing)
+- Sales Machine Combo: ₹12,999 (CRM, WhatsApp bot, lead automation)
+- Google Presence Combo: ₹16,999 (Website, SEO / GEO / AEO, Google Business Profile)
+- Complete Business Launchpad Combo: ₹19,999 (Website, CRM, WhatsApp bot, local SEO)
+- Revenue Command Center Combo: ₹59,999 (Custom CRM, Tally bridge, telecalling portal)
+- Enterprise Sovereign Suite Combo: ₹1,49,999 (Full custom stack, VPS, dedicated SLA & AMC)
 
 ## Entity & Governance Details
 - **Legal Entity**: SAGEDO (Registered MSME under Ministry of Micro, Small and Medium Enterprises, Government of India)

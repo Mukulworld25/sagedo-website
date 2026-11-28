@@ -62,7 +62,7 @@ export const TCO_DIMENSIONS: TCODimension[] = [
       badgeText: "Unreliable Scope",
     },
     sagedo: {
-      title: "₹25,000 – ₹2,50,000 Flat CapEx",
+      title: "₹30,000 – ₹2,50,000 Flat CapEx",
       description: "Transparent, one-time engineering investment based on verified scope. Zero hidden consultant hours.",
       status: "winner",
       badgeText: "Fixed Price CapEx",

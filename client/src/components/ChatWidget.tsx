@@ -198,7 +198,7 @@ export default function ChatWidget() {
         if (lowerQuery.includes('price') || lowerQuery.includes('pricing') || lowerQuery.includes('cost') || lowerQuery.includes('rate') || lowerQuery.includes('fee') || lowerQuery.includes('how much')) {
             return {
                 id: Date.now().toString(),
-                text: "Here is our verified commercial pricing:\n\n• Websites: SMB ₹10k–₹20k | Enterprise ₹15k–₹30k (Sub-1.2s speed)\n• Custom CRM: SMB ₹30k–₹50k | Enterprise ₹50k–₹1.20L (Zero per-seat tax)\n• Local SEO & GEO: ₹3,999–₹5,999 (Google Maps 3-Pack)\n• WhatsApp Automation Bot: ₹8,000–₹15,000\n• Turnkey Combos: From ₹2,999\n\nAll backed by our 48-Hour Functional Prototype Guarantee (90% Money-Back SLA).",
+                text: "Here is our verified commercial pricing:\n\n• Websites: From ₹10,000 (SMB LaunchPad ₹15,000 / ₹35,000 / ₹50,000)\n• Custom CRM: From ₹30,000 (Sovereign Revenue Engine™ ₹1,50,000+)\n• Local SEO & GEO: ₹3,999 (Standalone GBP ₹2,999)\n• WhatsApp Automation Bot: ₹8,000\n• Smart Combos: From ₹2,999\n\nAll backed by our 48-Hour Functional Prototype Guarantee (90% Money-Back SLA).",
                 sender: 'bot',
                 options: [
                     { label: "View Services Catalog", action: "services" },
@@ -212,7 +212,7 @@ export default function ChatWidget() {
         if (lowerQuery.includes('website') || lowerQuery.includes('web design') || lowerQuery.includes('landing page')) {
             return {
                 id: Date.now().toString(),
-                text: "We engineer high-converting websites on React/TypeScript with sub-1.2s load speeds:\n\n• SMB Tier: ₹10,000 – ₹20,000 (5-page lead capture & WhatsApp API)\n• Enterprise Tier: ₹15,000 – ₹30,000 (Full bespoke stack, quoter & CMS)\n\nZero WordPress bloat. Zero monthly plugin fees. Functional prototype in 48 hours.",
+                text: "We engineer high-converting websites on React/TypeScript with sub-1.2s load speeds:\n\n• Standalone Website: ₹10,000 (5-page lead capture & WhatsApp API)\n• SMB LaunchPad Starter: ₹15,000 | Growth: ₹35,000 | Scale: ₹50,000\n• Enterprise Presence Engine: ₹45,000 (Full bespoke stack, quoter & CMS)\n\nZero WordPress bloat. Zero monthly plugin fees. Functional prototype in 48 hours.",
                 sender: 'bot',
                 options: [
                     { label: "View Website Details", action: "services" },
@@ -226,7 +226,7 @@ export default function ChatWidget() {
         if (lowerQuery.includes('crm') || lowerQuery.includes('pipeline') || lowerQuery.includes('lead') || lowerQuery.includes('sales system')) {
             return {
                 id: Date.now().toString(),
-                text: "Our Custom CRMs replace expensive SaaS licenses:\n\n• SMB Tier: ₹30,000 – ₹50,000 (Lead capture, kanban pipeline, payment/cheque tracking)\n• Enterprise Tier: ₹50,000 – ₹1,20,000 (Multi-branch RBAC, auto-followups, Tally Prime bridge)\n\nZero per-seat software tax. Unlimited users forever. You own the code.",
+                text: "Our Custom CRMs replace expensive SaaS licenses:\n\n• Standalone Custom CRM: ₹30,000 (Lead capture, kanban pipeline, zero per-seat tax)\n• SMB LaunchPad Scale: ₹50,000 (Sales Dashboard + Mini CRM + 3mo SEO/Support)\n• Sovereign Revenue Engine™: ₹1,50,000 (Multi-branch RBAC, WhatsApp routing & Tally Bridge)\n\nZero per-seat software tax. Unlimited users forever. You own the code.",
                 sender: 'bot',
                 options: [
                     { label: "Explore CRM Systems", action: "services" },
@@ -240,7 +240,7 @@ export default function ChatWidget() {
         if (lowerQuery.includes('seo') || lowerQuery.includes('maps') || lowerQuery.includes('geo') || lowerQuery.includes('ranking') || lowerQuery.includes('google business')) {
             return {
                 id: Date.now().toString(),
-                text: "Google Business Profile & SEO / GEO / AEO (₹3,999 – ₹5,999):\n\n• 100% Google Business Profile setup & verification\n• Google Maps 3-Pack local ranking optimization\n• robots.txt, sitemap, Search Console & Schema markup\n• llms.txt AI crawler indexing for ChatGPT & Perplexity discovery.",
+                text: "Google Business Profile & SEO / GEO / AEO (₹3,999 | Standalone GBP ₹2,999):\n\n• 100% Google Business Profile setup & verification\n• Google Maps 3-Pack local ranking optimization\n• robots.txt, sitemap, Search Console & Schema markup\n• llms.txt AI crawler indexing for ChatGPT & Perplexity discovery.",
                 sender: 'bot',
                 options: [
                     { label: "Explore SEO Solutions", action: "services" },
@@ -254,7 +254,7 @@ export default function ChatWidget() {
         if (lowerQuery.includes('whatsapp') || lowerQuery.includes('bot') || lowerQuery.includes('auto reply') || lowerQuery.includes('chat bot')) {
             return {
                 id: Date.now().toString(),
-                text: "Official WhatsApp Cloud API Automation Bots (₹8,000 – ₹15,000):\n\n• Sub-45s automated buyer qualification\n• Multi-step conversational sales flows\n• Automatic human handoff & CRM webhook sync\n• Auto follow-up triggers for abandoned leads.",
+                text: "Official WhatsApp Cloud API Automation Bots (₹8,000):\n\n• Sub-45s automated buyer qualification\n• Multi-step conversational sales flows\n• Automatic human handoff & CRM webhook sync\n• Auto follow-up triggers for abandoned leads.",
                 sender: 'bot',
                 options: [
                     { label: "Explore WhatsApp Bots", action: "services" },
@@ -268,7 +268,7 @@ export default function ChatWidget() {
         if (lowerQuery.includes('combo') || lowerQuery.includes('bundle') || lowerQuery.includes('package') || lowerQuery.includes('all in one')) {
             return {
                 id: Date.now().toString(),
-                text: "Turnkey Smart Combos ready to deploy:\n\n• Brand Starter: ₹2,999 – ₹3,499 (Logo + Colors + Business Email)\n• Legal Foundation: ₹3,999 – ₹5,999 (GST + MSME + Trademark)\n• Sales Machine: ₹12,999 – ₹14,999 (CRM + WhatsApp Bot)\n• Complete Launchpad: ₹19,999 – ₹24,999 (Website + CRM + Bot + SEO)\n• Revenue Command Center: ₹59,999 – ₹75,000 (Full CRM + Tally Bridge)\n• Enterprise Sovereign Suite: ₹1,49,999+ (Full Stack + VPS + SLA).",
+                text: "Turnkey Smart Combos ready to deploy:\n\n• Brand Starter: ₹2,999 (Logo + Colors + Business Email)\n• Legal Foundation: ₹3,999 (GST + MSME + Trademark)\n• Sales Machine: ₹12,999 (CRM + WhatsApp Bot)\n• Google Presence: ₹16,999 (Website + SEO + GBP)\n• Complete Launchpad: ₹19,999 (Website + CRM + Bot + SEO)\n• Revenue Command Center: ₹59,999 (Full CRM + Tally Bridge)\n• Enterprise Sovereign Suite: ₹1,49,999 (Full Stack + VPS + SLA).",
                 sender: 'bot',
                 options: [
                     { label: "Explore Combos (Track 3)", action: "combos" },

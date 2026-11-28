@@ -969,7 +969,7 @@ export default function About() {
                   </div>
                   <h3 className="text-lg font-bold text-white mb-2">Refer a Fellow Business Owner</h3>
                   <p className="text-xs text-neutral-300 leading-relaxed mb-4">
-                    Know a founder, clinic owner, or business bleeding leads on a slow website? Refer them to SAGEDO. When they launch, you both receive <strong className="text-emerald-400">₹10,000 in build credit</strong> or 2 months of free AI maintenance.
+                    Know a founder, clinic owner, or business bleeding leads on a slow website? Refer them to SAGEDO. When they launch, you both receive <strong className="text-emerald-400">a referral reward</strong> on your build or priority AI maintenance.
                   </p>
                 </div>
                 <a

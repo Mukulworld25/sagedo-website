@@ -152,7 +152,7 @@ const FreeAudit = () => {
 
                             <div className="flex items-center gap-4 text-sm text-zinc-500 p-4 bg-zinc-900/50 rounded-lg border border-zinc-800">
                                 <Shield className="w-5 h-5 text-zinc-400" />
-                                <p>No sales pressure. No generic fluff. Just 100% actionable advice we'd charge our consulting clients ₹25,000 for.</p>
+                                <p>No sales pressure. No generic fluff. Just 100% actionable advice from our ₹14,999 AI workflow audit methodology.</p>
                             </div>
                         </div>
 

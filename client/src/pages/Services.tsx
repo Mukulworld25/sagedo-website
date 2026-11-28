@@ -22,13 +22,13 @@ function cn(...inputs: (string | undefined | null | false)[]) {
 }
 
 const COMBOS = [
-  { name: "Brand Starter", desc: "Logo + Brand Colors + Business Email", price: "₹2,999 – ₹3,499", icon: "🎨", service: "Brand Starter Combo", price_val: 2999 },
-  { name: "Legal Foundation", desc: "GST + MSME + Trademark Filing", price: "₹3,999 – ₹5,999", icon: "📋", service: "Legal Foundation Combo", price_val: 3999 },
-  { name: "Sales Machine", desc: "CRM + WhatsApp Bot + Lead Automation", price: "₹12,999 – ₹14,999", icon: "🤖", service: "Sales Machine Combo", price_val: 12999 },
-  { name: "Complete Business Launchpad", desc: "Website + CRM + WhatsApp Bot + Local SEO", price: "₹19,999 – ₹24,999", icon: "🚀", service: "Complete Business Launchpad Combo", price_val: 19999 },
-  { name: "Google Presence", desc: "Website + SEO / GEO / AEO + Google Business Profile", price: "₹16,999 – ₹19,999", icon: "🌐", service: "Google Presence Combo", price_val: 16999 },
-  { name: "Revenue Command Center", desc: "Custom CRM + Tally Bridge + Telecalling Portal", price: "₹59,999 – ₹75,000", icon: "⚡", service: "Revenue Command Center Combo", price_val: 59999 },
-  { name: "Enterprise Sovereign Suite", desc: "Full Custom Stack + VPS + 24/7 SLA + Dedicated AMC", price: "₹1,49,999+", icon: "👑", service: "Enterprise Sovereign Suite", price_val: 149999 },
+  { name: "Brand Starter", desc: "Logo + Brand Colors + Business Email", price: "₹2,999", icon: "🎨", service: "Brand Starter Combo", price_val: 2999 },
+  { name: "Legal Foundation", desc: "GST + MSME + Trademark Filing", price: "₹3,999", icon: "📋", service: "Legal Foundation Combo", price_val: 3999 },
+  { name: "Sales Machine", desc: "CRM + WhatsApp Bot + Lead Automation", price: "₹12,999", icon: "🤖", service: "Sales Machine Combo", price_val: 12999 },
+  { name: "Complete Business Launchpad", desc: "Website + CRM + WhatsApp Bot + Local SEO", price: "₹19,999", icon: "🚀", service: "Complete Business Launchpad Combo", price_val: 19999 },
+  { name: "Google Presence", desc: "Website + SEO / GEO / AEO + Google Business Profile", price: "₹16,999", icon: "🌐", service: "Google Presence Combo", price_val: 16999 },
+  { name: "Revenue Command Center", desc: "Custom CRM + Tally Bridge + Telecalling Portal", price: "₹59,999", icon: "⚡", service: "Revenue Command Center Combo", price_val: 59999 },
+  { name: "Enterprise Sovereign Suite", desc: "Full Custom Stack + VPS + 24/7 SLA + Dedicated AMC", price: "₹1,49,999", icon: "👑", service: "Enterprise Sovereign Suite", price_val: 149999 },
 ];
 
 const CONSULT_OPTIONS = [

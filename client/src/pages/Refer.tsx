@@ -33,8 +33,8 @@ export default function Refer() {
     return (
         <>
             <Helmet>
-                <title>Refer a Founder — Earn ₹500 Credit | SAGEDO</title>
-                <meta name="description" content="Know a founder who needs SAGEDO? Refer them and earn ₹500 credit on your next order when they become a client." />
+                <title>Refer a Founder — Earn a Referral Reward | SAGEDO</title>
+                <meta name="description" content="Know a founder who needs SAGEDO? Refer them and earn a referral reward on your next order when they become a client." />
             </Helmet>
 
             <div className="min-h-screen bg-background py-20 px-4">
@@ -45,10 +45,10 @@ export default function Refer() {
                             <Gift className="w-10 h-10 text-primary" />
                         </div>
                         <h1 className="text-4xl font-bold text-foreground mb-3">
-                            Refer a Founder, Earn ₹500
+                            Refer a Founder, Earn a Reward
                         </h1>
                         <p className="text-lg text-muted-foreground">
-                            Know someone who needs SAGEDO? Share your unique link and earn ₹500 credit when they become a client.
+                            Know someone who needs SAGEDO? Share your unique link and earn a referral reward when they become a client.
                         </p>
                     </div>
 
@@ -57,7 +57,7 @@ export default function Refer() {
                         {[
                             { step: "1", title: "Generate your link", desc: "Enter your name below to create your unique referral URL" },
                             { step: "2", title: "Share with founders", desc: "Send your link to founders, friends, or anyone who needs execution help" },
-                            { step: "3", title: "Earn ₹500 credit", desc: "When they become a paying SAGEDO client, you get ₹500 off your next order" },
+                            { step: "3", title: "Earn a referral reward", desc: "When they become a paying SAGEDO client, you receive a reward toward your next order" },
                         ].map((item) => (
                             <div key={item.step} className="flex gap-4 p-4 rounded-xl bg-card border border-border/50">
                                 <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">

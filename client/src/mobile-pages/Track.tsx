@@ -78,7 +78,7 @@ export const Track: React.FC = () => {
 
                 <div className="grid grid-cols-3 gap-3 mb-8">
                     {[
-                        { num: "67+", label: "Projects" },
+                        { num: "150+", label: "Projects" },
                         { num: "99.9%", label: "Accuracy" },
                         { num: "24-48h", label: "Delivery" }
                     ].map((s, i) => (
