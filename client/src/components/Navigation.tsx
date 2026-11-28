@@ -16,7 +16,17 @@ export default function Navigation() {
   const { isAuthenticated, isLoading, user, logout } = useAuth();
   const { t } = useLanguage();
   const { currency, toggleCurrency } = useCurrency();
-  const API_URL = 'https://zsevqsmpvgoipwlhzjoy.supabase.co/functions/v1';
+
+  const handleLogout = async () => {
+    try {
+      await fetch('/api/auth/logout', { method: 'POST', credentials: 'include' });
+    } catch (e) {
+      console.warn('Logout API call failed:', e);
+    }
+    localStorage.removeItem('sagedo_auth_user');
+    sessionStorage.removeItem('sagedo_onboarding_skipped');
+    window.location.href = '/';
+  };
 
   // Scroll detection for dynamic glassmorphic backdrop
   useEffect(() => {
@@ -154,11 +164,7 @@ export default function Navigation() {
                         size="sm"
                         variant="default"
                         data-testid="button-logout"
-                        onClick={async () => {
-                          await fetch(`${API_URL}/api/auth/logout`, { method: 'POST' });
-                          logout();
-                          window.location.href = '/';
-                        }}
+                        onClick={handleLogout}
                         className="h-8 text-xs bg-neutral-800 hover:bg-neutral-700 rounded-lg"
                       >
                         Logout
@@ -307,11 +313,7 @@ export default function Navigation() {
                         variant="default"
                         data-testid="button-mobile-logout"
                         className="w-full rounded-xl bg-neutral-800 hover:bg-neutral-700"
-                        onClick={async () => {
-                          await fetch(`${API_URL}/api/auth/logout`, { method: 'POST' });
-                          logout();
-                          window.location.href = '/';
-                        }}
+                        onClick={handleLogout}
                       >
                         Logout
                       </Button>
