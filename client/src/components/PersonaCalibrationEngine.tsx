@@ -86,8 +86,8 @@ const PERSONAS: Record<PersonaId, PersonaConfig> = {
     ctaText: "Send your shop name",
     servicesTab: "scaleops",
     deliverables: [
-      "Google Maps Local 3-Pack setup (Rank #1 when customers search nearby)",
-      "Sub-1.2s mobile digital storefront with your products & pricing",
+      "Google Maps Local 3-Pack setup (Top 3 visibility when customers search nearby)",
+      "Fast-by-design mobile digital storefront with your products & pricing",
       "24/7 automated WhatsApp catalog reply & lead capture",
       "Direct UPI QR codes & zero-commission payment collection"
     ],
@@ -116,7 +116,7 @@ const PERSONAS: Record<PersonaId, PersonaConfig> = {
     deliverables: [
       "Working interactive web prototype delivered in 48 hours",
       "Zero-seat custom CRM (Eliminates ₹30,000/mo SaaS subscription taxes)",
-      "Sub-second load speed optimized for high-converting ad traffic",
+      "Fast-by-design load speed optimized for high-converting ad traffic",
       "Private bank-grade database vault with complete source code handover"
     ],
     simulationTitle: "48-Hour Velocity Sprint",

@@ -16,7 +16,7 @@ const testimonials = [
         name: "Clinic Director",
         role: "Multispecialty Practice · Mohali",
         initials: "CD",
-        text: "0.8s Speed · 3.8% No-Shows. Replaced slow site with sub-second booking. Automated WhatsApp reminders slashed no-shows.",
+        text: "Fast by Design · 3.8% No-Shows. Replaced slow site with fast-by-design booking. Automated WhatsApp reminders slashed no-shows.",
     },
     {
         name: "Head of Admissions",
@@ -28,7 +28,7 @@ const testimonials = [
         name: "Showroom Owner",
         role: "Luxury Retail Storefront · North India",
         initials: "SO",
-        text: "Google 3-Pack #1 · 38 Calls. Rigid schema and localized AEO profiles captured top local map ranking with zero ad spend.",
+        text: "Top 3 in Google Maps results · 38 Calls. Rigid schema and localized AEO profiles captured local map visibility with zero ad spend.",
     },
 ];
 

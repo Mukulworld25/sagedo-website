@@ -23,11 +23,11 @@ const PROOF_VIEWPORTS: ProofItem[] = [
     actLink: "PROVES LAYER 01 // SPEED-TO-LEAD",
     category: "HEALTHCARE & CLINICS",
     categoryColor: "text-emerald-400",
-    badge: "● 0.8s MOBILE LOAD",
+    badge: "● FAST BY DESIGN",
     badgeColor: "text-emerald-400 border-emerald-500/30 bg-black/80",
     title: "Dental & Specialty Clinic Patient Booking Portal",
     impactTag: "+180% Bookings",
-    description: "Opens in 0.8s on mobile 4G. Calendar booking wired directly to automated WhatsApp appointment confirmations. Front desk phone calls dropped by 65%.",
+    description: "Fast by design on mobile 4G. Calendar booking wired directly to automated WhatsApp appointment confirmations. Front desk phone calls dropped by 65%.",
     image: "/sample_dental_desktop.webp",
     width: 800,
     height: 500

@@ -58,7 +58,7 @@ export default function SovereignPricingSection() {
               <ul className="space-y-3.5 mb-8 text-xs text-neutral-300 font-light">
                 <li className="flex items-center gap-2.5">
                   <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-                  <span>Custom Mobile Web Storefront (Sub-1.2s 4G LCP)</span>
+                  <span>Custom Mobile Web Storefront (Fast by design)</span>
                 </li>
                 <li className="flex items-center gap-2.5">
                   <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />

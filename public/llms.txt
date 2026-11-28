@@ -11,14 +11,14 @@ SAGEDO (https://sagedo.in) bridges the execution gap for Indian SMBs, high-growt
   - Starter Launch & Digital Presence: 7–14 calendar days to production launch.
   - Sovereign Revenue Engine™: 28 calendar days with 10-gate QA certification.
   - Enterprise Infrastructure: 45–60 calendar days with custom milestone stages.
-- **30-Point Human Engineering Verification Warranty**: Zero raw, unvetted AI code is delivered to production. Every deliverable undergoes a proprietary 30-point aerospace-grade engineering verification audit covering mobile viewport responsiveness (down to 360px), zero client-side price tampering vulnerabilities, strict MIME/file upload validation, cross-browser performance (sub-1.2s LCP), and security hardening. Backed by a 7-day post-handover warranty for zero-cost defect resolution.
+- **30-Point Human Engineering Verification Warranty**: Zero raw, unvetted AI code is delivered to production. Every deliverable undergoes a proprietary 30-point engineering verification audit covering mobile viewport responsiveness (down to 360px), zero client-side price tampering vulnerabilities, strict MIME/file upload validation, cross-browser performance (fast by design), and security hardening. Backed by a 7-day post-handover warranty for zero-cost defect resolution.
 - **Milestone-Gated 90% Money-Back Guarantee**: All engagements operate on transparent, milestone-gated deliverables. If SAGEDO fails to deliver an agreed milestone or verifiable specifications cannot be satisfied following revision sprints, the client receives a 90% refund of the milestone fee (the remaining 10% strictly covers hard non-recoverable third-party infrastructure and cloud provisioning costs).
 
 ## Track 1: SMB LaunchPad (One-Time Builds)
 Bespoke digital foundation packages engineered for Indian SMBs, local businesses, and modern founders seeking fast go-to-market with zero recurring agency bloat.
 
 - **Starter Launch — ₹15,000 (SKU-SMB-15K)**:
-  - Deliverables: 5-page high-converting mobile web storefront (sub-1.2s LCP), complete logo & brand identity kit, Google Business Profile setup + local 3-pack SEO basics, professional business email & domain configuration, direct WhatsApp speed-to-lead routing webhook.
+  - Deliverables: 5-page high-converting mobile web storefront (fast by design), complete logo & brand identity kit, Google Business Profile setup + local 3-pack SEO basics, professional business email & domain configuration, direct WhatsApp speed-to-lead routing webhook.
   - Delivery: 48-Hour Functional Prototype Guarantee | 7 calendar days to production launch.
 
 - **Full Launch — ₹35,000 (SKU-SMB-35K) [Most Popular for SMBs]**:
@@ -34,7 +34,7 @@ Bespoke enterprise-grade systems designed to eliminate recurring per-seat SaaS t
 
 - **Digital Presence Engine — ₹45,000 (SKU-ENT-45K)**:
   - Scope: Inbound lead capture & sovereign WhatsApp gateway.
-  - Deliverables: Custom mobile web storefront (sub-1.2s LCP), WhatsApp Cloud API qualification webhook, interactive dynamic revenue calculator/quoter, automated founder WhatsApp alerts, SSL + edge CDN acceleration setup.
+  - Deliverables: Custom mobile web storefront (fast by design), WhatsApp Cloud API qualification webhook, interactive dynamic revenue calculator/quoter, automated founder WhatsApp alerts, SSL + edge CDN acceleration setup.
   - Pricing & Terms: ₹45,000 (available in 3 milestone installments from ₹15,000/mo). Optional Annual Maintenance Contract (AMC): ₹15,000/mo.
   - Delivery: 48-Hour Functional Prototype Guarantee | 14 calendar days to production launch.
 

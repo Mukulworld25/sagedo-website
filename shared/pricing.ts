@@ -47,7 +47,7 @@ export const SMB_LAUNCHPAD_PACKAGES: PricingPackage[] = [
     slaPrototype: "48-Hour Functional Prototype Guarantee",
     slaProduction: "7 calendar days",
     features: [
-      "5-Page High-Converting Mobile Web Storefront (Sub-1s LCP)",
+      "5-Page High-Converting Mobile Web Storefront (Fast by design)",
       "Complete SEO, AEO & GEO Setup + Google Maps 3-Pack",
       "48-Hour Functional Prototype Guarantee to Validate MVP",
       "Professional Brand Logo, Colors & Vector Asset Kit",
@@ -124,7 +124,7 @@ export const ENTERPRISE_SOVEREIGN_SUITES: PricingPackage[] = [
     amcPrice: "₹15,000/mo",
     installmentPlan: "3 milestone installments from ₹15,000/mo",
     features: [
-      "Custom Mobile Web Storefront (Sub-1.2s LCP)",
+      "Custom Mobile Web Storefront (Fast by design)",
       "WhatsApp Cloud API Lead Webhook & Automated Qualification",
       "Interactive Dynamic Revenue Calculator / Quoter",
       "Automated Founder WhatsApp Lead Alerts",
@@ -216,7 +216,7 @@ export const SERVICE_CATALOG_PACKAGES: PricingPackage[] = [
   createCatalogPackage("b01", "SKU-SRV-B01", "service", "Professional Logo Design", "A brand identity that commands respect, not just a logo.", 4999, "3–5 days", [
     "3 unique concepts", "Source files (AI, PNG, SVG)", "2 revision rounds", "Dark + light variants",
   ]),
-  createCatalogPackage("b02", "SKU-SRV-B02", "service", "Website Design & Development", "Your 24/7 high-converting salesperson engineered for sub-1.2s speed.", 10000, "7–10 days", [
+  createCatalogPackage("b02", "SKU-SRV-B02", "service", "Website Design & Development", "Your 24/7 high-converting salesperson engineered to be fast by design.", 10000, "7–10 days", [
     "5-page high-converting website", "Mobile-first responsive UX", "Lead capture & WhatsApp API", "SEO / GEO / AEO foundation",
   ]),
   createCatalogPackage("b03", "SKU-SRV-B03", "service", "Google Business Profile & SEO / GEO / AEO", "Get found on Google Maps & recommended by AI Search.", 3999, "48 hours", [

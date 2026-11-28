@@ -50,7 +50,7 @@ const SHOWROOM_MODELS: ShowroomModel[] = [
         timeline: "7 Calendar Days",
         price: "₹15,000",
         description: "Dense technical spec sheets, CAD/PDF download gates, and 1-tap bulk order RFQs on WhatsApp.",
-        features: ["Sub-1s Mobile 4G Load", "PDF Spec Download Capture", "Direct WhatsApp RFQ Routing", "Google Maps Local 3-Pack"],
+        features: ["Fast by design on Mobile 4G", "PDF Spec Download Capture", "Direct WhatsApp RFQ Routing", "Google Maps Local 3-Pack"],
         mockupType: "browser"
       },
       {
@@ -103,8 +103,8 @@ const SHOWROOM_MODELS: ShowroomModel[] = [
         accentColor: "emerald",
         timeline: "7 Calendar Days",
         price: "₹25,000",
-        description: "Sub-0.8s mobile storefront with native GPay/PhonePe/Paytm 1-tap checkout, slashing cart abandonment.",
-        features: ["Sub-0.8s LCP on Indian 4G", "1-Tap UPI Native Checkout", "Automated WhatsApp Order Confirmation", "Meta CAPI Pixel Tracking"],
+        description: "Fast-by-design mobile experience with native GPay/PhonePe/Paytm 1-tap checkout, slashing cart abandonment.",
+        features: ["Fast by design on Indian 4G", "1-Tap UPI Native Checkout", "Automated WhatsApp Order Confirmation", "Meta CAPI Pixel Tracking"],
         mockupType: "mobile"
       },
       {
@@ -157,8 +157,8 @@ const SHOWROOM_MODELS: ShowroomModel[] = [
         accentColor: "emerald",
         timeline: "7 Calendar Days",
         price: "₹15,000",
-        description: "Loads in under 1 second on mobile. Patients select doctor slot and get automated WhatsApp confirmation.",
-        features: ["Google Maps Local 3-Pack Optimization", "Sub-1s Mobile Appointment Scheduler", "Automated 2h WhatsApp Reminders", "Doctor Availability Calendar"],
+        description: "Fast by design on mobile. Patients select doctor slot and get automated WhatsApp confirmation.",
+        features: ["Google Maps Local 3-Pack Optimization", "Fast-by-Design Mobile Appointment Scheduler", "Automated 2h WhatsApp Reminders", "Doctor Availability Calendar"],
         mockupType: "mobile"
       },
       {
@@ -266,7 +266,7 @@ const SHOWROOM_MODELS: ShowroomModel[] = [
         timeline: "5 Calendar Days",
         price: "₹15,000",
         description: "Mobile catalog engineered to rank in Google Local 3-Pack. Customers browse menu and call/WhatsApp instantly.",
-        features: ["Google Maps Local Ranking Optimization", "Sub-0.8s Mobile Service Menu", "1-Tap Click-to-Call & WhatsApp", "Opening Hours & Live Direction Map"],
+        features: ["Google Maps Local Ranking Optimization", "Fast-by-Design Mobile Service Menu", "1-Tap Click-to-Call & WhatsApp", "Opening Hours & Live Direction Map"],
         mockupType: "mobile"
       },
       {
@@ -320,7 +320,7 @@ const SHOWROOM_MODELS: ShowroomModel[] = [
         timeline: "5 Calendar Days",
         price: "₹15,000",
         description: "Monochrome dark aesthetic, executive biography, press features, and direct WhatsApp / Zoom booking link.",
-        features: ["Editorial Typography & Executive Bio", "Press & Media Recognition Logos", "1-Tap VIP Meeting Scheduler", "Sub-0.8s Global CDN Load"],
+        features: ["Editorial Typography & Executive Bio", "Press & Media Recognition Logos", "1-Tap VIP Meeting Scheduler", "Fast-by-Design Global CDN Load"],
         mockupType: "browser"
       },
       {
@@ -814,7 +814,7 @@ const SHOWROOM_MODELS: ShowroomModel[] = [
         timeline: "3 Calendar Days",
         price: "₹15,000",
         description: "High-speed private server configured with Ubuntu LTS, Nginx reverse proxy, SSL, and automated firewall rules.",
-        features: ["Dedicated Fast CPU & RAM Allocation", "SSL & Cloudflare Edge Protection", "Automated Daily Encrypted Backups", "Sub-0.5s Server Response Time (TTFB)"],
+        features: ["Dedicated Fast CPU & RAM Allocation", "SSL & Cloudflare Edge Protection", "Automated Daily Encrypted Backups", "Fast-by-Design Server Response (TTFB)"],
         mockupType: "browser"
       },
       {

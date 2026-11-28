@@ -31,16 +31,16 @@ const routes = [
   {
     path: '/',
     title: "SAGEDO | Speed of AI. Precision of Humans. Custom Websites, CRMs & AI Automations",
-    description: "SAGEDO hand-codes 0.8s websites, 24/7 WhatsApp auto-qualifiers, and zero-seat custom CRMs. Fixed milestone pricing from ₹15,000 with 100% code ownership. Mohali, Chandigarh, India.",
+    description: "SAGEDO hand-codes fast-by-design websites, 24/7 WhatsApp auto-qualifiers, and zero-seat custom CRMs. Fixed milestone pricing from ₹15,000 with 100% code ownership. Mohali, Chandigarh, India.",
     content: `
       <h1>SAGEDO — Speed of AI. Precision of Humans.</h1>
-      <p>SAGEDO is a Sovereign AI + Human hybrid execution team. We deliver hand-coded 0.8s websites, custom zero-seat CRMs, WhatsApp RAG bots, and business automation in 24-48 hours with fixed milestone pricing.</p>
+      <p>SAGEDO is a Sovereign AI + Human hybrid execution team. We deliver hand-coded fast-by-design websites, custom zero-seat CRMs, WhatsApp RAG bots, and business automation in 24-48 hours with fixed milestone pricing.</p>
       <h2>Why Choose SAGEDO?</h2>
       <p>Every AI needs a human in the loop. We're the best AI generalists in the game. We prompt it right, verify the output, and polish it until it's not just good — it's perfect.</p>
       <h2>Our Top Demand Services</h2>
       <ul>
         <li>1. Google Business Profile &amp; SEO / GEO / AEO Optimization (Google Local 3-Pack &amp; AI Search Engine ranking)</li>
-        <li>2. High-Converting Website Design &amp; Development (Sub-1.2s speed, mobile-first, conversion-engineered)</li>
+        <li>2. High-Converting Website Design &amp; Development (Fast by design, mobile-first, conversion-engineered)</li>
         <li>3. Custom CRM &amp; Lead Routing Systems (Zero per-seat software taxes, unlimited seats, WhatsApp lead routing)</li>
         <li>4. WhatsApp Automation Bots &amp; Autonomous AI Agents</li>
       </ul>
@@ -56,9 +56,9 @@ const routes = [
       </ol>
       <h2>Meet the Founder — Mukul Dhiman</h2>
       <p>Systems architect and founder of SAGEDO. With 150+ custom systems delivered across India, Mukul founded SAGEDO around an uncompromising zero-defect engineering standard. He personally oversees every project.</p>
-      <h2>Verified Client Operational Outcomes</h2>
+      <h2>Documented Operational Outcomes</h2>
       <p>"European buyers get dynamic CAD specs and estimates at 2 AM automatically. Closed a ₹14.2L purchase order in week two." — Managing Partner, Industrial Precision Forge, Ludhiana</p>
-      <p>"Replaced 4.8s WordPress site with sub-second React booking. Automated 2-hour WhatsApp reminders slashed no-shows to 3.8%." — Clinic Director, Multispecialty Practice, Tri-City</p>
+      <p>"Replaced slow WordPress site with fast-by-design React booking. Automated 2-hour WhatsApp reminders slashed no-shows to 3.8%." — Clinic Director, Multispecialty Practice, Tri-City</p>
       <h2>See Your Business the Way Google and AI Will Show It — Free Preview</h2>
       <p>Tell us about your business. We'll send a concept homepage, a Google profile draft and a snapshot of how AI could describe you. Free preview in 24 hours. No payment, no obligation.</p>
       <p>Contact: WhatsApp +91 6284925684 | Email hello@sagedo.in | Visit sagedo.in</p>
@@ -77,7 +77,7 @@ const routes = [
 
       <h2>Track 1: SMB LaunchPad — One-Time Fixed Price Builds</h2>
       <h3>LaunchPad Starter — ₹15,000 (7 Calendar Days)</h3>
-      <p>Essential market discovery &amp; digital foundation: 5-Page High-Converting Mobile Web Storefront (Sub-1s LCP), Complete SEO, AEO &amp; GEO Setup + Google Maps 3-Pack, 48-Hour Functional Prototype Guarantee to Validate MVP, Professional Brand Logo, Colors &amp; Vector Asset Kit, GST &amp; MSME Udyam Document Filing Assistance, 1-on-1 Direct Strategy Consultation with Mukul, Domain Setup + Professional @yourdomain.com Email.</p>
+      <p>Essential market discovery &amp; digital foundation: 5-Page High-Converting Mobile Web Storefront (Fast by design), Complete SEO, AEO &amp; GEO Setup + Google Maps 3-Pack, 48-Hour Functional Prototype Guarantee to Validate MVP, Professional Brand Logo, Colors &amp; Vector Asset Kit, GST &amp; MSME Udyam Document Filing Assistance, 1-on-1 Direct Strategy Consultation with Mukul, Domain Setup + Professional @yourdomain.com Email.</p>
 
       <h3>LaunchPad Growth — ₹35,000 (10–12 Calendar Days) — Most Popular</h3>
       <p>Interactive dynamic platform &amp; automated sales engine: Everything in ₹15,000 Starter Tier included + 10+ Page Dynamic Website with Interactive Quoter &amp; Forms, 24/7 WhatsApp API Lead Routing &amp; Instant Alert Webhooks, Integrated Blog &amp; Dynamic CMS for Organic Ranking, Advanced 1-on-1 Systems Architecture Consultation, Sovereign Cloud VPS Setup with 99.9% Uptime SLA.</p>
@@ -87,7 +87,7 @@ const routes = [
 
       <h2>Track 2: Enterprise Sovereign Suites — Sovereign Infrastructure</h2>
       <h3>Digital Presence Engine — ₹45,000</h3>
-      <p>Sovereign foundation: Full brand asset kit, 5-page sub-second webfront, local discoverability, Google Business Profile, and professional email. 14 calendar days.</p>
+      <p>Sovereign foundation: Full brand asset kit, 5-page fast-by-design webfront, local discoverability, Google Business Profile, and professional email. 14 calendar days.</p>
       <h3>Sovereign Revenue Engine™ — ₹1,50,000</h3>
       <p>Full-stack operational machine: Dynamic multi-page web platform, zero-seat sales pipeline CRM, 24/7 WhatsApp conversational agent, and automated invoicing. 28 calendar days.</p>
       <h3>Enterprise Infrastructure — Starting at ₹3,50,000</h3>
@@ -110,18 +110,18 @@ const routes = [
   {
     path: '/wall-of-fame',
     title: "Wall of Fame | SAGEDO — Speed of AI. Precision of Humans. Portfolio & Case Studies",
-    description: "Explore 150+ custom systems delivered across India. Hand-coded sub-second web platforms, zero-seat custom CRMs, WhatsApp AI sales gateways, and defence-grade engineering case studies. Mohali, Chandigarh, India.",
+    description: "Explore 150+ custom systems delivered across India. Hand-coded fast-by-design web platforms, zero-seat custom CRMs, WhatsApp AI sales gateways, and engineering case studies. Mohali, Chandigarh, India.",
     content: `
       <h1>SAGEDO Wall of Fame — Sovereign Systems &amp; Engineering Proof</h1>
-      <p>Explore real production systems engineered and shipped by SAGEDO. Sub-second performance, 100% data sovereignty, and zero per-seat software taxes.</p>
+      <p>Explore real production systems engineered and shipped by SAGEDO. Fast-by-design performance, 100% data sovereignty, and zero per-seat software taxes.</p>
       <h2>Featured Client Case Studies</h2>
       <ul>
         <li><strong>Kizen Education — Zero-Seat Custom CRM:</strong> Lead response latency slashed from 6 hours to 45 seconds. ₹3.6L/year recurring SaaS fees eliminated. 29 SQL migrations, 4-tier Supabase RLS.</li>
-        <li><strong>Proactive Dental Surgery — Specialist Patient Gateway:</strong> Sub-0.8s mobile LCP, interactive smile visualizer, +180% qualified appointment bookings.</li>
-        <li><strong>Bharat Precision Industrial Forge — Institutional ERP &amp; Catalog:</strong> Institutional precision engineering portal with real-time RFQ telemetry and sub-1s catalog search.</li>
-        <li><strong>Pause With SK — Somatic Wellness &amp; Membership Mobile App:</strong> Zero-latency streaming, audio progression tracker, offline habit tracking.</li>
-        <li><strong>Aura Essentials — Headless E-Commerce &amp; WhatsApp Cart:</strong> 0.7s LCP storefront with zero-drop WhatsApp cart recovery and 3.2x checkout conversion.</li>
-        <li><strong>Local Domination Engine — Hyperlocal SEO &amp; Maps Infrastructure:</strong> Rank #1 in Google Local 3-Pack across 12 target geo-coordinates.</li>
+        <li><strong>Proactive Dental Surgery — Specialist Patient Gateway:</strong> Fast-by-design mobile UX, interactive smile visualizer, +180% qualified appointment bookings.</li>
+        <li><strong>Bharat Precision Industrial Forge — Institutional ERP &amp; Catalog:</strong> Institutional precision engineering portal with real-time RFQ telemetry and fast-by-design catalog search.</li>
+        <li><strong>Pause With SK — Somatic Wellness &amp; Membership Mobile App:</strong> Low-latency streaming, audio progression tracker, offline habit tracking.</li>
+        <li><strong>Aura Essentials — Headless E-Commerce &amp; WhatsApp Cart:</strong> Fast-by-design storefront with zero-drop WhatsApp cart recovery and 3.2x checkout conversion.</li>
+        <li><strong>Local Domination Engine — Hyperlocal SEO &amp; Maps Infrastructure:</strong> Top 3 in Google Local 3-Pack across 12 target geo-coordinates.</li>
         <li><strong>Corporate Treasury Engine — Automated Revenue &amp; Expense Ledger:</strong> Multi-entity margin analytics, automated GST reconciliation, real-time runway telemetry.</li>
         <li><strong>SAGEDO Sovereign AI Operating Platform:</strong> End-to-end multi-agent execution pipeline delivering sub-48h client deployments with zero-defect QA.</li>
       </ul>
@@ -136,7 +136,7 @@ const routes = [
   {
     path: '/about',
     title: "About SAGEDO — Speed of AI. Precision of Humans.",
-    description: "Learn about SAGEDO, founded by Mukul Dhiman. Delivering hand-coded 0.8s websites, WhatsApp RAG bots, and custom zero-seat CRMs with 150+ systems delivered across India. Based in Mohali (Chandigarh Tricity).",
+    description: "Learn about SAGEDO, founded by Mukul Dhiman. Delivering hand-coded fast-by-design websites, WhatsApp RAG bots, and custom zero-seat CRMs with 150+ systems delivered across India. Based in Mohali (Chandigarh Tricity).",
     content: `
       <h1>About SAGEDO</h1>
       <p>SAGEDO is a Sovereign AI + Human hybrid execution partner. We combine the speed of artificial intelligence with the precision of senior systems architects to deliver production-grade digital systems.</p>
@@ -187,7 +187,7 @@ const routes = [
     content: `
       <h1>Frequently Asked Questions — SAGEDO</h1>
       <h2>What is SAGEDO?</h2>
-      <p>SAGEDO is a Sovereign AI + Human Hybrid Execution Team. We combine AI speed with senior human systems engineering to deliver 0.8s websites, zero-seat CRMs, and WhatsApp automations with 100% code ownership.</p>
+      <p>SAGEDO is a Sovereign AI + Human Hybrid Execution Team. We combine AI speed with senior human systems engineering to deliver fast-by-design websites, zero-seat CRMs, and WhatsApp automations with 100% code ownership.</p>
       <h2>How much does SAGEDO cost?</h2>
       <p>SAGEDO pricing is structured in three tiers: Digital Presence Engine (₹45,000–₹75,000 one-time, AMC ₹15,000/month), Sovereign Revenue Engine™ (₹1,50,000–₹2,50,000 one-time, AMC ₹25,000/month), and Enterprise Infrastructure (starting at ₹3,50,000, AMC ₹35,000/month).</p>
       <h2>How fast does SAGEDO deliver?</h2>
@@ -322,8 +322,8 @@ const routes = [
   {
     path: '/alternatives/agency-alternative',
     title: "SAGEDO vs Agencies — Why We're the Better Alternative | India",
-    description: "SAGEDO delivers agency-quality work at 10x lower cost in 48 hours instead of 6 weeks. Compare pricing, timelines, and quality.",
-    content: `<h1>SAGEDO — The Smarter Agency Alternative</h1><p>Traditional agencies charge ₹50K-₹5L and take 4-8 weeks. SAGEDO delivers the same quality in 48 hours at 10x lower cost. AI speed + Human precision = no compromise.</p>`,
+    description: "SAGEDO delivers live websites in 7 days (agencies often quote 4 to 6 weeks) at transparent fixed pricing. Compare pricing, timelines, and quality.",
+    content: `<h1>SAGEDO — The Smarter Agency Alternative</h1><p>Traditional agencies charge ₹50K-₹5L and take 4-8 weeks. SAGEDO delivers fixed-milestone execution — live in 7 days instead of 4 to 6 weeks — with AI speed + Human precision.</p>`,
   },
   {
     path: '/alternatives/freelancer-alternative',
@@ -509,7 +509,7 @@ const routes = [
   {
     path: '/b2b-lead-generation-systems',
     title: 'B2B Lead Generation Systems India | Automated Inbound & CRM — SAGEDO',
-    description: "Modern B2B lead generation systems for Indian founders. Combine sub-second web speed, WhatsApp speed-to-lead, and automated CRM tracking to 3x your deal pipeline.",
+    description: "Modern B2B lead generation systems for Indian founders. Combine fast-by-design web performance, WhatsApp speed-to-lead, and automated CRM tracking to scale your deal pipeline.",
     jsonLd: `<script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -529,7 +529,7 @@ const routes = [
 <h2>BLUF — the answer in 40 words</h2>
 <p>Cold email spray-and-pray is dead. Modern B2B lead generation in India requires high-intent programmatic landing pages, sub-60-second WhatsApp response mechanics, and zero-leakage CRM routing that turns anonymous traffic into signed purchase orders.</p>
 <h2>The Fatal Flaw in Traditional Indian B2B Lead Gen</h2>
-<p>Most B2B companies in India pay agencies ₹50,000 to ₹1,50,000 monthly retainers for generic ads with slow WordPress pages. Leads wait 24 to 48 hours for a callback, by which time intent has evaporated. SAGEDO deploys sub-1.2s LCP React storefronts with instant WhatsApp webhooks.</p>
+<p>Most B2B companies in India pay agencies ₹50,000 to ₹1,50,000 monthly retainers for generic ads with slow WordPress pages. Leads wait 24 to 48 hours for a callback, by which time intent has evaporated. SAGEDO deploys fast-by-design React storefronts with instant WhatsApp webhooks.</p>
 <h2>Traditional Lead Agency vs SAGEDO Sovereign Lead System</h2>
 <table>
 <tr><th>Dimension</th><th>Traditional Lead Agency</th><th>SAGEDO Sovereign Lead System</th></tr>

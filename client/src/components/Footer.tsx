@@ -39,20 +39,19 @@ export default function Footer() {
               India's Sovereign Revenue &amp; AI Execution Partner. We build, verify, and automate your end-to-end growth infrastructure.
             </p>
 
-            {/* Compact Trustpilot Badge */}
+            {/* Compact Trustpilot Link */}
             <div className="pt-1">
               <a
                 href="https://www.trustpilot.com/review/sagedo.in"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 sm:min-h-0 sm:px-3 sm:py-1 rounded-full bg-neutral-950/80 hover:bg-neutral-950 border border-neutral-800 text-xs text-neutral-300 hover:text-white transition-all group"
-                aria-label="SAGEDO on Trustpilot - 4.0 out of 5"
+                aria-label="Review SAGEDO on Trustpilot"
               >
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="#00b67a" aria-hidden="true" className="shrink-0">
                   <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
                 </svg>
-                <span className="font-semibold text-white">4.0</span>
-                <span className="text-neutral-400 group-hover:text-neutral-300 transition-colors">on Trustpilot</span>
+                <span className="text-neutral-400 group-hover:text-neutral-300 transition-colors">Review us on Trustpilot</span>
               </a>
             </div>
 

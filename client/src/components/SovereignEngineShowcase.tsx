@@ -146,7 +146,7 @@ export default function SovereignEngineShowcase() {
                       href="#proof-viewports"
                       className="inline-flex items-center gap-2 text-xs font-mono text-emerald-400 hover:text-emerald-300 font-bold transition-colors cursor-pointer"
                     >
-                      <span>See it running on: Dental &amp; Specialty Clinic Portal (0.8s mobile load)</span>
+                      <span>See it running on: Dental &amp; Specialty Clinic Portal (fast by design)</span>
                       <ArrowRight className="w-3.5 h-3.5" />
                     </a>
                   </div>

@@ -31,12 +31,12 @@ interface PreviewData {
 const previewProfiles: Record<BusinessType, PreviewData> = {
   clinic: {
     title: "Dr. Apex Multispecialty & Dental Care",
-    subtitle: "Sunlit Patient Portal · 0.8s Mobile Booking · HIPAA/Indian Telemed Compliance",
+    subtitle: "Sunlit Patient Portal · Fast by design Mobile Booking · HIPAA/Indian Telemed Compliance",
     themeStyle: "light",
     features: [
       "Instant 1-Click WhatsApp Doctor Booking",
       "Automated Patient Recall & SMS/WhatsApp Reminders",
-      "Zero-Lag Mobile Loading on 4G (Under 0.9s)",
+      "Fast by design Mobile Loading on 4G",
       "Google Maps 5-Star Reputation Engine"
     ],
     mockupImage: "/sample_dental_desktop.webp",
@@ -57,7 +57,7 @@ const previewProfiles: Record<BusinessType, PreviewData> = {
   },
   d2c: {
     title: "Aura Essentials Organic Skincare",
-    subtitle: "High-Velocity Headless Store · Sub-1s Mobile Checkout · Meta Ad Optimized",
+    subtitle: "High-Velocity Headless Store · Fast by design Mobile Checkout · Meta Ad Optimized",
     themeStyle: "retail",
     features: [
       "WhatsApp Cart Abandonment Recovery Bot (42s trigger)",
@@ -92,7 +92,7 @@ export default function VisualConceptStudio() {
 
   const getSystemLabel = (s: SystemType) => {
     switch (s) {
-      case "website": return "0.8s High-Conversion Website";
+      case "website": return "Fast-by-Design Website";
       case "bot": return "24/7 WhatsApp Auto-Qualifier";
       case "crm": return "Zero-Seat Custom CRM";
       case "fullstack": return "Full Revenue Stack (Site + Bot + CRM)";
@@ -184,7 +184,7 @@ Please send me my personalized 24-hour concept preview.`;
               <h3 className="text-base font-bold text-white mb-3">What do you need built?</h3>
               <div className="space-y-2">
                 {[
-                  { id: "website", label: "0.8s High-Conversion Website", sub: "Hand-coded, 98+ Lighthouse, zero plugin bloat", icon: Zap },
+                  { id: "website", label: "Fast-by-Design Website", sub: "Hand-coded, 98+ Lighthouse, zero plugin bloat", icon: Zap },
                   { id: "bot", label: "24/7 WhatsApp Auto-Qualifier", sub: "42-second lead triage + appointment sync", icon: MessageSquare },
                   { id: "crm", label: "Zero-Seat Custom CRM", sub: "No ₹1,500/seat/mo fee · Own your code forever", icon: Database },
                   { id: "fullstack", label: "Full Revenue Stack (All 3)", sub: "Complete end-to-end growth infrastructure", icon: Layers },
@@ -225,7 +225,7 @@ Please send me my personalized 24-hour concept preview.`;
               <h3 className="text-base font-bold text-white mb-3">Target Investment &amp; Speed</h3>
               <div className="space-y-2">
                 {[
-                  { id: "starter", tier: "₹15,000", name: "Starter Launch", days: "7 Days Delivery", sub: "Core 0.8s website + WhatsApp lead routing" },
+                  { id: "starter", tier: "₹15,000", name: "Starter Launch", days: "7 Days Delivery", sub: "Core fast-by-design website + WhatsApp lead routing" },
                   { id: "growth", tier: "₹35,000", name: "Growth Stack", days: "10 Days Delivery", sub: "Website + WhatsApp RAG Bot + Lead Calculator" },
                   { id: "custom", tier: "₹50,000", name: "LaunchPad Scale", days: "24h Concept Preview", sub: "Dynamic Web + Mini CRM + SMM + 3mo Free SEO & Support" },
                 ].map((item) => {
@@ -275,7 +275,7 @@ Please send me my personalized 24-hour concept preview.`;
                 </div>
                 <div className="flex items-center gap-2">
                   <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
-                    ⚡ 0.8s Mobile Target
+                    ⚡ Fast by Design
                   </span>
                   <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded bg-primary/20 text-primary border border-primary/30">
                     100% Code Ownership

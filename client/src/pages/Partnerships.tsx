@@ -123,7 +123,7 @@ export default function Partnerships() {
         "OEM Machinery Telemetry: Bundle automated WhatsApp machinery maintenance and breakdown alerts with industrial equipment sales",
         "For Marketing Agencies: Sell enterprise websites and custom CRMs to your clients in 48 hours. We build, you deliver and own the client relationship",
         "Wholesale agency rates with zero minimum retainers or lock-ins",
-        "Sub-1.2s mobile storefronts that make your marketing campaigns convert 3x higher"
+        "Fast-by-design mobile storefronts that make your marketing campaigns convert 3x higher"
       ]
     }
   ];

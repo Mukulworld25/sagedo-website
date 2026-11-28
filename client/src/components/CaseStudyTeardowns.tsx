@@ -102,7 +102,7 @@ const TEARDOWNS: TeardownData[] = [
       ]
     },
     architecture: {
-      frontend: 'React 18 + Vite SPA, Tailwind CSS, sub-0.8s responsive counselor dashboard',
+      frontend: 'React 18 + Vite SPA, Tailwind CSS, fast-by-design responsive counselor dashboard',
       database: 'PostgreSQL with Row-Level Security (RLS) & 29 automated Drizzle migrations',
       backend: 'Node.js Express microservice with idempotent webhook processing queue',
       automation: 'Meta WhatsApp Cloud API direct integration with custom qualification trees',
@@ -119,7 +119,7 @@ const TEARDOWNS: TeardownData[] = [
     id: 'healthcare-clinic',
     tag: 'High-Performance Web Gateway',
     client: 'Specialist Medical & Dental Practice',
-    title: 'Sub-0.8s Mobile Booking Engine Delivering +42% Patient Appointment Conversions',
+    title: 'Fast-by-Design Mobile Booking Engine Delivering +42% Patient Appointment Conversions',
     industry: 'Specialist Healthcare & Dental Surgery',
     sprint: '7–10 Day Rapid Sprint',
     primaryMetric: {
@@ -128,16 +128,16 @@ const TEARDOWNS: TeardownData[] = [
       sub: 'Measured over 90 days post-launch'
     },
     secondaryMetrics: [
-      { value: '0.74s LCP', label: 'Mobile Largest Contentful Paint' },
+      { value: 'Fast by Design', label: 'Mobile Booking Experience' },
       { value: '100 / 100', label: 'Google Lighthouse Performance' },
       { value: '< 4% Drop', label: 'Patient Booking Abandonment' }
     ],
-    summary: 'A premier dental and surgical practice suffered from a bloated WordPress website (4.8s mobile load time) where 43% of prospective patients bounced before seeing the doctor profiles. SAGEDO re-engineered the complete web booking flow into an ultra-fast React app with instant WhatsApp confirmations.',
+    summary: 'A premier dental and surgical practice suffered from a bloated WordPress website where 43% of prospective patients bounced before seeing the doctor profiles. SAGEDO re-engineered the complete web booking flow into an ultra-fast React app with instant WhatsApp confirmations.',
     before: {
       headline: 'The Legacy State (Bloated WordPress + Plugin Hell)',
-      costOrLatency: '4.8s Mobile Load · 43% Mobile Bounce Rate',
+      costOrLatency: 'Slow Mobile Load · 43% Mobile Bounce Rate',
       points: [
-        'WordPress theme with 32 unvetted plugins took nearly 5 seconds to render on 4G networks',
+        'WordPress theme with 32 unvetted plugins took several seconds to render on 4G networks',
         'Receptionist telephone bottleneck caused 35% unanswered patient calls during surgical hours',
         'Clunky third-party iframe booking widget had a 62% abandonment rate on mobile devices',
         'Zero structured MedicalBusiness schema—invisible in ChatGPT, Perplexity, and AI Overviews'
@@ -145,9 +145,9 @@ const TEARDOWNS: TeardownData[] = [
     },
     after: {
       headline: 'The Sovereign SAGEDO Architecture',
-      costOrLatency: '0.74s Mobile LCP · 100/100 Core Web Vitals',
+      costOrLatency: 'Fast-by-Design Mobile UX · Core Web Vitals Focus',
       points: [
-        'Sub-0.8s mobile load time with pre-rendered static HTML and responsive WebP image pipeline',
+        'Fast-by-design mobile experience with pre-rendered static HTML and responsive WebP image pipeline',
         '1-tap frictionless WhatsApp appointment triage that confirms doctor slots automatically',
         'Fully responsive 360px–1440px layout tested across 20+ real mobile screen viewports',
         'Server-rendered JSON-LD schema graphs for MedicalWebPage, Physician, and LocalBusiness'

@@ -1953,9 +1953,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (!name || typeof name !== 'string' || !name.trim()) {
         return res.status(400).json({ message: 'Name is required' });
       }
-      if (!business || typeof business !== 'string' || !business.trim()) {
-        return res.status(400).json({ message: 'Business name is required' });
-      }
+      const normalizedBusiness = typeof business === 'string' ? business.trim() : '';
       const numRating = Number(rating);
       if (!numRating || numRating < 1 || numRating > 5) {
         return res.status(400).json({ message: 'Rating must be between 1 and 5' });
@@ -1967,13 +1965,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: 'Consent is required to publish review' });
       }
 
-      console.log('⭐ New Testimonial submitted:', { name, business, rating });
+      console.log('⭐ New Testimonial submitted:', { name, business: normalizedBusiness, rating });
 
       const { data, error: dbError } = await supabase
         .from('testimonials')
         .insert([{
           name: name.trim(),
-          business: business.trim(),
+          business: normalizedBusiness,
           rating: numRating,
           written_review: written_review.trim(),
           media_url: media_url || null,
@@ -1990,7 +1988,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Notify admin via email
       try {
         const safeName = escapeHtml(name);
-        const safeBusiness = escapeHtml(business);
+        const safeBusiness = escapeHtml(normalizedBusiness || 'Independent');
         const safeReview = escapeHtml(written_review);
         const safeMedia = escapeHtml(media_url || 'None');
         await sendContactEmail(

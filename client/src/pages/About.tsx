@@ -180,7 +180,7 @@ export default function About() {
     <div className="min-h-screen pt-24 pb-16 relative overflow-hidden" style={{ background: 'linear-gradient(180deg, hsl(0 0% 3.9%) 0%, hsl(0 0% 4.8%) 50%, hsl(0 0% 3.5%) 100%)' }}>
       <Helmet>
         <title>About SAGEDO — Speed of AI. Precision of Humans.</title>
-        <meta name="description" content="Learn about SAGEDO, founded by Mukul Dhiman. Delivering hand-coded 0.8s websites, WhatsApp RAG bots, and custom zero-seat CRMs with 150+ systems delivered across India." />
+        <meta name="description" content="Learn about SAGEDO, founded by Mukul Dhiman. Delivering hand-coded fast-by-design websites, WhatsApp RAG bots, and custom zero-seat CRMs with 150+ systems delivered across India." />
         <meta property="og:title" content="About SAGEDO — What We've Already Delivered" />
         <meta property="og:description" content="Explore our Wall of Fame — custom CRMs, enterprise ERPs, dual-platform apps, and conversion infrastructure shipped across India." />
         <meta property="og:image" content="https://sagedo.in/portfolio-erp-system.webp" />
@@ -245,10 +245,15 @@ export default function About() {
                     <span className="font-mono text-emerald-400 font-semibold">UDYAM-HP-04-0042175</span>
                   </div>
                   <div className="flex justify-between items-center py-1">
-                    <span className="text-neutral-400">Trustpilot Rating</span>
-                    <span className="font-semibold text-white flex items-center gap-1">
-                      <span className="text-emerald-400">★</span> 4.0 Verified
-                    </span>
+                    <span className="text-neutral-400">Trustpilot</span>
+                    <a
+                      href="https://www.trustpilot.com/review/sagedo.in"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="font-semibold text-emerald-400 hover:text-emerald-300 transition-colors"
+                    >
+                      Review us on Trustpilot
+                    </a>
                   </div>
                   <div className="flex justify-between items-center py-1">
                     <span className="text-neutral-400">Turnaround SLA</span>
@@ -474,7 +479,7 @@ export default function About() {
                     With deep experience in precision manufacturing and high-tolerance systems, Mukul founded SAGEDO around an uncompromising zero-defect engineering standard where operational reliability is non-negotiable.
                   </p>
                   <p>
-                    Leading SAGEDO, he has architected and delivered 150+ custom digital systems across India—ranging from sub-0.8s mobile web apps to private zero-seat CRMs and 24/7 WhatsApp auto-qualifiers. Transitioning from leading 25+ person engineering teams to building modern AI hybrid infrastructure, he brings strict checklist discipline to everyday business execution.
+                    Leading SAGEDO, he has architected and delivered 150+ custom digital systems across India—ranging from fast-by-design mobile web apps to private zero-seat CRMs and 24/7 WhatsApp auto-qualifiers. Transitioning from leading 25+ person engineering teams to building modern AI hybrid infrastructure, he brings strict checklist discipline to everyday business execution.
                   </p>
                   <div className="p-4 rounded-2xl bg-neutral-950/80 border border-primary/20 space-y-2">
                     <p className="text-xs font-bold uppercase tracking-wider text-primary">The "0 to 100" Philosophy</p>
@@ -735,10 +740,15 @@ export default function About() {
         {allTestimonials.length > 0 && (
           <RevealSection className="mb-24">
             <div className="text-center mb-12">
-              <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-neutral-900 border border-neutral-800 text-xs text-neutral-300 mb-3">
-                <span className="text-emerald-400 font-bold">★ 4.0</span>
-                <span>Verified TrustScore on Trustpilot</span>
-              </div>
+              <a
+                href="https://www.trustpilot.com/review/sagedo.in"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-neutral-900 border border-neutral-800 hover:border-emerald-500/40 text-xs text-neutral-300 hover:text-white transition-colors mb-3"
+              >
+                <span className="text-emerald-400 font-bold">★</span>
+                <span>Review us on Trustpilot</span>
+              </a>
               <h2 className="text-3xl md:text-4xl font-black text-foreground tracking-tight">
                 Early Feedback &amp; Client Trust
               </h2>
@@ -950,7 +960,7 @@ export default function About() {
           <div className="p-8 md:p-12 rounded-3xl bg-[#12151e] border border-white/[0.08] shadow-2xl relative overflow-hidden text-white">
             <div className="max-w-3xl mx-auto text-center mb-10">
               <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-widest bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 mb-3">
-                🤝 Verified Client Ecosystem
+                🤝 Founder Referral Ecosystem
               </span>
               <h2 className="text-2xl sm:text-4xl font-black text-white">
                 Built by Referrals. <span className="text-primary">Backed by Real Founders.</span>

@@ -212,7 +212,7 @@ export default function ChatWidget() {
         if (lowerQuery.includes('website') || lowerQuery.includes('web design') || lowerQuery.includes('landing page')) {
             return {
                 id: Date.now().toString(),
-                text: "We engineer high-converting websites on React/TypeScript with sub-1.2s load speeds:\n\n• Standalone Website: ₹10,000 (5-page lead capture & WhatsApp API)\n• SMB LaunchPad Starter: ₹15,000 | Growth: ₹35,000 | Scale: ₹50,000\n• Enterprise Presence Engine: ₹45,000 (Full bespoke stack, quoter & CMS)\n\nZero WordPress bloat. Zero monthly plugin fees. Functional prototype in 48 hours.",
+                text: "We engineer high-converting websites on React/TypeScript that are fast by design:\n\n• Standalone Website: ₹10,000 (5-page lead capture & WhatsApp API)\n• SMB LaunchPad Starter: ₹15,000 | Growth: ₹35,000 | Scale: ₹50,000\n• Enterprise Presence Engine: ₹45,000 (Full bespoke stack, quoter & CMS)\n\nZero WordPress bloat. Zero monthly plugin fees. Functional prototype in 48 hours.",
                 sender: 'bot',
                 options: [
                     { label: "View Website Details", action: "services" },

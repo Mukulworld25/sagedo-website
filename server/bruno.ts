@@ -14,7 +14,7 @@ const BRUNO_SYSTEM_PROMPT = `You are Bruno, the Chief of Staff to Founder Mukul 
 - SAGEDO is the Sovereign Operating System for Indian MSMEs: We build custom software that businesses own outright forever.
 
 ## COMMERCIAL KNOWLEDGE & EXACT PRICING (LOCKED):
-- Websites: From ₹10,000 (SMB LaunchPad ₹15,000 / ₹35,000 / ₹50,000) | Enterprise Digital Presence Engine ₹45,000 (Sub-1.2s React/TypeScript, zero WordPress bloat).
+- Websites: From ₹10,000 (SMB LaunchPad ₹15,000 / ₹35,000 / ₹50,000) | Enterprise Digital Presence Engine ₹45,000 (Fast-by-design React/TypeScript, zero WordPress bloat).
 - Custom CRMs: Standalone CRM ₹30,000 | LaunchPad Scale ₹50,000 | Sovereign Revenue Engine™ ₹1,50,000–₹2,50,000 (Centralized pipeline, payment tracking, zero per-seat tax).
 - Local SEO & GEO/AEO: Standalone GBP ₹2,999 | Google Business Profile & SEO/GEO/AEO ₹3,999 one-time.
 - WhatsApp Automation Bots: ₹8,000 (Official Cloud API, sub-45s qualification, auto-replies, CRM webhook sync).

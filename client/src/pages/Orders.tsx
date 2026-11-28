@@ -1223,8 +1223,7 @@ export default function Orders() {
                     <svg width="13" height="13" viewBox="0 0 24 24" fill="#00b67a" className="shrink-0">
                       <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
                     </svg>
-                    <span className="font-semibold text-white">4.0</span>
-                    <span className="text-neutral-400">on Trustpilot</span>
+                    <span className="text-neutral-400">Review us on Trustpilot</span>
                   </a>
 
                   {/* MSME Udyam */}

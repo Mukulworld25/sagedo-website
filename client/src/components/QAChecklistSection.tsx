@@ -118,14 +118,14 @@ export const QA_CHECKLIST_POINTS: QAPoint[] = [
     iconType: "security",
   },
 
-  // CATEGORY 2: Performance, Core Web Vitals & Sub-0.8s LCP (06-10)
+  // CATEGORY 2: Performance, Core Web Vitals & Fast-by-Design LCP (06-10)
   {
     id: "PERF-06",
     category: "Core Web Vitals",
     categoryNumber: 2,
-    title: "Sub-0.8s Largest Contentful Paint (LCP) on 4G",
-    standard: "LCP ≤ 0.8s on Simulated 4G Mobile",
-    benchmark: "LCP ≤ 0.8s on Chrome DevTools Slow 4G / 4x CPU throttle benchmark",
+    title: "Fast-by-Design Largest Contentful Paint (LCP) SLA",
+    standard: "Fast-by-design mobile LCP across cellular networks",
+    benchmark: "Verified Chrome DevTools Fast 4G CPU-throttled Lighthouse benchmark",
     command: `npx lighthouse https://sagedo.in --preset=mobile --throttling-method=devtools --only-categories=performance`,
     failureConsequence:
       "53% of mobile visitors bounce if page takes over 3 seconds to load on Indian cellular networks, destroying paid traffic ROI.",
@@ -593,8 +593,8 @@ export function QAChecklistSection() {
               <div className="text-[11px] text-neutral-400 font-medium">Verified Hardened</div>
             </div>
             <div className="p-3 rounded-xl bg-[#0f131d] border border-white/[0.08] text-center">
-              <div className="text-xl sm:text-2xl font-black text-amber-400">&lt; 0.8s</div>
-              <div className="text-[11px] text-neutral-400 font-medium">LCP Mobile SLA</div>
+              <div className="text-xl sm:text-2xl font-black text-amber-400">Fast</div>
+              <div className="text-[11px] text-neutral-400 font-medium">Fast by Design SLA</div>
             </div>
             <div className="p-3 rounded-xl bg-[#0f131d] border border-white/[0.08] text-center">
               <div className="text-xl sm:text-2xl font-black text-purple-400">100%</div>

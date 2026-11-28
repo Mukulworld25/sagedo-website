@@ -60,7 +60,7 @@ const FAQS: FAQItem[] = [
     category: 'Engineering & Conversion',
     question: 'Why do ₹5,000–₹15,000 freelancer template websites consistently fail to generate enterprise revenue?',
     shortAnswer: 'Commodity templates rely on bloated themes with 30+ fragile plugins that crumble under mobile 4G latency, leak customer data, route leads into spam folders, and stay completely invisible on modern AI search engines.',
-    metricPill: '4.8s vs 0.8s LCP Difference',
+    metricPill: 'Slow Template vs Fast by Design',
     detailedPoints: [
       {
         title: 'Core Web Vitals Catastrophe',

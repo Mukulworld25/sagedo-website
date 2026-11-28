@@ -24,7 +24,7 @@ const SENTIMENT_PILLS = [
   '💰 Fair CapEx Pricing',
   '🤝 Founder Direct Support',
   '📈 Real Business ROI',
-  '📱 Sub-1.2s Fast Mobile UX'
+  '📱 Fast by Design Mobile UX'
 ];
 
 const OBJECTION_PILLS = [
@@ -160,7 +160,7 @@ export default function ShareYourExperience() {
 
       const reviewPayload = {
         name: name.trim(),
-        business: business.trim() || 'Verified Client',
+        business: business.trim(),
         rating,
         written_review: reviewTextCombined || 'Excellent engineering execution & speed.',
         media_url: uploadedMediaUrl,

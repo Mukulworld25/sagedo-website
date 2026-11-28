@@ -52,7 +52,7 @@ const CHECKLIST_DOMAINS = [
   {
     domain: "04 // PERFORMANCE & MOBILE 4G SLA",
     items: [
-      "Mobile LCP sub-1.2s on throttled Indian 4G",
+      "Fast-by-design mobile experience on throttled Indian 4G",
       "Zero main-thread blocking JavaScript",
       "Images compressed with responsive AVIF/WebP",
       "Cumulative Layout Shift (CLS) < 0.05",
@@ -196,12 +196,12 @@ export default function StudioReleaseCertificate() {
               </div>
             </div>
 
-            {/* 30-Point Granular Checklist (Desktop: 3-column / Mobile: domain toggle) */}
+            {/* 18-Point Core Certificate Summary (Desktop: 3-column / Mobile: domain toggle) */}
             <div className="py-5">
               <div className="flex items-center justify-between mb-3 text-xs font-mono font-bold text-[#0B0E14]/80">
-                <span>30-POINT PHYSICAL QA CHECKLIST</span>
+                <span>18-POINT CORE QA CERTIFICATE</span>
                 <span className="text-emerald-800 bg-emerald-700/10 px-2 py-0.5 rounded font-black">
-                  30 / 30 PASSED ✓
+                  18 / 18 PASSED ✓
                 </span>
               </div>
 
@@ -275,7 +275,7 @@ export default function StudioReleaseCertificate() {
           <div className="flex items-center gap-3">
             <FileText className="w-5 h-5 text-emerald-400 shrink-0" />
             <span>
-              Every deployment ships with this signed record: 30 verified checks, timestamp, and git commit hash. If it is not on the certificate, we did not test it.
+              Every deployment ships with this signed record: 18 verified core checks, timestamp, and git commit hash. If it is not on the certificate, we did not test it.
             </span>
           </div>
           <Link href="/partnerships">

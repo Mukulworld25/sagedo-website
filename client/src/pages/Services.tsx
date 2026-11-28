@@ -457,7 +457,7 @@ export default function Services() {
                           </div>
                           <h3 className="text-xl font-bold text-white mb-1">LaunchPad Starter</h3>
                           <p className="text-gray-400 text-sm mb-1">Essential market discovery & digital foundation</p>
-                          <p className="text-amber-400/80 text-xs font-semibold mb-4 italic">“Sub-1s static site + SEO/AEO/GEO + Logo & Legal docs in 7 days.”</p>
+                          <p className="text-amber-400/80 text-xs font-semibold mb-4 italic">“Fast-by-design static site + SEO/AEO/GEO + Logo & Legal docs in 7 days.”</p>
                           <div className="flex items-baseline gap-1 mb-1">
                             <span className="text-3xl font-black text-white">{formatAmount(15000)}</span>
                             <span className="text-xs text-gray-500">/ one-time</span>

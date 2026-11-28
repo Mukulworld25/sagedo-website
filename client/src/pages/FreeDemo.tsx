@@ -194,7 +194,7 @@ export default function FreeDemo() {
                                 rel="noopener noreferrer"
                                 className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-semibold hover:bg-emerald-500/20 transition-colors"
                             >
-                                <span>★ 4.0/5 on Trustpilot (5 Reviews)</span>
+                                <span>Review us on Trustpilot</span>
                             </a>
                         </div>
                         <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black font-outfit tracking-tight leading-tight text-white mb-5">
@@ -474,7 +474,7 @@ export default function FreeDemo() {
                             rel="noopener noreferrer" 
                             className="flex items-center gap-1.5 text-emerald-400 hover:text-emerald-300 transition-colors"
                         >
-                            <span>★ 4.0/5 on Trustpilot (5 Reviews)</span>
+                            <span>Review us on Trustpilot</span>
                         </a>
                         <span className="text-zinc-700">•</span>
                         <div>

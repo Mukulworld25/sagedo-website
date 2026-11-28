@@ -140,13 +140,13 @@ const CHAT_STREAMS: ChatScreenshot[] = [
     clientRole: 'Specialist Healthcare Clinic',
     industry: 'Dental Surgery & Specialist Care · Mohali',
     headlineMetric: '+42% Patient Booking Conversions',
-    metricBadge: 'Sub-0.8s Mobile Booking',
+    metricBadge: 'Fast-by-Design Mobile Booking',
     imageFallback: '/sample_dental_desktop.webp',
     messages: [
       {
         sender: 'client',
         senderName: 'Dr. Sameer (Partner)',
-        text: 'Patient appointment conversions jumped +42% this week. Dr. Sharma said the sub-0.8s mobile booking is flawless. Zero receptionist phone bottlenecks.',
+        text: 'Patient appointment conversions jumped +42% this week. Dr. Sharma said the fast-by-design mobile booking is flawless. Zero receptionist phone bottlenecks.',
         time: '04:12 PM'
       },
       {
@@ -181,7 +181,7 @@ const CHAT_STREAMS: ChatScreenshot[] = [
       {
         sender: 'client',
         senderName: 'Aman (D2C Founder)',
-        text: 'Sub-1.2s mobile checkout and UPI 1-click is already converting 3.4x higher than our old Shopify theme in initial traffic tests.',
+        text: 'Fast-by-design mobile checkout and UPI 1-click is already converting 3.4x higher than our old Shopify theme in initial traffic tests.',
         time: '01:06 PM'
       },
       {
@@ -377,7 +377,7 @@ export function ProofVerificationWall() {
                   <div className="flex items-center justify-between mb-1.5">
                     <span className="text-xs font-bold text-white font-orbitron flex items-center gap-1.5">
                       <Cpu className="w-3.5 h-3.5 text-sky-400" />
-                      Sub-0.8s Real-World Mobile Speed
+                      Fast-by-Design Real-World Mobile Speed
                     </span>
                     <span className="text-[10px] font-mono text-sky-400 uppercase">Edge Cached</span>
                   </div>

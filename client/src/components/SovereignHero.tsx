@@ -21,7 +21,7 @@ const PERSONA_CONFIG: Record<PersonaKey, { sub: string }> = {
     sub: "Custom MVPs, client portals, and zero-seat CRMs shipped in 48 hours. 100% code sovereignty."
   },
   clinic: {
-    sub: "0.8s mobile patient booking webfronts with automated WhatsApp reminders and zero app download friction."
+    sub: "Fast-by-design mobile patient booking webfronts with automated WhatsApp reminders and zero app download friction."
   }
 };
 

@@ -20,10 +20,10 @@ export default function EliteTestimonialsSection({ approvedTestimonials }: { app
     {
       id: "clinic_booking",
       systemTag: "CLINICAL ENGINE // WHATSAPP TRIAGE",
-      heroMetric: "0.8s Speed · 3.8% No-Shows",
+      heroMetric: "Fast by Design · 3.8% No-Shows",
       metricLabel: "Appointment Drop-Off Reduction",
       icon: Zap,
-      outcome: "Replaced 4.8s WordPress site with sub-second React booking. Automated 2-hour WhatsApp reminders slashed no-shows from 43% down to 3.8%.",
+      outcome: "Replaced slow WordPress site with fast-by-design React booking. Automated 2-hour WhatsApp reminders slashed no-shows from 43% down to 3.8%.",
       clientRole: "Clinic Director",
       clientCompany: "Multispecialty Dental Practice",
       location: "Sector 70, Mohali (Tri-City)",
@@ -44,7 +44,7 @@ export default function EliteTestimonialsSection({ approvedTestimonials }: { app
     {
       id: "local_visibility",
       systemTag: "SEARCH VISIBILITY // LOCAL 3-PACK",
-      heroMetric: "Google 3-Pack #1 · 38 Calls",
+      heroMetric: "Top 3 in Google Maps results · 38 Calls",
       metricLabel: "Direct Organic Inbound in Month 1",
       icon: TrendingUp,
       outcome: "Rigid NAP syndication, neighborhood GeoCoordinates schema, and localized AEO profiles captured top local map ranking with zero ad spend.",

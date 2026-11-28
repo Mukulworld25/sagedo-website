@@ -51,7 +51,7 @@ export default function DesignSampleModal({ model, isOpen, onClose }: DesignSamp
       return (
         <div className="w-full h-32 bg-black/60 rounded-xl border border-white/10 p-2.5 flex flex-col justify-between overflow-hidden relative group-hover:border-white/20 transition-all">
           <div className="flex items-center justify-between border-b border-white/10 pb-1.5">
-            <span className="text-[9px] font-mono text-neutral-400">⚡ 0.8s LCP · 4G Fast</span>
+            <span className="text-[9px] font-mono text-neutral-400">⚡ Fast by design · 4G Ready</span>
             <div className="flex gap-1">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
             </div>

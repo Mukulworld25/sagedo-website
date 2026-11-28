@@ -135,7 +135,7 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
       label: "Appointment Conversion Rate Surge",
     },
     secondaryMetrics: [
-      "Sub-0.8s Mobile Booking",
+      "Fast-by-Design Mobile Booking",
       "100/100 Lighthouse Performance",
       "Zero Layout Shift (CLS 0.00)",
     ],
@@ -143,9 +143,9 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
     summary:
       "Rebuilt legacy sluggish WordPress clinic website into a lightning-fast clinical booking engine with instant WhatsApp triage and smile transformation gallery.",
     problem:
-      "Legacy bloated WordPress website loaded in 4.8 seconds on mobile, leaking high-value dental implant and cosmetic dentistry patients to regional competitors and suffering from high mobile bounce rates.",
+      "Legacy bloated WordPress website loaded slowly on mobile, leaking high-value dental implant and cosmetic dentistry patients to regional competitors and suffering from high mobile bounce rates.",
     solution:
-      "Rebuilt as a zero-framework semantic HTML5/ES6+ web app with sub-0.8s load times, 1-tap emergency booking bar, and structured MedicalBusiness JSON-LD schema.",
+      "Rebuilt as a zero-framework semantic HTML5/ES6+ web app with fast-by-design load performance, 1-tap emergency booking bar, and structured MedicalBusiness JSON-LD schema.",
     desktopImage: "/sample_dental_desktop.webp",
     mobileImage: "/sample_dental_mobile.png",
     urlMockup: "proactivedental.com.au/booking",
@@ -158,7 +158,7 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
       "WebP Media Pipeline",
     ],
     features: [
-      "Sub-0.8s Mobile Booking Flow with zero layout shift (CLS: 0.00)",
+      "Fast-by-design Mobile Booking Flow with zero layout shift (CLS: 0.00)",
       "1-Tap Emergency Dental Call & WhatsApp Triage routing",
       "Full Medical/Dentist JSON-LD structured schema graph for Google",
       "Responsive Before/After Smile Transformation visualizer",
@@ -242,7 +242,7 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
     },
     secondaryMetrics: [
       "1,200+ Active Coaching Members",
-      "Sub-0.9s Audio Playback Buffer",
+      "Fast-by-Design Audio Playback Buffer",
       "₹0 Recurring Platform Tax",
     ],
     statHighlight: "Web Audio Calming Engine · Gated Member Portal · ₹0 Platform Taxes",
@@ -304,7 +304,7 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
     problem:
       "70%+ of mobile shoppers abandoned cart on Shopify due to multi-step checkout friction and slow mobile load times, while retargeting ads failed to recover lost revenue.",
     solution:
-      "Engineered headless React storefront with sub-1s checkout, server-side Meta Conversions API (CAPI), and automated Meta Cloud WhatsApp abandoned cart recovery at 42 seconds.",
+      "Engineered headless React storefront with fast-by-design checkout, server-side Meta Conversions API (CAPI), and automated Meta Cloud WhatsApp abandoned cart recovery at 42 seconds.",
     desktopImage: "/sample-business-website.png",
     mobileImage: "/sample-whatsapp-automation.png",
     urlMockup: "auraessentials.store/checkout/one-tap",
@@ -316,7 +316,7 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
       "Tailwind CSS",
     ],
     features: [
-      "Sub-1s Mobile Page Load with 98 Lighthouse Score",
+      "Fast-by-Design Mobile Page Load with 98 Lighthouse Score",
       "1-Tap Native UPI Checkout (eliminates 4-step Shopify forms)",
       "42-Second WhatsApp Abandoned Cart Recovery Trigger",
       "Server-Side Meta CAPI tracking to eliminate attribution loss",
@@ -370,7 +370,7 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
     features: [
       "Geo-Targeted JSON-LD Schema Graph with verified latitude/longitude coordinates",
       "Automated WhatsApp Review Gating Funnel (filters 5-star reviews to Google)",
-      "Sub-0.8s Static HTML Delivery on 4G networks",
+      "Fast-by-Design Static HTML Delivery on 4G networks",
       "Frontier AI Crawler permissions (GPTBot, ClaudeBot, PerplexityBot)",
       "Google Business Profile Category & Citation Architecture",
       "High-Intent Keyword Optimization for local surgical/commercial procedures",
@@ -399,7 +399,7 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
     },
     secondaryMetrics: [
       "15 Hours/Week Labor Saved",
-      "Sub-Second Queries on 50k+ Rows",
+      "Fast-by-Design Queries on 50k+ Rows",
       "0 Reconciliation Errors",
     ],
     statHighlight: "D3.js Trend Charts · Supabase PostgreSQL · 0 Reconciliation Errors",
@@ -424,7 +424,7 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
       "Interactive D3.js Cashflow Runway and Trend Projection charts",
       "Double-Entry Bookkeeping Ledger with immutable audit log",
       "Multi-Account Bank Reconciliation with automated duplicate detection",
-      "Zero-Lag Supabase PostgreSQL backend with sub-second queries",
+      "Zero-Lag Supabase PostgreSQL backend with fast-by-design queries",
       "100% Local/Sovereign Hosting with zero overseas data sharing",
     ],
     architecture: {
@@ -451,12 +451,12 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
     },
     secondaryMetrics: [
       "24–48h Prototype Guarantee",
-      "Sub-0.8s LCP on 4G",
+      "Fast by Design on 4G",
       "48 Prerendered Routes",
     ],
     statHighlight: "48 Prerendered Routes · Zero Seat Tax · CWE-472 Server-Side SKU Protection",
     summary:
-      "Commercial platform delivering enterprise sovereign code, sub-0.8s page loads, AI search crawler architecture, and instantaneous speed-to-lead routing.",
+      "Commercial platform delivering enterprise sovereign code, fast-by-design performance, AI search crawler architecture, and instantaneous speed-to-lead routing.",
     problem:
       "Indian founders and SMBs were trapped between slow, expensive agencies charging ₹2–5L retainers and unreliable freelancers who ghosted midway, with zero speed-to-lead automation.",
     solution:
@@ -473,7 +473,7 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
       "GEO/AEO AI Crawlers",
     ],
     features: [
-      "Sub-0.8s LCP on 4G networks with 48 prerendered static routes",
+      "Fast-by-design performance on 4G networks with 48 prerendered static routes",
       "24–48 Hour Functional Prototype Guarantee with zero upfront risk",
       "Hardened Server-Side SKU Validation with zero price tampering",
       "Multi-Crawler GEO/AEO Architecture (robots.txt + llms.txt)",
@@ -532,7 +532,7 @@ export function InteractivePortfolioGallery() {
           </h2>
 
           <p className="mt-4 text-base sm:text-lg text-neutral-300 leading-relaxed">
-            Inspect real production builds engineered by SAGEDO. Every card features verified client metrics, production screenshots, delivery timelines, and full architecture blueprints.
+            Inspect real production builds engineered by SAGEDO. Every card features documented build metrics, production screenshots, delivery timelines, and full architecture blueprints.
           </p>
         </div>
 

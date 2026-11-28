@@ -125,7 +125,7 @@ Freelancers on Upwork, Fiverr, or local contacts charge ₹10K-₹30K for a basi
 
 Indian digital agencies charge premium because of their overhead — offices in BKC or Cyber Hub, HR departments, account managers. You are paying for their infrastructure, not your output. They also operate on agency timelines: 4-8 weeks minimum, often stretching to 3-6 months.
 
-For enterprise or complex e-commerce projects, agencies make sense. For a standard business website? You are overpaying 5-10x.
+For enterprise or complex e-commerce projects, agencies make sense. For a standard business website, agency overhead often costs far more than it delivers.
 
 ## AI + Human Hybrid — The SAGEDO Approach (₹15,000 – ₹35,000)
 
@@ -332,7 +332,7 @@ India has over 50,000 app development companies. Finding the right one is overwh
 
 **2. Portfolio with Similar Projects:** Ask to see live apps they have built — not mockups or designs. Check the apps on the Play Store. Read the reviews. If their past apps have 2-star ratings, yours will too.
 
-**3. Communication Style:** The #1 reason app projects fail is communication breakdown. Choose a company that communicates via WhatsApp or Slack (real-time), not just email (slow). You should be able to reach the actual developer, not just a project manager.
+**3. Communication Style:** The primary reason app projects fail is communication breakdown. Choose a company that communicates via WhatsApp or Slack (real-time), not just email (slow). You should be able to reach the actual developer, not just a project manager.
 
 **4. Fixed Price vs Hourly:** For well-defined projects, always go with fixed price. Hourly billing creates perverse incentives — the longer the project takes, the more they earn. Fixed price aligns incentives: they want to deliver fast so they can move to the next project.
 

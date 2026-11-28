@@ -38,7 +38,7 @@ export default function DevToolsCrimeScene() {
                 "4 out of 10 ad visitors bounce before your phone number even loads."
               </p>
               <p className="text-xs text-neutral-400 mt-2">
-                Running ₹1,200/day in Meta ads? You lose ~₹14,400/month in wasted clicks on 4.8-second 4G load delays.
+                Running ₹1,200/day in Meta ads? You lose ~₹14,400/month in wasted clicks on slow 4G load delays.
               </p>
             </div>
 
@@ -51,7 +51,7 @@ export default function DevToolsCrimeScene() {
                 "Opens faster than WhatsApp — captures 2.4x more inquiries from the exact same ad spend."
               </p>
               <p className="text-xs text-neutral-400 mt-2">
-                Sub-0.8s mobile paint on raw 4G. Zero bloated plugins. Every ad click is instantly converted.
+                Fast-by-design mobile paint on raw 4G. Zero bloated plugins. Every ad click is cleanly captured.
               </p>
             </div>
 
@@ -133,15 +133,15 @@ export default function DevToolsCrimeScene() {
                       <strong className="text-emerald-400 text-sm">140 KB (Lean)</strong>
                     </div>
                     <div className="flex items-center justify-between p-2.5 rounded bg-emerald-950/40 border border-emerald-500/20 text-emerald-200">
-                      <span>Mobile 4G Load Delay:</span>
-                      <strong className="text-emerald-400 text-sm">0.8 seconds</strong>
+                      <span>Mobile 4G Performance:</span>
+                      <strong className="text-emerald-400 text-sm">Fast by design</strong>
                     </div>
                   </div>
                 </div>
 
                 <div className="mt-4 pt-3 border-t border-emerald-500/20 text-[11px] text-emerald-300 flex items-center gap-1.5">
                   <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-400" />
-                  <span>Sub-second mobile delivery captures the buyer while intent is peak.</span>
+                  <span>Fast-by-design mobile delivery captures the buyer while intent is peak.</span>
                 </div>
               </div>
 
