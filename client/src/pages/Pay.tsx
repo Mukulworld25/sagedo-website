@@ -4,6 +4,7 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { Loader2, ShieldCheck, CreditCard, Lock, ArrowRight } from "lucide-react";
+import { trackOrderPaid } from "@/hooks/useAnalytics";
 
 declare global {
   interface Window {
@@ -136,6 +137,11 @@ export default function Pay() {
               }),
             });
             if (verifyResponse.ok) {
+              trackOrderPaid({
+                orderId: pageOrderId,
+                value: Number(pageAmount) || undefined,
+                serviceName: "SAGEDO Order #" + pageOrderId.slice(0, 8),
+              });
               setLocation("/order-success?orderId=" + encodeURIComponent(pageOrderId));
             } else {
               const errData = await verifyResponse.json().catch(() => ({}));

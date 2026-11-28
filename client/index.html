@@ -8,27 +8,23 @@
   <link rel="preload" as="image" href="/sagedo_logo_mobile.webp" type="image/webp" media="(max-width: 767px)" fetchpriority="high" />
   <link rel="preload" as="image" href="/sagedo_logo_final_circle.webp" type="image/webp" media="(min-width: 768px)" fetchpriority="high" />
 
-  <!-- Google Ads Conversion Tracking -->
-  <script async src="https://www.googletagmanager.com/gtag/js?id=AW-17699709927"></script>
+  <!-- Google Consent Mode v2: Deny analytics & ad storage by default; gtag loads only after Accept -->
   <script>
     window.dataLayer = window.dataLayer || [];
     function gtag() { dataLayer.push(arguments); }
-    gtag('js', new Date());
-    gtag('config', 'AW-17699709927');
+    window.gtag = gtag;
+    gtag('consent', 'default', {
+      ad_storage: 'denied',
+      ad_user_data: 'denied',
+      ad_personalization: 'denied',
+      analytics_storage: 'denied',
+      functionality_storage: 'granted',
+      security_storage: 'granted'
+    });
   </script>
 
   <!-- Page Title & SEO -->
   <title>SAGE DO | Speed of AI. Precision of Humans. Custom Websites, CRMs &amp; AI Automations</title>
-
-  <!-- Google Analytics -->
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-YHNDTN14K7"></script>
-  <script>
-    window.dataLayer = window.dataLayer || [];
-    function gtag() { dataLayer.push(arguments); }
-    gtag('js', new Date());
-
-    gtag('config', 'G-YHNDTN14K7');
-  </script>
   <meta name="description"
     content="SAGE DO — Speed of AI. Precision of Humans. Hand-coded 0.8s websites, 24/7 WhatsApp auto-qualifiers, and zero-seat custom CRMs. Fixed milestone pricing from ₹15,000 with 100% code ownership. Mohali, Chandigarh, India." />
   <meta name="keywords"
@@ -368,19 +364,6 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&family=Outfit:wght@100..900&family=Poppins:wght@100..900&display=swap"
     rel="stylesheet">
-<script>
-// Track form submissions as conversions
-document.addEventListener("submit", function(e) {
-  gtag("event", "form_submit", {
-    "event_category": "Lead",
-    "event_label": "Contact Form",
-    "value": 1
-  });
-  gtag("event", "conversion", {
-    "send_to": "AW-17699709927"
-  });
-});
-</script>
 <!-- Duplicate Organization schema removed for SEO health -->
   <!-- GEO Meta Tags -->
   <meta name="geo.region" content="IN-PB" />

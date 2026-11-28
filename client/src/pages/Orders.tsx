@@ -14,6 +14,7 @@ import { Badge } from "@/components/ui/badge";
 import { useAuth } from "@/hooks/useAuth";
 import RevealOnScroll from "@/components/ui/RevealOnScroll";
 import { getPricingPackage, PricingPackage, ALL_PACKAGES, SMB_LAUNCHPAD_PACKAGES, ENTERPRISE_SOVEREIGN_SUITES, calculateDueToday } from "@/config/pricing";
+import { trackOrderPaid } from "@/hooks/useAnalytics";
 
 // Declare Razorpay on window
 declare global {
@@ -243,6 +244,11 @@ export default function Orders() {
             });
 
             if (verifyResponse.ok) {
+              trackOrderPaid({
+                orderId,
+                value: dueToday,
+                serviceName: serviceDescription || paymentOrder.serviceName || 'SAGE DO Service',
+              });
               navigate(`/order-success?orderId=${encodeURIComponent(orderId)}`);
             } else {
               const verifyErr = await verifyResponse.json().catch(() => ({}));

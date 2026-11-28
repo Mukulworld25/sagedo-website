@@ -3,6 +3,7 @@ import { Upload, ChevronRight, CheckCircle2, X, Star, Loader2, CreditCard, Spark
 import { allServices, ServiceDetail } from '../data/serviceData';
 import { useAuth } from '@/contexts/AuthContext';
 import { apiRequest } from '@/lib/queryClient';
+import { trackOrderPaid } from '@/hooks/useAnalytics';
 
 // Declare Razorpay on window
 declare global {
@@ -172,6 +173,11 @@ export const PlaceOrder: React.FC = () => {
               }),
             });
             if (verifyRes.ok) {
+              trackOrderPaid({
+                orderId,
+                value: orderAmount,
+                serviceName: selectedService.name,
+              });
               setStep('success');
             } else {
               showToast('Payment verification failed. Contact support.');

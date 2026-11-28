@@ -6,7 +6,7 @@ import { Textarea } from '@/components/ui/textarea';
 import {
   CheckCircle, ArrowRight, Zap, ShieldCheck, AlertCircle
 } from 'lucide-react';
-import { trackWhatsAppClick } from '@/hooks/useAnalytics';
+import { trackBookCallSuccess, trackWhatsAppClick } from '@/hooks/useAnalytics';
 import { WhatsAppIcon } from '@/components/icons/PlatformIcons';
 
 const TIME_SLOTS = [
@@ -99,6 +99,11 @@ export default function BookCall() {
 
       setSavedBookingId(data.id || null);
       setIsSuccess(true);
+      trackBookCallSuccess({
+        service: selectedService,
+        sprint_lock: isSprintLocked,
+        booking_id: data.id || undefined,
+      });
       window.open(buildWhatsAppUrl(), '_blank', 'noopener,noreferrer');
     } catch (err: any) {
       console.error('Booking submission error:', err);
