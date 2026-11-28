@@ -195,6 +195,19 @@ export class MemStorage implements IStorage {
         this.orders.set(id, o);
         return o;
     }
+    async markOrderPaid(id: string, paymentId: string): Promise<Order> {
+        const o = this.orders.get(id);
+        if (!o) throw new Error('Order not found');
+        const updated: Order = {
+            ...o,
+            paymentStatus: 'paid',
+            paymentId,
+            status: o.status === 'pending' ? 'processing' : o.status,
+            updatedAt: new Date(),
+        };
+        this.orders.set(id, updated);
+        return updated;
+    }
 
     // Tokens
     async getUserTokenBalance(userId: string): Promise<number> {

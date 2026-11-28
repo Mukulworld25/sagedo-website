@@ -11,8 +11,6 @@ declare global {
   }
 }
 
-const API_URL = 'https://zsevqsmpvgoipwlhzjoy.supabase.co/functions/v1';
-
 export const PlaceOrder: React.FC = () => {
   const { user, isAuthenticated } = useAuth();
   const [step, setStep] = useState<'form' | 'payment' | 'success'>('form');
@@ -98,7 +96,7 @@ export const PlaceOrder: React.FC = () => {
       if (file) {
         const uploadFormData = new FormData();
         uploadFormData.append('files', file);
-        const uploadRes = await fetch(`${API_URL}/api/upload`, {
+        const uploadRes = await fetch('/api/upload', {
           method: 'POST',
           body: uploadFormData,
           credentials: 'include',
@@ -113,11 +111,13 @@ export const PlaceOrder: React.FC = () => {
       const response = await apiRequest('POST', '/api/orders', {
         customerName: user?.name || '',
         customerEmail: formData.email,
+        packageId: selectedService.id,
+        serviceId: selectedService.id,
         serviceName: selectedService.name,
         requirements: formData.requirements,
         fileUrls,
         deliveryPreference: formData.deliveryPreference,
-        isFreeOrder: isGoldenEligible || orderAmount === 0,
+        isFreeOrder: Boolean(isGoldenEligible),
       });
 
       const data = await response.json();
@@ -138,36 +138,37 @@ export const PlaceOrder: React.FC = () => {
         return;
       }
 
-      const payRes = await fetch(`${API_URL}/create-razorpay-order`, {
+      const payRes = await fetch('/api/payment/create-order', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          amount: orderAmount,
-          service_name: selectedService.name,
-          order_id: orderId,
-        }),
+        credentials: 'include',
+        body: JSON.stringify({ orderId }),
       });
 
-      if (!payRes.ok) throw new Error('Failed to create payment order');
+      if (!payRes.ok) {
+        const errData = await payRes.json().catch(() => ({}));
+        throw new Error(errData.message || 'Failed to create payment order');
+      }
       const paymentOrder = await payRes.json();
 
       const options = {
-        key: paymentOrder.key_id,
-        amount: paymentOrder.amount,
-        currency: 'INR',
+        key: paymentOrder.keyId || paymentOrder.key_id,
+        amount: paymentOrder.amount_paise ?? paymentOrder.amount,
+        currency: paymentOrder.currency || 'INR',
         name: 'SAGE DO',
         description: selectedService.name,
-        order_id: paymentOrder.razorpay_order_id,
+        order_id: paymentOrder.razorpayOrderId || paymentOrder.razorpay_order_id,
         handler: async function (response: any) {
           try {
-            const verifyRes = await fetch(`${API_URL}/verify-razorpay`, {
+            const verifyRes = await fetch('/api/payment/verify', {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
+              credentials: 'include',
               body: JSON.stringify({
-                razorpay_order_id: response.razorpay_order_id,
-                razorpay_payment_id: response.razorpay_payment_id,
-                razorpay_signature: response.razorpay_signature,
-                order_id: orderId,
+                razorpayOrderId: response.razorpay_order_id,
+                razorpayPaymentId: response.razorpay_payment_id,
+                razorpaySignature: response.razorpay_signature,
+                orderId,
               }),
             });
             if (verifyRes.ok) {

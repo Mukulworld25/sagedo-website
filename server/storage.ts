@@ -55,6 +55,7 @@ export interface IStorage {
   getOrdersByUserId(userId: string): Promise<Order[]>;
   createOrder(order: InsertOrder): Promise<Order>;
   updateOrderStatus(id: string, status: string, deliveryNotes?: string): Promise<Order>;
+  markOrderPaid(id: string, paymentId: string): Promise<Order>;
 
   // Token operations
   getUserTokenBalance(userId: string): Promise<number>;
@@ -318,6 +319,26 @@ export class DatabaseStorage implements IStorage {
     const [updatedOrder] = await db
       .update(orders)
       .set(updateData)
+      .where(eq(orders.id, id))
+      .returning();
+    return updatedOrder;
+  }
+
+  async markOrderPaid(id: string, paymentId: string): Promise<Order> {
+    const existing = await this.getOrderById(id);
+    if (!existing) {
+      throw new Error("Order not found");
+    }
+
+    const nextStatus = existing.status === 'pending' ? 'processing' : existing.status;
+    const [updatedOrder] = await db
+      .update(orders)
+      .set({
+        paymentStatus: 'paid',
+        paymentId,
+        status: nextStatus,
+        updatedAt: new Date(),
+      })
       .where(eq(orders.id, id))
       .returning();
     return updatedOrder;

@@ -13,7 +13,7 @@ import { allServices } from "@/data/serviceData";
 import { Badge } from "@/components/ui/badge";
 import { useAuth } from "@/hooks/useAuth";
 import RevealOnScroll from "@/components/ui/RevealOnScroll";
-import { getPricingPackage, PricingPackage, ALL_PACKAGES, SMB_LAUNCHPAD_PACKAGES, ENTERPRISE_SOVEREIGN_SUITES } from "@/config/pricing";
+import { getPricingPackage, PricingPackage, ALL_PACKAGES, SMB_LAUNCHPAD_PACKAGES, ENTERPRISE_SOVEREIGN_SUITES, calculateDueToday } from "@/config/pricing";
 
 // Declare Razorpay on window
 declare global {
@@ -44,7 +44,6 @@ export default function Orders() {
   const [isServiceLocked, setIsServiceLocked] = useState(false);
   const [paymentPlan, setPaymentPlan] = useState<'full' | 'half' | 'installment_3x'>('full');
   const [termsAccepted, setTermsAccepted] = useState(false);
-  const API_URL = 'https://zsevqsmpvgoipwlhzjoy.supabase.co/functions/v1';
 
   // Multi-service cart (up to 3 services)
   interface CartItem {
@@ -62,14 +61,9 @@ export default function Orders() {
 
   // Calculate the actual amount due today based on payment plan
   const totalOrderValue = selectedPackage ? selectedPackage.price : (cartTotal > 0 ? cartTotal : orderAmount);
-  const dueToday = (() => {
-    if (isGoldenService || hasOnlyFreeServices || totalOrderValue === 0) return 0;
-    switch (paymentPlan) {
-      case 'half': return Math.ceil(totalOrderValue / 2);
-      case 'installment_3x': return Math.ceil(totalOrderValue / 3);
-      default: return totalOrderValue;
-    }
-  })();
+  const dueToday = (isGoldenService || hasOnlyFreeServices || totalOrderValue === 0)
+    ? 0
+    : calculateDueToday(totalOrderValue, paymentPlan);
   const remainingBalance = totalOrderValue - dueToday;
   const canUseInstallments = totalOrderValue >= 15000;
   const canUseHalf = totalOrderValue >= 5000;
@@ -90,7 +84,7 @@ export default function Orders() {
     const params = new URLSearchParams(searchString);
     const serviceName = params.get('service');
     // SECURITY (CWE-472): Never trust ?price= query parameter. Lookup strictly via canonical SKU ID.
-    const packageQueryId = params.get('package_id') || params.get('id') || params.get('sku');
+    const packageQueryId = params.get('package_id') || params.get('package') || params.get('id') || params.get('sku');
     const goldenTicketMode = params.get('useGoldenTicket');
 
     // Golden Ticket mode - show info toast
@@ -110,6 +104,11 @@ export default function Orders() {
     }
     if (!resolvedPkg && serviceName) {
       resolvedPkg = getPricingPackage(serviceName) || ALL_PACKAGES.find(p => p.name.toLowerCase() === serviceName.toLowerCase());
+    }
+
+    if (resolvedPkg?.id === 'consult_0') {
+      navigate(`/book-call?service=${encodeURIComponent(resolvedPkg.name)}`);
+      return;
     }
 
     if (resolvedPkg) {
@@ -193,6 +192,99 @@ export default function Orders() {
     },
   });
 
+  const launchRazorpayCheckout = async (
+    orderId: string,
+    customerName: string,
+    customerEmail: string,
+    serviceDescription: string
+  ) => {
+    const RazorpayCtor = (window as any).Razorpay;
+    if (!isRazorpayLoaded && !RazorpayCtor) {
+      toast({
+        title: "Payment Gateway Loading",
+        description: "Razorpay checkout is still loading. Please try again in a moment.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    try {
+      const res = await fetch('/api/payment/create-order', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ orderId }),
+      });
+
+      const paymentOrder = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(paymentOrder.message || paymentOrder.error || 'Failed to create payment order');
+      }
+
+      const options = {
+        key: paymentOrder.keyId || paymentOrder.key_id,
+        amount: paymentOrder.amount_paise ?? paymentOrder.amount,
+        currency: paymentOrder.currency || 'INR',
+        name: 'SAGE DO',
+        description: serviceDescription || paymentOrder.serviceName || 'SAGE DO Service',
+        order_id: paymentOrder.razorpayOrderId || paymentOrder.razorpay_order_id || paymentOrder.id,
+        handler: async function (rpResponse: any) {
+          try {
+            const verifyResponse = await fetch('/api/payment/verify', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              credentials: 'include',
+              body: JSON.stringify({
+                razorpayOrderId: rpResponse.razorpay_order_id,
+                razorpayPaymentId: rpResponse.razorpay_payment_id,
+                razorpaySignature: rpResponse.razorpay_signature,
+                orderId,
+              }),
+            });
+
+            if (verifyResponse.ok) {
+              navigate(`/order-success?orderId=${encodeURIComponent(orderId)}`);
+            } else {
+              const verifyErr = await verifyResponse.json().catch(() => ({}));
+              throw new Error(verifyErr.message || 'Payment verification failed');
+            }
+          } catch (error: any) {
+            toast({
+              title: "Payment Verification Failed",
+              description: error?.message || "Please contact support.",
+              variant: "destructive",
+            });
+          }
+        },
+        prefill: {
+          name: customerName || undefined,
+          email: customerEmail,
+        },
+        theme: {
+          color: '#3399cc',
+        },
+        modal: {
+          ondismiss: function () {
+            toast({
+              title: "Payment Cancelled",
+              description: "Your order is saved. You can complete payment anytime.",
+            });
+          },
+        },
+      };
+
+      const razorpay = new (RazorpayCtor || window.Razorpay)(options);
+      razorpay.open();
+    } catch (error: any) {
+      console.error('Payment initiation error:', error);
+      toast({
+        title: "Payment Error",
+        description: error?.message || "Could not initiate payment. Please try again.",
+        variant: "destructive",
+      });
+    }
+  };
+
   const orderMutation = useMutation({
     mutationFn: async (orderData: any) => {
       const response = await apiRequest("POST", "/api/orders", orderData);
@@ -205,96 +297,12 @@ export default function Orders() {
 
       // If it's a FREE Golden Ticket service, skip payment and show success
       if (isGoldenService || hasOnlyFreeServices || totalOrderValue === 0) {
-        navigate(`/order-success?orderId=${orderId}`);
-        return; // Skip payment
+        navigate(`/order-success?orderId=${encodeURIComponent(orderId)}`);
+        return;
       }
 
-      // For paid services, trigger Razorpay payment
-      try {
-        // Create Razorpay order
-        // Call Supabase Edge Function directly
-        const response = await fetch('https://zsevqsmpvgoipwlhzjoy.supabase.co/functions/v1/create-razorpay-order', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          
-          body: JSON.stringify({
-            amount: dueToday,
-            service_name: selectedPackage ? selectedPackage.name : (formData.service || 'SAGE DO Service'),
-            order_id: orderId
-          })
-        });
-
-        if (!response.ok) {
-          throw new Error('Failed to create payment order');
-        }
-
-        const paymentOrder = await response.json();
-
-        // Open Razorpay checkout immediately
-        const options = {
-          key: paymentOrder.key_id,
-          amount: paymentOrder.amount,
-          currency: 'INR',
-          name: 'SAGE DO',
-          description: selectedPackage ? selectedPackage.name : formData.service,
-          order_id: paymentOrder.razorpay_order_id,
-          handler: async function (response: any) {
-            try {
-              // Verify payment on backend
-              // Call Supabase verification edge function
-              const verifyResponse = await fetch('https://zsevqsmpvgoipwlhzjoy.supabase.co/functions/v1/verify-razorpay', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                
-                body: JSON.stringify({
-                  razorpay_order_id: response.razorpay_order_id,
-                  razorpay_payment_id: response.razorpay_payment_id,
-                  razorpay_signature: response.razorpay_signature,
-                  order_id: orderId
-                }),
-              });
-
-              if (verifyResponse.ok) {
-                // Redirect to success page for conversion tracking
-                navigate(`/order-success?orderId=${orderId}`);
-              } else {
-                throw new Error('Payment verification failed');
-              }
-            } catch (error) {
-              toast({
-                title: "Payment Verification Failed",
-                description: "Please contact support.",
-                variant: "destructive",
-              });
-            }
-          },
-          prefill: {
-            email: formData.email,
-          },
-          theme: {
-            color: '#3399cc',
-          },
-          modal: {
-            ondismiss: function () {
-              toast({
-                title: "Payment Cancelled",
-                description: "Your order is saved. You can pay later.",
-              });
-            },
-          },
-        };
-
-        const razorpay = new (window as any).Razorpay(options);
-        razorpay.open();
-      } catch (error: any) {
-        console.error('Payment initiation error:', error);
-        console.error('Error details:', error?.message, error?.response);
-        toast({
-          title: "Payment Failed",
-          description: error?.message || "Could not initiate payment. Please try again.",
-          variant: "destructive",
-        });
-      }
+      const serviceLabel = selectedPackage ? selectedPackage.name : (formData.service || 'SAGE DO Service');
+      await launchRazorpayCheckout(orderId, formData.name, formData.email, serviceLabel);
     },
     onError: (error: Error) => {
       toast({
@@ -431,105 +439,15 @@ export default function Orders() {
       fileUrls,
       deliveryPreference: formData.deliveryPreference,
       whatsappNumber: formData.deliveryPreference === 'whatsapp' ? cleanPhone : undefined,
+      paymentPlan,
       isFreeOrder: isFree,
     });
   };
 
   const handlePayment = async () => {
     if (!createdOrderId) return;
-
-    if (!isRazorpayLoaded) {
-      toast({
-        title: "Payment System Loading...",
-        description: "Please wait a moment and try again.",
-      });
-      return;
-    }
-
-    try {
-      // Create Razorpay order
-      // Call Supabase Edge Function
-      const response = await fetch('https://zsevqsmpvgoipwlhzjoy.supabase.co/functions/v1/create-razorpay-order', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        
-        body: JSON.stringify({
-          amount: dueToday,
-          service_name: 'SAGE DO Service Final Payment',
-          order_id: createdOrderId
-        })
-      });
-
-      if (!response.ok) {
-        throw new Error('Failed to create payment order');
-      }
-
-      const paymentOrder = await response.json();
-
-      // Open Razorpay checkout
-      const options = {
-        key: paymentOrder.key_id,
-        amount: paymentOrder.amount,
-        currency: 'INR',
-        name: 'SAGE DO',
-        description: formData.service,
-        order_id: paymentOrder.razorpay_order_id,
-        handler: async function (response: any) {
-          try {
-            // Verify payment on backend
-            // Call Supabase verification edge function
-            const verifyResponse = await fetch('https://zsevqsmpvgoipwlhzjoy.supabase.co/functions/v1/verify-razorpay', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              
-              body: JSON.stringify({
-                razorpay_order_id: response.razorpay_order_id,
-                razorpay_payment_id: response.razorpay_payment_id,
-                razorpay_signature: response.razorpay_signature,
-                order_id: createdOrderId,
-              }),
-            });
-
-            if (verifyResponse.ok) {
-              // Redirect to success page
-              navigate(`/order-success?orderId=${createdOrderId}`);
-            } else {
-              throw new Error('Payment verification failed');
-            }
-          } catch (error) {
-            toast({
-              title: "Payment Verification Failed",
-              description: "Please contact support.",
-              variant: "destructive",
-            });
-          }
-        },
-        prefill: {
-          name: formData.name,
-          email: formData.email,
-        },
-        theme: {
-          color: '#3399cc',
-        },
-        modal: {
-          ondismiss: function () {
-            toast({
-              title: "Payment Cancelled",
-              description: "You can complete payment later from your dashboard.",
-            });
-          }
-        }
-      };
-
-      const rzp = new window.Razorpay(options);
-      rzp.open();
-    } catch (error) {
-      toast({
-        title: "Payment Error",
-        description: "Failed to initiate payment. Please try again.",
-        variant: "destructive",
-      });
-    }
+    const serviceLabel = selectedPackage ? selectedPackage.name : (formData.service || 'SAGE DO Service');
+    await launchRazorpayCheckout(createdOrderId, formData.name, formData.email, serviceLabel);
   };
 
 
@@ -661,7 +579,7 @@ export default function Orders() {
                         <span className="font-medium text-foreground">{item.name}</span>
                         {item.isGoldenEligible && (
                           <Badge className="bg-gradient-to-r from-yellow-400 to-amber-600 text-black text-xs">
-                            ¨ FREE
+                            FREE
                           </Badge>
                         )}
                       </div>
@@ -687,7 +605,7 @@ export default function Orders() {
                   <div className="flex items-center justify-between pt-3 border-t border-border/30">
                     <span className="text-muted-foreground">Total</span>
                     {hasOnlyFreeServices ? (
-                      <span className="text-2xl font-black text-green-500">FREE ¨</span>
+                      <span className="text-2xl font-black text-green-500">FREE</span>
                     ) : (
                       <span className="text-2xl font-black text-primary">₹{cartTotal}</span>
                     )}
@@ -1241,7 +1159,7 @@ export default function Orders() {
                     ) : !selectedPackage && !isGoldenService ? (
                       "Select a Package to Continue"
                     ) : isGoldenService || hasOnlyFreeServices
-                      ? "¨ Submit FREE Order"
+                      ? "Submit FREE Order"
                       : paymentPlan === 'full'
                         ? `Pay ₹${totalOrderValue.toLocaleString('en-IN')} & Submit`
                         : `Pay ₹${dueToday.toLocaleString('en-IN')} & Submit`}
@@ -1249,7 +1167,7 @@ export default function Orders() {
                 ) : (
                   <div className="space-y-4">
                     <div className="p-4 rounded-lg border border-green-500/50 bg-green-500/10">
-                      <p className="text-sm text-green-400 font-semibold">… Order Created Successfully!</p>
+                      <p className="text-sm text-green-400 font-semibold">Order Created Successfully!</p>
                       <p className="text-xs text-muted-foreground mt-1">Order ID: {createdOrderId.slice(0, 8)}...</p>
                     </div>
 

@@ -2,11 +2,11 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { setupAuth, registerCustomer, loginUser, isAuthenticated, isAdmin, generate2FASecret, generate2FAQRCode, verify2FAToken } from "./auth";
-import { createPaymentOrder, verifyPaymentSignature } from "./payment";
+import { createPaymentOrder, verifyPaymentSignature, getPublicRazorpayKeyId, getRazorpayKeyMode } from "./payment";
 import { sendOrderConfirmationEmail, sendPaymentSuccessEmail, sendOrderDeliveredEmail, sendAccountDeletionEmail, sendContactEmail, escapeHtml } from "./email";
 import { BrunoBrain } from "./bruno";
 import { insertContactMessageSchema } from "@shared/schema";
-import { getPricingPackage, isValidPackageId } from "@shared/pricing";
+import { getPricingPackage, isValidPackageId, calculateDueToday, normalizePaymentPlan } from "@shared/pricing";
 import passport from 'passport';
 import PDFDocument from 'pdfkit';
 import multer from "multer";
@@ -530,11 +530,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Orders routes (public checkout - P0 security hardened against CWE-472)
   app.post('/api/orders', orderLimiter, async (req: any, res) => {
     try {
-      const { customerName, customerEmail, packageId, serviceId, requirements, fileUrls, isFreeOrder } = req.body;
+      const { customerName, customerEmail, packageId, serviceId, requirements, fileUrls, isFreeOrder, paymentPlan } = req.body;
 
       // SECURITY (CWE-472): Validate Package SKU against Canonical Pricing Single Source of Truth
-      const targetPackageId = packageId || serviceId;
-      const canonicalPkg = getPricingPackage(targetPackageId);
+      const targetPackageId = packageId || serviceId || req.body.package_id || req.body.sku;
+      const canonicalPkg = getPricingPackage(targetPackageId) || getPricingPackage(req.body.serviceName);
 
       if (!canonicalPkg && !isFreeOrder) {
         return res.status(400).json({ message: "Invalid or missing package SKU ID" });
@@ -643,6 +643,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
       }
 
+      const normalizedPlan = secureIsFree ? 'full' : normalizePaymentPlan(officialPrice, paymentPlan);
+      const dueToday = secureIsFree ? 0 : calculateDueToday(officialPrice, normalizedPlan);
+
       const order = await storage.createOrder({
         userId,
         serviceId: canonicalPkg ? canonicalPkg.id : (targetPackageId || 'custom'),
@@ -654,20 +657,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
         status: 'pending',
         paidWithTokens: false,
         paidWithGolden: secureIsFree, // Use validated flag
-        amountPaid: secureIsFree ? 0 : officialPrice, // Strictly store official price from pricing config
+        amountPaid: dueToday, // Strictly server-derived amount from pricing config
+        paymentStatus: secureIsFree ? 'paid' : 'pending',
       });
 
       // Order created successfully
-      console.log('New order created:', order.id);
+      console.log('New order created:', order.id, 'amountPaid:', dueToday, 'plan:', normalizedPlan);
 
       // Send response immediately (don't wait for email)
-      res.json(order);
+      res.json({
+        ...order,
+        totalContractValue: officialPrice,
+        dueToday,
+        paymentPlan: normalizedPlan,
+      });
 
-      // Only send order confirmation email for FREE orders
-      // Paid orders will receive email after payment verification (in /api/payment/verify)
-      // Renamed to avoid name collision with destructuring above
-      const shouldSendEmail = req.body.isFreeOrder === true;
-      if (shouldSendEmail) {
+      // Only send order confirmation email immediately for FREE orders
+      // Paid orders receive confirmation & payment emails after verification in /api/payment/verify
+      if (secureIsFree) {
         sendOrderConfirmationEmail({
           customerName: customerName || 'Customer',
           customerEmail,
@@ -681,6 +688,152 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error: any) {
       console.error("Error creating order:", error);
       res.status(500).json({ message: "Failed to create order", error: error?.message || String(error) });
+    }
+  });
+
+  // Payment creation route (derives authoritative INR amount strictly from stored order / shared pricing)
+  app.post('/api/payment/create-order', orderLimiter, async (req: any, res) => {
+    try {
+      const resolvedOrderId = (req.body.orderId || req.body.order_id || '').toString().trim();
+      if (!resolvedOrderId) {
+        return res.status(400).json({ message: 'orderId is required' });
+      }
+
+      const order = await storage.getOrderById(resolvedOrderId);
+      if (!order) {
+        return res.status(404).json({ message: 'Order not found' });
+      }
+
+      if (order.paymentStatus === 'paid' || order.status === 'delivered') {
+        return res.status(409).json({ message: 'Order has already been paid' });
+      }
+
+      if (order.status === 'cancelled' || order.paymentStatus === 'cancelled') {
+        return res.status(400).json({ message: 'Cannot process payment for a cancelled order' });
+      }
+
+      const authoritativeRupees = Number(order.amountPaid ?? 0);
+      if (!Number.isFinite(authoritativeRupees) || authoritativeRupees <= 0) {
+        return res.status(400).json({ message: 'Invalid order amount for payment' });
+      }
+
+      const keyMode = getRazorpayKeyMode();
+      if (keyMode === 'unconfigured') {
+        return res.status(503).json({ message: 'Payment gateway is not configured' });
+      }
+      if (keyMode === 'live' && process.env.NODE_ENV !== 'production') {
+        return res.status(400).json({
+          message: 'Live Razorpay keys are blocked in non-production mode. Configure rzp_test_ keys.',
+          keyMode,
+        });
+      }
+
+      const razorpayOrder = await createPaymentOrder(authoritativeRupees, order.id);
+      const publicKeyId = getPublicRazorpayKeyId();
+
+      res.json({
+        id: razorpayOrder.id,
+        razorpayOrderId: razorpayOrder.id,
+        razorpay_order_id: razorpayOrder.id,
+        amount: razorpayOrder.amount,
+        amount_paise: razorpayOrder.amount,
+        amountRupees: authoritativeRupees,
+        currency: razorpayOrder.currency || 'INR',
+        keyId: publicKeyId,
+        key_id: publicKeyId,
+        keyMode,
+        serviceName: order.serviceName,
+      });
+    } catch (error: any) {
+      console.error('Error creating Razorpay payment order:', error);
+      res.status(500).json({ message: error?.message || 'Failed to create payment order' });
+    }
+  });
+
+  // Payment verification route (verifies HMAC SHA-256 signature, marks order paid, triggers emails)
+  app.post('/api/payment/verify', async (req: any, res) => {
+    try {
+      const razorpayOrderId = (req.body.razorpayOrderId || req.body.razorpay_order_id || '').toString().trim();
+      const razorpayPaymentId = (req.body.razorpayPaymentId || req.body.razorpay_payment_id || '').toString().trim();
+      const razorpaySignature = (req.body.razorpaySignature || req.body.razorpay_signature || '').toString().trim();
+      const resolvedOrderId = (req.body.orderId || req.body.order_id || '').toString().trim();
+
+      if (!razorpayOrderId || !razorpayPaymentId || !razorpaySignature || !resolvedOrderId) {
+        return res.status(400).json({ success: false, message: 'Missing payment verification fields' });
+      }
+
+      const order = await storage.getOrderById(resolvedOrderId);
+      if (!order) {
+        return res.status(404).json({ success: false, message: 'Order not found' });
+      }
+
+      if (order.paymentStatus === 'paid') {
+        return res.json({
+          success: true,
+          verified: true,
+          idempotent: true,
+          order,
+          message: 'Payment already verified',
+        });
+      }
+
+      const isValid = verifyPaymentSignature(razorpayOrderId, razorpayPaymentId, razorpaySignature);
+      if (!isValid) {
+        return res.status(400).json({ success: false, verified: false, message: 'Invalid payment signature' });
+      }
+
+      const updatedOrder = await storage.markOrderPaid(order.id, razorpayPaymentId);
+
+      await storage.createOrderActivity({
+        orderId: order.id,
+        type: 'payment_verified',
+        title: 'Payment Confirmed via Razorpay',
+        message: `Razorpay payment ${razorpayPaymentId} verified for ₹${order.amountPaid || 0}.`,
+        createdBy: 'system',
+      }).catch(err => console.error('Order activity log failed:', err));
+
+      const orderDate = (updatedOrder.createdAt ? new Date(updatedOrder.createdAt) : new Date()).toLocaleDateString('en-IN');
+      const emailTasks = [
+        sendOrderConfirmationEmail({
+          customerName: updatedOrder.customerName || 'Customer',
+          customerEmail: updatedOrder.customerEmail,
+          orderId: updatedOrder.id,
+          serviceName: updatedOrder.serviceName,
+          amount: updatedOrder.amountPaid || 0,
+          orderDate,
+          isFree: false,
+          paymentId: razorpayPaymentId,
+        }),
+        sendPaymentSuccessEmail({
+          customerName: updatedOrder.customerName || 'Customer',
+          customerEmail: updatedOrder.customerEmail,
+          orderId: updatedOrder.id,
+          serviceName: updatedOrder.serviceName,
+          amount: updatedOrder.amountPaid || 0,
+          orderDate,
+          paymentMethod: 'Razorpay',
+          paymentId: razorpayPaymentId,
+        }),
+      ];
+
+      await Promise.allSettled(emailTasks).then((results) => {
+        for (const result of results) {
+          if (result.status === 'rejected') {
+            console.error('Post-payment confirmation email failed (non-blocking):', result.reason);
+          }
+        }
+      });
+
+      res.json({
+        success: true,
+        verified: true,
+        order: updatedOrder,
+        emailTriggered: true,
+        message: 'Payment verified successfully',
+      });
+    } catch (error: any) {
+      console.error('Payment verification error:', error);
+      res.status(500).json({ success: false, message: error?.message || 'Payment verification failed' });
     }
   });
 

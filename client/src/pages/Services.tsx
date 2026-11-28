@@ -1135,7 +1135,7 @@ export default function Services() {
                               </p>
                               <p className="text-xs text-gray-400 mb-4 leading-relaxed">{opt.desc}</p>
                             </div>
-                            <Link href={`/orders?package=consult_${i}&service=${encodeURIComponent(opt.type)}&price=${opt.price_val}&id=consult_${i}`}>
+                            <Link href={opt.price_val === 0 ? `/book-call?service=${encodeURIComponent(opt.type)}` : `/orders?package=consult_${i}&service=${encodeURIComponent(opt.type)}&price=${opt.price_val}&id=consult_${i}`}>
                               <Button size="sm" className="w-full bg-white/10 hover:bg-amber-500 hover:text-black text-white border-none text-xs">
                                 Book Now
                               </Button>

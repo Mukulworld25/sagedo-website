@@ -79,7 +79,7 @@ export default function SovereignPricingSection() {
               </ul>
             </div>
 
-            <Link href="/orders?service=Digital%20Presence%20Engine&price=45000">
+            <Link href="/orders?package=launch_starter&id=launch_starter&service=Digital%20Presence%20Engine">
               <div className={buttonVariants({ variant: "outline", className: "w-full h-12 rounded-xl text-xs font-bold font-mono tracking-wider uppercase cursor-pointer hover:bg-white/10 border-white/20 text-white" })}>
                 Deploy Now
               </div>
@@ -133,7 +133,7 @@ export default function SovereignPricingSection() {
               </ul>
             </div>
 
-            <Link href="/orders?service=Sovereign%20Revenue%20Engine%E2%84%A2&price=150000">
+            <Link href="/orders?package=launch_full&id=launch_full&service=Sovereign%20Revenue%20Engine%E2%84%A2">
               <div className="w-full h-12 flex items-center justify-center bg-gradient-to-r from-amber-500 to-amber-400 hover:from-amber-400 hover:to-amber-300 text-black font-black font-mono tracking-wider uppercase rounded-xl text-xs shadow-lg shadow-amber-500/25 transition-all cursor-pointer">
                 Hire Your Team
               </div>
@@ -183,7 +183,7 @@ export default function SovereignPricingSection() {
               </ul>
             </div>
 
-            <Link href="/orders?service=Enterprise%20Infrastructure&price=350000">
+            <Link href="/orders?package=launch_vip&id=launch_vip&service=Enterprise%20Infrastructure">
               <div className={buttonVariants({ variant: "outline", className: "w-full h-12 rounded-xl text-xs font-bold font-mono tracking-wider uppercase cursor-pointer hover:bg-white/10 border-white/20 text-white" })}>
                 Become a Titan
               </div>
