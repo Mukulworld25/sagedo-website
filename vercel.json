@@ -50,6 +50,16 @@
       "source": "/audit",
       "destination": "/free-demo",
       "permanent": true
+    },
+    {
+      "source": "/sagedo-services.html",
+      "destination": "/services",
+      "statusCode": 301
+    },
+    {
+      "source": "/privacy.html",
+      "destination": "/privacy-policy",
+      "statusCode": 301
     }
   ],
   "rewrites": [
