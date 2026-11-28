@@ -11,7 +11,7 @@ export default function EliteTestimonialsSection({ approvedTestimonials }: { app
       heroMetric: "42s RFQ Speed",
       metricLabel: "Global Response Latency (was 24–48h)",
       icon: Gauge,
-      outcome: "European buyers get dynamic CAD specs and estimates at 2 AM automatically. Closed a ₹14.2L purchase order in our second week.",
+      outcome: "Automated 2 AM WhatsApp CAD specs and rough estimates for European buyers, eliminating 24–48h manual quotation delays.",
       clientRole: "Managing Partner",
       clientCompany: "Industrial Precision Forge",
       location: "Focal Point, Ludhiana",
@@ -117,7 +117,7 @@ export default function EliteTestimonialsSection({ approvedTestimonials }: { app
 
                   {/* Outcome Paragraph */}
                   <p className="text-xs sm:text-sm text-neutral-300 leading-relaxed mb-6 font-normal">
-                    "{item.outcome}"
+                    {item.outcome}
                   </p>
                 </div>
 

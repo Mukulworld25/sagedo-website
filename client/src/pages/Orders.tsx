@@ -1508,8 +1508,8 @@ export default function Orders() {
                           <Star key={s} className="w-3 h-3 fill-current" />
                         ))}
                       </div>
-                      <p className="text-xs text-neutral-300 italic leading-relaxed">
-                        "42s RFQ Speed. European buyers get dynamic CAD specs and estimates at 2 AM automatically."
+                      <p className="text-xs text-neutral-300 leading-relaxed">
+                        42s RFQ Speed. European buyers receive dynamic CAD specs and estimates at 2 AM automatically.
                       </p>
                       <p className="text-[10px] text-muted-foreground font-semibold">
                         — Managing Partner, Industrial Precision Forge (Ludhiana)

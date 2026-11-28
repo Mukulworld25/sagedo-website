@@ -78,17 +78,17 @@ const VOICE_NOTES: VoiceNote[] = [
 const CHAT_STREAMS: ChatScreenshot[] = [
   {
     id: 'chat-forge',
-    clientName: 'Rajesh K. (Managing Director)',
+    clientName: 'Managing Director',
     clientRole: 'Precision Engineering & Forgings',
     industry: 'Industrial Metal Forging · Ludhiana',
     headlineMetric: '42s RFQ Response to European Buyer',
-    metricBadge: '₹14.2L PO Closed in W2',
+    metricBadge: '24/7 Automated Quote Dispatch',
     imageFallback: '/sample-whatsapp-automation.webp',
     messages: [
       {
         sender: 'client',
-        senderName: 'Rajesh (Forge MD)',
-        text: 'Mukul, we just sent the CAD specs to the German procurement team. The automated WhatsApp quote went in 42 seconds! They thought we have a 50-person night shift haha 👍',
+        senderName: 'Managing Director (Ludhiana)',
+        text: 'Mukul, CAD specs and quote went out to the overseas procurement team via WhatsApp in 42 seconds overnight without requiring a night shift.',
         time: '02:14 AM'
       },
       {
@@ -99,15 +99,15 @@ const CHAT_STREAMS: ChatScreenshot[] = [
       },
       {
         sender: 'client',
-        senderName: 'Rajesh (Forge MD)',
-        text: 'PO received this morning for ₹14.2 Lakhs! System paid for itself 10x over in week 2. Board is thrilled.',
+        senderName: 'Managing Director (Ludhiana)',
+        text: 'Procurement specs were approved smoothly across time zones with zero manual estimation bottlenecks.',
         time: '08:45 AM'
       }
     ]
   },
   {
-    id: 'chat-kizen',
-    clientName: 'Sunita M. (Admissions Director)',
+    id: 'chat-education',
+    clientName: 'Admissions Director',
     clientRole: 'Higher Education & Institutes',
     industry: 'EdTech & Multi-Branch Admissions · Chandigarh',
     headlineMetric: '₹18,00,000+ Salvaged Student Admissions',
@@ -116,14 +116,14 @@ const CHAT_STREAMS: ChatScreenshot[] = [
     messages: [
       {
         sender: 'client',
-        senderName: 'Sunita (Kizen Director)',
-        text: 'Just crossed ₹18,00,000 in saved admissions this quarter! We haven’t dropped a single lead since moving off Zoho.',
+        senderName: 'Admissions Director (Chandigarh)',
+        text: 'Quarterly student inquiries stabilized cleanly after migrating off per-seat Zoho CRM — zero dropped leads with instant routing.',
         time: '11:20 AM'
       },
       {
         sender: 'client',
-        senderName: 'Sunita (Kizen Director)',
-        text: 'And saving ₹3.6L/year on user seats makes our trustees ecstatic. The counselors love the 45s WhatsApp alert.',
+        senderName: 'Admissions Director (Chandigarh)',
+        text: 'Saving ₹3.6L/year on recurring seat licenses and getting 45s counselor WhatsApp alerts kept response times consistent.',
         time: '11:21 AM'
       },
       {
@@ -136,7 +136,7 @@ const CHAT_STREAMS: ChatScreenshot[] = [
   },
   {
     id: 'chat-clinic',
-    clientName: 'Dr. Sameer S. (Practice Partner)',
+    clientName: 'Lead Practice Partner',
     clientRole: 'Specialist Healthcare Clinic',
     industry: 'Dental Surgery & Specialist Care · Mohali',
     headlineMetric: '+42% Patient Booking Conversions',
@@ -145,8 +145,8 @@ const CHAT_STREAMS: ChatScreenshot[] = [
     messages: [
       {
         sender: 'client',
-        senderName: 'Dr. Sameer (Partner)',
-        text: 'Patient appointment conversions jumped +42% this week. Dr. Sharma said the fast-by-design mobile booking is flawless. Zero receptionist phone bottlenecks.',
+        senderName: 'Practice Partner (Mohali)',
+        text: 'Patient appointment conversions rose +42% after launch with fast-by-design mobile booking and zero front-desk phone bottlenecks.',
         time: '04:12 PM'
       },
       {
@@ -157,15 +157,15 @@ const CHAT_STREAMS: ChatScreenshot[] = [
       },
       {
         sender: 'client',
-        senderName: 'Dr. Sameer (Partner)',
-        text: 'We just had our busiest Saturday in 3 years with zero waiting room chaos. Patients keep praising the smooth mobile flow.',
+        senderName: 'Practice Partner (Mohali)',
+        text: 'Peak Saturday bookings ran cleanly with automated slot reminders and zero waiting room scheduling conflicts.',
         time: '07:30 PM'
       }
     ]
   },
   {
     id: 'chat-d2c',
-    clientName: 'Aman V. (Co-Founder & CEO)',
+    clientName: 'Founder & Operations Lead',
     clientRole: 'High-Velocity D2C Brand',
     industry: 'Direct-to-Consumer Apparel · Delhi NCR',
     headlineMetric: '3.4x Higher Mobile Checkout Rate',
@@ -174,13 +174,13 @@ const CHAT_STREAMS: ChatScreenshot[] = [
     messages: [
       {
         sender: 'client',
-        senderName: 'Aman (D2C Founder)',
-        text: 'Mukul, that 48-hour prototype preview blew our seed investors away. We are 100% launching on the Sovereign stack.',
+        senderName: 'Founder (Delhi NCR)',
+        text: 'The 48-hour staging prototype validated core UX flows quickly ahead of full Sovereign storefront launch.',
         time: '01:05 PM'
       },
       {
         sender: 'client',
-        senderName: 'Aman (D2C Founder)',
+        senderName: 'Founder (Delhi NCR)',
         text: 'Fast-by-design mobile checkout and UPI 1-click is already converting 3.4x higher than our old Shopify theme in initial traffic tests.',
         time: '01:06 PM'
       },

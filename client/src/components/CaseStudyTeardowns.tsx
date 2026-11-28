@@ -64,11 +64,11 @@ interface TeardownData {
 
 const TEARDOWNS: TeardownData[] = [
   {
-    id: 'kizen-crm',
+    id: 'education-crm',
     tag: 'Sovereign CRM & Admissions',
-    client: 'Kizen Educational Institute',
+    client: 'Education Institute · Chandigarh',
     title: 'Slashing Lead Latency from 6 Hours to 45 Seconds & Eliminating ₹3.6L/Yr SaaS Tax',
-    industry: 'Higher Education & Multi-Branch Admissions',
+    industry: 'Higher Education & Multi-Branch Admissions · Chandigarh',
     sprint: '14–21 Day Production Sprint',
     primaryMetric: {
       value: '45s',
@@ -80,7 +80,7 @@ const TEARDOWNS: TeardownData[] = [
       { value: '29 Migrations', label: 'PostgreSQL DB Upgrades' },
       { value: '₹3,60,000/yr', label: 'Permanent SaaS Tax Saved' }
     ],
-    summary: 'A multi-campus educational institution was losing prospective students to aggressive competitors due to 6-hour email follow-up delays and bleeding ₹3.6L/year on 20 Zoho One seats. SAGEDO deployed a bespoke sovereign CRM with WhatsApp Cloud API round-robin dispatch and full database ownership.',
+    summary: 'A multi-campus educational institution in Chandigarh was losing prospective students due to 6-hour email follow-up delays and bleeding ₹3.6L/year on 20 Zoho One seats. SAGEDO deployed a bespoke sovereign CRM with WhatsApp Cloud API round-robin dispatch and full database ownership.',
     before: {
       headline: 'The Legacy State (Zoho One + Email Forms)',
       costOrLatency: '6-Hour Latency · ₹3.6L/Year Recurring SaaS Fee',
@@ -109,11 +109,11 @@ const TEARDOWNS: TeardownData[] = [
       security: 'HMAC SHA-256 webhook signatures, zero third-party telemetry, full root handover'
     },
     quote: {
-      text: 'Moving off Zoho saved us ₹3.6 Lakhs every year in software licenses alone. But the true commercial triumph was the 45-second WhatsApp response—we salvaged over ₹18 Lakhs in admissions that previously would have enrolled with competing institutes.',
+      text: 'Moving off Zoho eliminated ₹3.6 Lakhs annually in per-seat SaaS licenses while 45-second WhatsApp routing salvaged over ₹18 Lakhs in prospective student admissions.',
       author: 'Admissions Director',
-      role: 'Kizen Educational Network (Chandigarh & Punjab)'
+      role: 'Multi-Branch Education Network (Chandigarh & Punjab)'
     },
-    whatsappText: "Hi Mukul, I read the Kizen CRM teardown. Can we audit our admissions / sales pipeline for a sovereign CRM?"
+    whatsappText: "Hi Mukul, I read the Education CRM teardown. Can we audit our admissions / sales pipeline for a sovereign CRM?"
   },
   {
     id: 'healthcare-clinic',
@@ -182,7 +182,7 @@ const TEARDOWNS: TeardownData[] = [
     secondaryMetrics: [
       { value: '₹12,00,000/yr', label: 'Saved vs SAP / Zoho Enterprise' },
       { value: '100% Auto', label: 'Tally Prime Ledger Bridge' },
-      { value: '₹14.2L PO', label: 'Closed in Week 2 Post-Handover' }
+      { value: '42 Seconds', label: 'Automated Overseas Quote Triage' }
     ],
     summary: 'A precision metal forging exporter was losing high-ticket global procurement tenders because technical CAD drawings and rough estimates took 24–48 hours to assemble. SAGEDO engineered an automated WhatsApp RFQ triage engine paired with a bi-directional Tally Prime ledger bridge.',
     before: {
@@ -213,7 +213,7 @@ const TEARDOWNS: TeardownData[] = [
       security: 'Cryptographic HMAC idempotency keys preventing duplicate Tally accounting vouchers'
     },
     quote: {
-      text: 'When a European procurement team submits an RFQ at 2 AM, our system dispatches technical CAD specs and rough quotes to their WhatsApp in 42 seconds. They assumed we have a 50-person night shift. We closed a ₹14.2 Lakh purchase order in our second week.',
+      text: 'When overseas procurement teams submit an RFQ at 2 AM, dynamic technical CAD specs and rough estimates dispatch automatically via WhatsApp in 42 seconds without manual estimation delays.',
       author: 'Managing Director',
       role: 'Industrial Precision Forgings (Ludhiana Industrial Area)'
     },
@@ -222,7 +222,7 @@ const TEARDOWNS: TeardownData[] = [
 ];
 
 export function CaseStudyTeardowns() {
-  const [activeTab, setActiveTab] = useState<string>('kizen-crm');
+  const [activeTab, setActiveTab] = useState<string>('education-crm');
   const current = TEARDOWNS.find((t) => t.id === activeTab) || TEARDOWNS[0];
 
   return (
@@ -260,7 +260,7 @@ export function CaseStudyTeardowns() {
                     : 'bg-neutral-950/60 border-white/10 text-neutral-400 hover:border-white/20 hover:text-white'
                 }`}
               >
-                {item.id === 'kizen-crm' && <Building2 className={`w-4 h-4 ${isActive ? 'text-red-400' : 'text-neutral-500'}`} />}
+                {item.id === 'education-crm' && <Building2 className={`w-4 h-4 ${isActive ? 'text-red-400' : 'text-neutral-500'}`} />}
                 {item.id === 'healthcare-clinic' && <Stethoscope className={`w-4 h-4 ${isActive ? 'text-emerald-400' : 'text-neutral-500'}`} />}
                 {item.id === 'industrial-forge' && <Factory className={`w-4 h-4 ${isActive ? 'text-amber-400' : 'text-neutral-500'}`} />}
                 <span>{item.client}</span>
@@ -440,13 +440,13 @@ export function CaseStudyTeardowns() {
             </div>
           </div>
 
-          {/* Client Quote Strip */}
+          {/* Documented Outcome Summary */}
           <div className="pt-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
             <div className="flex items-start gap-4 flex-1">
-              <Quote className="w-8 h-8 text-red-500/60 shrink-0 mt-1" />
+              <ShieldCheck className="w-7 h-7 text-emerald-400/80 shrink-0 mt-1" />
               <div>
-                <p className="text-sm sm:text-base text-neutral-200 italic leading-relaxed mb-2 font-inter">
-                  "{current.quote.text}"
+                <p className="text-sm sm:text-base text-neutral-200 leading-relaxed mb-2 font-inter">
+                  {current.quote.text}
                 </p>
                 <div className="text-xs font-mono">
                   <span className="font-bold text-white">{current.quote.author}</span>

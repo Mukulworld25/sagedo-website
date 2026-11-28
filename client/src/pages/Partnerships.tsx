@@ -306,7 +306,7 @@ export default function Partnerships() {
                     required
                     value={formData.name}
                     onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                    placeholder="e.g. CA Rajesh Sharma / Advocate Meera Roy"
+                    placeholder="e.g. Practicing CA / Legal Counsel"
                     className="w-full px-4 py-3 rounded-xl bg-neutral-950 border border-white/15 text-white text-sm focus:outline-none focus:border-amber-500 transition-colors"
                   />
                 </div>
@@ -349,7 +349,7 @@ export default function Partnerships() {
                       type="text"
                       value={formData.firmName}
                       onChange={(e) => setFormData({ ...formData, firmName: e.target.value })}
-                      placeholder="e.g. Sharma & Associates"
+                      placeholder="e.g. City Partner & Associates"
                       className="w-full px-4 py-3 rounded-xl bg-neutral-950 border border-white/15 text-white text-sm focus:outline-none focus:border-amber-500 transition-colors"
                     />
                   </div>

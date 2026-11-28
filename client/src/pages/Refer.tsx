@@ -76,7 +76,7 @@ export default function Refer() {
                         <h2 className="text-xl font-bold text-foreground mb-4">Generate Your Referral Link</h2>
                         <div className="space-y-4">
                             <Input
-                                placeholder="Enter your name (e.g. Ravi Kumar)"
+                                placeholder="Enter your full name"
                                 value={referrerName}
                                 onChange={(e) => setReferrerName(e.target.value)}
                                 className="bg-background"

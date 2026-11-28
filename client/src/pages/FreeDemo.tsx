@@ -291,7 +291,7 @@ export default function FreeDemo() {
                                         required
                                         value={name}
                                         onChange={(e) => setName(e.target.value)}
-                                        placeholder="e.g. Rahul Sharma"
+                                        placeholder="e.g. Full Name"
                                         className="bg-zinc-900 border-zinc-700 text-white placeholder:text-zinc-600 focus-visible:ring-rose-500 h-11"
                                     />
                                 </div>
@@ -306,7 +306,7 @@ export default function FreeDemo() {
                                         required
                                         value={businessName}
                                         onChange={(e) => setBusinessName(e.target.value)}
-                                        placeholder="e.g. Apex Health Clinic"
+                                        placeholder="e.g. Multispecialty Dental Clinic"
                                         className="bg-zinc-900 border-zinc-700 text-white placeholder:text-zinc-600 focus-visible:ring-rose-500 h-11"
                                     />
                                 </div>

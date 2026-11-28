@@ -36,7 +36,7 @@ export default function WallOfFame() {
         />
         <meta
           name="keywords"
-          content="SAGEDO portfolio, AI case studies, custom CRM portfolio, website speed portfolio, Kizen CRM case study, healthcare web case study, ERP system Chandigarh, Mohali AI agency, Mukul Dhiman portfolio"
+          content="SAGEDO portfolio, AI case studies, custom CRM portfolio, website speed portfolio, custom CRM case study, healthcare web case study, ERP system Chandigarh, Mohali AI agency, Mukul Dhiman portfolio"
         />
         <link rel="canonical" href="https://sagedo.in/wall-of-fame" />
         <meta property="og:title" content="Wall of Fame | SAGEDO Sovereign Systems &amp; Case Studies" />

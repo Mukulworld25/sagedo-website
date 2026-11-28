@@ -10,7 +10,7 @@ const testimonials = [
         name: "Managing Partner",
         role: "Industrial Precision Forge · Ludhiana",
         initials: "MP",
-        text: "42s RFQ Speed. European buyers get dynamic CAD specs and estimates at 2 AM automatically. Closed a ₹14.2L purchase order in week two.",
+        text: "42s RFQ Speed. European buyers receive dynamic CAD specs and estimates at 2 AM automatically without 24–48h delays.",
     },
     {
         name: "Clinic Director",
@@ -96,7 +96,7 @@ const FreeAudit = () => {
                                         <Star key={s} className="w-4 h-4 text-yellow-400 fill-yellow-400" />
                                     ))}
                                 </div>
-                                <p className="text-zinc-300 text-sm mb-4 italic">"{t.text}"</p>
+                                <p className="text-zinc-300 text-sm mb-4">{t.text}</p>
                                 <div className="flex items-center gap-3">
                                     <div className="w-10 h-10 rounded-full bg-rose-500/20 flex items-center justify-center text-rose-400 font-bold text-sm">{t.initials}</div>
                                     <div>

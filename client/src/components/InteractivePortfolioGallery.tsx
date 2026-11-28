@@ -70,11 +70,11 @@ export interface PortfolioProject {
 
 export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
   {
-    id: "kizen-crm",
-    title: "Kizen Education — Zero-Seat Custom CRM & Lead Routing Pipeline",
+    id: "education-crm",
+    title: "Coaching & Admissions Network — Zero-Seat Custom CRM & Lead Routing Pipeline",
     shortTitle: "Zero-Seat Custom CRM",
-    client: "Kizen Education (crm.kizen.in)",
-    industry: "Ed-Tech & Professional Institute",
+    client: "Education & Admissions Institute · Chandigarh",
+    industry: "Ed-Tech & Professional Institute · Chandigarh",
     category: "Enterprise & ERP",
     sprint: "14–21 Days Sprint",
     primaryMetric: {
@@ -95,7 +95,7 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
       "Architected a custom, zero-seat PostgreSQL CRM with sub-60s WhatsApp cloud webhook intake, 2-way conflict-free Google Sheets sync, and 4-tier Row Level Security (Owner, Counselor, Accounts, Reception).",
     desktopImage: "/sample-crm-lead-automation.png",
     mobileImage: "/sample-crm-lead-automation.webp",
-    urlMockup: "crm.kizen.in/admissions/pipeline",
+    urlMockup: "crm.internal/admissions/pipeline",
     tags: [
       "PostgreSQL",
       "Supabase RLS",
@@ -120,14 +120,14 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
     },
     tcoSavings: "Saved ₹3,60,000/yr vs Zoho / LeadSquared",
     whatsappMessage:
-      "Hi Mukul, I saw the Kizen Education Zero-Seat CRM on sagedo.in and want a custom CRM prototype for my business.",
+      "Hi Mukul, I saw the Zero-Seat Education CRM case study on sagedo.in and want a custom CRM prototype for my business.",
   },
   {
-    id: "proactive-dental",
-    title: "Proactive Dental Surgery — Specialist Patient Booking Portal",
+    id: "specialist-dental-clinic",
+    title: "Specialist Dental & Surgical Clinic — Patient Booking Portal",
     shortTitle: "Healthcare Specialist Clinic",
-    client: "Proactive Dental Surgery Burpengary (proactivedental.com.au)",
-    industry: "Healthcare & Implant Surgery",
+    client: "Dental & Surgical Practice · Mohali",
+    industry: "Healthcare & Implant Surgery · Mohali",
     category: "Healthcare & MedTech",
     sprint: "7–10 Days Sprint",
     primaryMetric: {
@@ -139,7 +139,7 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
       "100/100 Lighthouse Performance",
       "Zero Layout Shift (CLS 0.00)",
     ],
-    statHighlight: "Zero CLS (0.00) · 1-Tap Emergency Triage · AHPRA Compliant",
+    statHighlight: "Zero CLS (0.00) · 1-Tap Emergency Triage · Clinical Privacy Compliant",
     summary:
       "Rebuilt legacy sluggish WordPress clinic website into a lightning-fast clinical booking engine with instant WhatsApp triage and smile transformation gallery.",
     problem:
@@ -148,12 +148,12 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
       "Rebuilt as a zero-framework semantic HTML5/ES6+ web app with fast-by-design load performance, 1-tap emergency booking bar, and structured MedicalBusiness JSON-LD schema.",
     desktopImage: "/sample_dental_desktop.webp",
     mobileImage: "/sample_dental_mobile.png",
-    urlMockup: "proactivedental.com.au/booking",
+    urlMockup: "clinic.internal/booking",
     tags: [
       "Semantic HTML5",
       "ES6+ Vanilla",
       "Medical JSON-LD",
-      "AHPRA Compliant",
+      "Clinical Privacy",
       "1-Tap Booking",
       "WebP Media Pipeline",
     ],
@@ -173,14 +173,14 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
     },
     tcoSavings: "Zero Plugin Fees, +42% Inbound Patient Bookings",
     whatsappMessage:
-      "Hi Mukul, I saw the Proactive Dental Surgery clinic portal on sagedo.in and want a high-converting healthcare web app.",
+      "Hi Mukul, I saw the Dental Surgery clinic portal case study on sagedo.in and want a high-converting healthcare web app.",
   },
   {
-    id: "joshi-tool-orbit",
-    title: "Bharat Precision Industrial Forge — Instant CAD RFQ & Operations ERP",
+    id: "industrial-forge-erp",
+    title: "Industrial Precision Forge — Instant CAD RFQ & Operations ERP",
     shortTitle: "Precision Industrial Forge & Tooling ERP",
-    client: "Bharat Precision Forge / Joshi Tool Orbit",
-    industry: "Heavy Industrial Manufacturing & Aerospace",
+    client: "Precision Forging & Tooling Manufacturer · Ludhiana",
+    industry: "Heavy Industrial Manufacturing & Aerospace · Ludhiana",
     category: "Enterprise & ERP",
     sprint: "21–28 Days Sprint",
     primaryMetric: {
@@ -201,7 +201,7 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
       "Deployed a type-safe TanStack Start / React 19 ERP with Nitro server, sub-90s procurement lifecycle (PR → PO → GRN), multi-warehouse tracking, and automated 42-second WhatsApp quote dispatch.",
     desktopImage: "/portfolio-erp-system.webp",
     mobileImage: "/portfolio-erp-system.webp",
-    urlMockup: "orbit.joshitools.com/procurement/rfq",
+    urlMockup: "erp.internal/procurement/rfq",
     tags: [
       "TanStack Start",
       "React 19",
@@ -229,11 +229,11 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
       "Hi Mukul, I saw the Industrial Forge ERP & CAD RFQ system on sagedo.in and want an enterprise operations system for manufacturing.",
   },
   {
-    id: "pause-with-sk",
-    title: "Pause With SK — Somatic Wellness & Member Portal Web App",
+    id: "wellness-member-app",
+    title: "Somatic Wellness Studio — Member Portal Web App",
     shortTitle: "Somatic Healing & Coaching App",
-    client: "Pause With SK / Sahil Kapoor",
-    industry: "Executive Wellness & High-Ticket Coaching",
+    client: "Wellness & High-Ticket Coaching Studio · Delhi NCR",
+    industry: "Executive Wellness & High-Ticket Coaching · Delhi NCR",
     category: "Consumer & D2C",
     sprint: "10–14 Days Sprint",
     primaryMetric: {
@@ -254,7 +254,7 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
       "Built a customized wellness web app featuring low-latency Web Audio background loops, row-gated progression in Supabase, and frictionless 1-on-1 WhatsApp session scheduling.",
     desktopImage: "/portfolio-android-app.webp",
     mobileImage: "/portfolio-android-app.webp",
-    urlMockup: "app.pausewithsk.com/practice/breathwork",
+    urlMockup: "portal.internal/practice/breathwork",
     tags: [
       "React 18",
       "TypeScript",
@@ -279,14 +279,14 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
     },
     tcoSavings: "Saved ₹96,000/yr vs Kajabi/Teachable, 84% Completion Rate",
     whatsappMessage:
-      "Hi Mukul, I saw the Pause With SK member app on sagedo.in and want a custom mobile web app for coaching.",
+      "Hi Mukul, I saw the Wellness Member Portal case study on sagedo.in and want a custom mobile web app for coaching.",
   },
   {
-    id: "aura-essentials",
-    title: "Aura Essentials — Headless Storefront & 42s Abandoned Cart Recovery",
+    id: "d2c-skincare-store",
+    title: "D2C Skincare Brand — Headless Storefront & 42s Abandoned Cart Recovery",
     shortTitle: "High-Velocity D2C Storefront",
-    client: "Aura Essentials Organic Skincare",
-    industry: "Clean Beauty & D2C E-Commerce",
+    client: "Organic Skincare & D2C Brand · Delhi NCR",
+    industry: "Clean Beauty & D2C E-Commerce · Delhi NCR",
     category: "Consumer & D2C",
     sprint: "10–14 Days Sprint",
     primaryMetric: {
@@ -307,7 +307,7 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
       "Engineered headless React storefront with fast-by-design checkout, server-side Meta Conversions API (CAPI), and automated Meta Cloud WhatsApp abandoned cart recovery at 42 seconds.",
     desktopImage: "/sample-business-website.png",
     mobileImage: "/sample-whatsapp-automation.png",
-    urlMockup: "auraessentials.store/checkout/one-tap",
+    urlMockup: "store.internal/checkout/one-tap",
     tags: [
       "Next.js / Headless React",
       "Razorpay UPI",
@@ -331,7 +331,7 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
     },
     tcoSavings: "Recovered 38% Lost Carts, Zero Recurring Shopify App Fees",
     whatsappMessage:
-      "Hi Mukul, I saw the Aura Essentials D2C Storefront on sagedo.in and want a high-speed storefront with WhatsApp cart recovery.",
+      "Hi Mukul, I saw the D2C Storefront case study on sagedo.in and want a high-speed storefront with WhatsApp cart recovery.",
   },
   {
     id: "local-domination",

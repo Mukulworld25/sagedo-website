@@ -414,7 +414,7 @@ export default function ShareYourExperience() {
                       <Input
                         value={name}
                         onChange={(e) => setName(e.target.value)}
-                        placeholder="e.g. Rajesh K."
+                        placeholder="e.g. Managing Partner"
                         required
                         className="bg-neutral-950/60 border-neutral-800 focus:border-amber-500/60 text-white text-xs sm:text-sm h-10 rounded-xl"
                       />

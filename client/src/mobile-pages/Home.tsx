@@ -17,7 +17,7 @@ export const Home: React.FC<HomeProps> = ({ onNavigate }) => {
   const [activeStep, setActiveStep] = useState(1);
 
   const testimonials = [
-    { name: "Managing Partner", role: "Industrial Precision Forge · Ludhiana", text: "42s RFQ Speed. European buyers get dynamic CAD specs and estimates at 2 AM automatically. Closed a ₹14.2L purchase order in week two.", rating: 5 },
+    { name: "Managing Partner", role: "Industrial Precision Forge · Ludhiana", text: "42s RFQ Speed. European buyers receive dynamic CAD specs and estimates at 2 AM automatically without 24–48h delays.", rating: 5 },
     { name: "Clinic Director", role: "Multispecialty Practice · Mohali", text: "Fast by Design · 3.8% No-Shows. Replaced slow site with fast-by-design booking. Automated WhatsApp reminders slashed no-shows.", rating: 5 },
     { name: "Head of Admissions", role: "Career Coaching Institute · Chandigarh", text: "₹3.6L/Year Saved. Migrated off 20 recurring Zoho seats forever. Inbound student leads qualify automatically.", rating: 5 },
     { name: "Showroom Owner", role: "Luxury Retail Storefront · North India", text: "Top 3 in Google Maps results · 38 Calls. Rigid schema and localized AEO profiles captured local map visibility with zero ad spend.", rating: 5 }
@@ -353,7 +353,7 @@ export const Home: React.FC<HomeProps> = ({ onNavigate }) => {
                   <Star key={i} className="w-3.5 h-3.5 text-amber-500 fill-amber-500" />
                 ))}
               </div>
-              <p className="text-neutral-300 text-sm leading-relaxed mb-4">"{t.text}"</p>
+              <p className="text-neutral-300 text-sm leading-relaxed mb-4">{t.text}</p>
               <div className="flex items-center gap-3">
                 <div className="w-9 h-9 rounded-full bg-gradient-to-br from-red-500 to-orange-500 flex items-center justify-center text-white font-bold text-sm">
                   {t.name.charAt(0)}

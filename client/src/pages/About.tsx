@@ -769,8 +769,8 @@ export default function About() {
                         ))}
                       </div>
                     )}
-                    <p className="text-xs text-neutral-300 italic leading-relaxed">
-                      "{testimonial.content}"
+                    <p className={`text-xs text-neutral-300 leading-relaxed ${galleryItems.length > 0 ? "italic" : ""}`}>
+                      {galleryItems.length > 0 ? `"${testimonial.content}"` : testimonial.content}
                     </p>
                   </div>
 

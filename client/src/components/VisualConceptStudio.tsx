@@ -30,8 +30,8 @@ interface PreviewData {
 
 const previewProfiles: Record<BusinessType, PreviewData> = {
   clinic: {
-    title: "Dr. Apex Multispecialty & Dental Care",
-    subtitle: "Sunlit Patient Portal · Fast by design Mobile Booking · HIPAA/Indian Telemed Compliance",
+    title: "Specialist Dental & Medical Clinic · Mohali",
+    subtitle: "Sunlit Patient Portal · Fast by design Mobile Booking · Telemed Privacy Compliant",
     themeStyle: "light",
     features: [
       "Instant 1-Click WhatsApp Doctor Booking",
@@ -43,7 +43,7 @@ const previewProfiles: Record<BusinessType, PreviewData> = {
     metrics: "+42% appointment conversions vs. old slow WordPress site"
   },
   manufacturing: {
-    title: "Bharat Precision Industrial Forge",
+    title: "Precision Industrial Forging Factory · Ludhiana",
     subtitle: "B2B Product Catalog · Instant RFQ Engine · Dealer Portal",
     themeStyle: "industrial",
     features: [
@@ -56,7 +56,7 @@ const previewProfiles: Record<BusinessType, PreviewData> = {
     metrics: "42-second response to factory procurement tenders"
   },
   d2c: {
-    title: "Aura Essentials Organic Skincare",
+    title: "D2C Organic Skincare Brand · Delhi NCR",
     subtitle: "High-Velocity Headless Store · Fast by design Mobile Checkout · Meta Ad Optimized",
     themeStyle: "retail",
     features: [
@@ -69,7 +69,7 @@ const previewProfiles: Record<BusinessType, PreviewData> = {
     metrics: "Zero ad budget wasted on bounce — 98 Lighthouse speed"
   },
   saas: {
-    title: "Kizen Enterprise Revenue & Pipeline Engine",
+    title: "Coaching & Enterprise Revenue CRM · Chandigarh",
     subtitle: "Custom Zero-Seat CRM · Kanban Deal Flow · Live Webhooks",
     themeStyle: "dark",
     features: [

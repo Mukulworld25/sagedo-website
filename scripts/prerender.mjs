@@ -57,8 +57,8 @@ const routes = [
       <h2>Meet the Founder — Mukul Dhiman</h2>
       <p>Systems architect and founder of SAGEDO. With 150+ custom systems delivered across India, Mukul founded SAGEDO around an uncompromising zero-defect engineering standard. He personally oversees every project.</p>
       <h2>Documented Operational Outcomes</h2>
-      <p>"European buyers get dynamic CAD specs and estimates at 2 AM automatically. Closed a ₹14.2L purchase order in week two." — Managing Partner, Industrial Precision Forge, Ludhiana</p>
-      <p>"Replaced slow WordPress site with fast-by-design React booking. Automated 2-hour WhatsApp reminders slashed no-shows to 3.8%." — Clinic Director, Multispecialty Practice, Tri-City</p>
+      <p>42s RFQ Speed: European buyers receive dynamic CAD specs and estimates at 2 AM automatically without 24–48h manual delays. — Managing Partner, Industrial Precision Forging, Ludhiana</p>
+      <p>Fast-by-design booking: Replaced slow WordPress site with fast-by-design React booking; automated 2-hour WhatsApp reminders slashed no-shows to 3.8%. — Clinic Director, Multispecialty Practice, Tri-City</p>
       <h2>See Your Business the Way Google and AI Will Show It — Free Preview</h2>
       <p>Tell us about your business. We'll send a concept homepage, a Google profile draft and a snapshot of how AI could describe you. Free preview in 24 hours. No payment, no obligation.</p>
       <p>Contact: WhatsApp +91 6284925684 | Email hello@sagedo.in | Visit sagedo.in</p>
@@ -116,11 +116,11 @@ const routes = [
       <p>Explore real production systems engineered and shipped by SAGEDO. Fast-by-design performance, 100% data sovereignty, and zero per-seat software taxes.</p>
       <h2>Featured Client Case Studies</h2>
       <ul>
-        <li><strong>Kizen Education — Zero-Seat Custom CRM:</strong> Lead response latency slashed from 6 hours to 45 seconds. ₹3.6L/year recurring SaaS fees eliminated. 29 SQL migrations, 4-tier Supabase RLS.</li>
-        <li><strong>Proactive Dental Surgery — Specialist Patient Gateway:</strong> Fast-by-design mobile UX, interactive smile visualizer, +180% qualified appointment bookings.</li>
-        <li><strong>Bharat Precision Industrial Forge — Institutional ERP &amp; Catalog:</strong> Institutional precision engineering portal with real-time RFQ telemetry and fast-by-design catalog search.</li>
-        <li><strong>Pause With SK — Somatic Wellness &amp; Membership Mobile App:</strong> Low-latency streaming, audio progression tracker, offline habit tracking.</li>
-        <li><strong>Aura Essentials — Headless E-Commerce &amp; WhatsApp Cart:</strong> Fast-by-design storefront with zero-drop WhatsApp cart recovery and 3.2x checkout conversion.</li>
+        <li><strong>Coaching &amp; Admissions Network (Chandigarh) — Zero-Seat Custom CRM:</strong> Lead response latency slashed from 6 hours to 45 seconds. ₹3.6L/year recurring SaaS fees eliminated. 29 SQL migrations, 4-tier Supabase RLS.</li>
+        <li><strong>Specialist Dental Practice (Mohali) — Patient Gateway:</strong> Fast-by-design mobile UX, interactive smile visualizer, +180% qualified appointment bookings.</li>
+        <li><strong>Precision Metal Forging Exporter (Ludhiana) — ERP &amp; Catalog:</strong> Institutional precision engineering portal with real-time RFQ telemetry and fast-by-design catalog search.</li>
+        <li><strong>Wellness &amp; Coaching Studio (Delhi NCR) — Membership Web App:</strong> Low-latency streaming, audio progression tracker, offline habit tracking.</li>
+        <li><strong>Organic Skincare D2C Brand (Delhi NCR) — Headless Storefront:</strong> Fast-by-design storefront with zero-drop WhatsApp cart recovery and 3.2x checkout conversion.</li>
         <li><strong>Local Domination Engine — Hyperlocal SEO &amp; Maps Infrastructure:</strong> Top 3 in Google Local 3-Pack across 12 target geo-coordinates.</li>
         <li><strong>Corporate Treasury Engine — Automated Revenue &amp; Expense Ledger:</strong> Multi-entity margin analytics, automated GST reconciliation, real-time runway telemetry.</li>
         <li><strong>SAGEDO Sovereign AI Operating Platform:</strong> End-to-end multi-agent execution pipeline delivering sub-48h client deployments with zero-defect QA.</li>

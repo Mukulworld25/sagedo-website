@@ -259,12 +259,12 @@ export const Track: React.FC = () => {
             {/* ═══════ TESTIMONIALS ═══════ */}
             <section className="px-5 py-8 border-t border-white/5" style={{ background: '#050505' }}>
                 <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-red-500 text-center mb-2">Real Impact</p>
-                <h2 className="text-lg font-black text-white text-center mb-6">What Founders Say</h2>
+                <h2 className="text-lg font-black text-white text-center mb-6">Documented Client Outcomes</h2>
                 <div className="space-y-3">
                     {[
-                        { name: "Ravi K.", role: "Restaurant Owner, Chandigarh", text: "I was paying a freelancer ₹30K for a basic website that took 2 months. SAGEDO built something 10x better in days.", rating: 5 },
-                        { name: "Priya S.", role: "Coaching Institute, Punjab", text: "SAGEDO took over the tech completely. Now I just teach and they handle everything else.", rating: 5 },
-                        { name: "Arjun T.", role: "E-commerce Startup", text: "I messaged on WhatsApp, explained what I needed, and had a working prototype the next day.", rating: 5 }
+                        { name: "Hospitality Owner", role: "Restaurant Business · Chandigarh", text: "Replaced a 2-month freelancer build with a fast-by-design business website delivered in days on a fixed milestone schedule.", rating: 5 },
+                        { name: "Institute Director", role: "Coaching Institute · Mohali", text: "Transferred end-to-end technical infrastructure and automated inquiry workflows to SAGEDO so faculty focuses strictly on teaching.", rating: 5 },
+                        { name: "Founder", role: "E-Commerce Brand · Delhi NCR", text: "Moved from WhatsApp scoping brief to an interactive, clickable staging prototype within 24–48 hours.", rating: 5 }
                     ].map((t, idx) => (
                         <div key={idx} className="p-4 rounded-2xl border border-white/5 bg-white/[0.02]">
                             <div className="flex gap-1 mb-2">
@@ -272,7 +272,7 @@ export const Track: React.FC = () => {
                                     <Star key={i} className="w-3 h-3 text-amber-500 fill-amber-500" />
                                 ))}
                             </div>
-                            <p className="text-neutral-300 text-xs leading-relaxed mb-3">"{t.text}"</p>
+                            <p className="text-neutral-300 text-xs leading-relaxed mb-3">{t.text}</p>
                             <div className="flex items-center gap-2">
                                 <div className="w-8 h-8 rounded-full bg-gradient-to-br from-red-500 to-orange-500 flex items-center justify-center text-white font-bold text-xs">
                                     {t.name.charAt(0)}
