@@ -433,8 +433,10 @@ export default function About() {
               <div className="shrink-0 flex flex-col items-center">
                 <div className="w-48 h-48 md:w-56 md:h-56 rounded-3xl bg-gradient-to-br from-primary via-red-500 to-amber-500 p-1 shadow-2xl shadow-primary/20 rotate-1 hover:rotate-0 transition-transform duration-500">
                   <img
-                    src="/founder_mukul.png"
+                    src="/founder_mukul.webp"
                     alt="Mukul Dhiman — Founder, SAGE DO"
+                    width={224}
+                    height={224}
                     className="w-full h-full rounded-3xl object-cover object-top"
                     onError={(e) => {
                       const target = e.target as HTMLImageElement;

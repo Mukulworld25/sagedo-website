@@ -7,7 +7,6 @@ import { trackWhatsAppClick } from "@/hooks/useAnalytics";
 import { useAuth } from "@/hooks/useAuth";
 import { useLanguage } from "@/components/LanguageProvider";
 import { useCurrency } from "@/contexts/CurrencyContext";
-import { motion, AnimatePresence } from "framer-motion";
 
 export default function Navigation() {
   const [location] = useLocation();
@@ -237,17 +236,10 @@ export default function Navigation() {
         </div>
       </div>
 
-      {/* Mobile Menu with smooth fluid slide & fade animation */}
-      <AnimatePresence>
-        {isMobileMenuOpen && (
-          <motion.div
-            initial={{ opacity: 0, height: 0, y: -8 }}
-            animate={{ opacity: 1, height: "auto", y: 0 }}
-            exit={{ opacity: 0, height: 0, y: -8 }}
-            transition={{ duration: 0.22, ease: "easeOut" }}
-            className="md:hidden overflow-hidden backdrop-blur-2xl bg-neutral-950/95 border-b border-white/[0.08] shadow-2xl"
-          >
-            <div className="px-4 pt-3 pb-5 space-y-1.5">
+      {/* Mobile Menu with lightweight CSS transition (avoids bundling framer-motion into entry chunk) */}
+      {isMobileMenuOpen && (
+        <div className="md:hidden overflow-hidden backdrop-blur-2xl bg-neutral-950/95 border-b border-white/[0.08] shadow-2xl animate-in fade-in slide-in-from-top-2 duration-200">
+          <div className="px-4 pt-3 pb-5 space-y-1.5">
               {navLinks.map((link) => {
                 const isActive = location === link.href;
                 return (
@@ -344,9 +336,8 @@ export default function Navigation() {
                 </div>
               )}
             </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+        </div>
+      )}
     </nav>
   );
 }

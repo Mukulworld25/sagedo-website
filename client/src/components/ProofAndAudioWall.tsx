@@ -141,7 +141,7 @@ const CHAT_STREAMS: ChatScreenshot[] = [
     industry: 'Dental Surgery & Specialist Care · Mohali',
     headlineMetric: '+42% Patient Booking Conversions',
     metricBadge: 'Sub-0.8s Mobile Booking',
-    imageFallback: '/sample_dental_desktop.png',
+    imageFallback: '/sample_dental_desktop.webp',
     messages: [
       {
         sender: 'client',

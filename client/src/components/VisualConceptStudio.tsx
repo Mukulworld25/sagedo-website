@@ -39,7 +39,7 @@ const previewProfiles: Record<BusinessType, PreviewData> = {
       "Zero-Lag Mobile Loading on 4G (Under 0.9s)",
       "Google Maps 5-Star Reputation Engine"
     ],
-    mockupImage: "/sample_dental_desktop.png",
+    mockupImage: "/sample_dental_desktop.webp",
     metrics: "+42% appointment conversions vs. old slow WordPress site"
   },
   manufacturing: {
@@ -320,7 +320,10 @@ Please send me my personalized 24-hour concept preview.`;
                     <img 
                       src={currentPreview.mockupImage} 
                       alt={currentPreview.title} 
+                      width={800}
+                      height={500}
                       className="w-full h-44 sm:h-56 object-cover object-top"
+                      loading="lazy"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent flex items-end p-3">
                       <span className="text-[11px] font-mono text-white/90 bg-black/60 px-2 py-1 rounded backdrop-blur-sm">

@@ -146,7 +146,7 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
       "Legacy bloated WordPress website loaded in 4.8 seconds on mobile, leaking high-value dental implant and cosmetic dentistry patients to regional competitors and suffering from high mobile bounce rates.",
     solution:
       "Rebuilt as a zero-framework semantic HTML5/ES6+ web app with sub-0.8s load times, 1-tap emergency booking bar, and structured MedicalBusiness JSON-LD schema.",
-    desktopImage: "/sample_dental_desktop.png",
+    desktopImage: "/sample_dental_desktop.webp",
     mobileImage: "/sample_dental_mobile.png",
     urlMockup: "proactivedental.com.au/booking",
     tags: [
@@ -600,6 +600,8 @@ export function InteractivePortfolioGallery() {
                   <img
                     src={project.desktopImage}
                     alt={project.title}
+                    width={800}
+                    height={500}
                     className="w-full h-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
                     loading="lazy"
                   />
@@ -823,6 +825,8 @@ export function InteractivePortfolioGallery() {
                       <img
                         src={selectedProject.desktopImage}
                         alt={`${selectedProject.title} Desktop View`}
+                        width={800}
+                        height={500}
                         className="w-full h-auto object-cover object-top"
                       />
                     </div>

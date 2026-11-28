@@ -290,8 +290,11 @@ export default function StudioReleaseCertificate() {
           <div className="flex flex-col sm:flex-row items-center sm:items-start gap-5 text-center sm:text-left">
             <div className="relative shrink-0">
               <img
-                src="/founder_mukul.png"
+                src="/founder_mukul.webp"
                 alt="Mukul Dhiman — Founder & Systems Architect"
+                width={80}
+                height={80}
+                loading="lazy"
                 className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl object-cover object-top border-2 border-emerald-500/40 shadow-xl"
               />
               <span className="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-emerald-500 border-2 border-[#0D101A] flex items-center justify-center text-[10px]" title="Active Accountability">
