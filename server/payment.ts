@@ -26,6 +26,10 @@ export function getPublicRazorpayKeyId(): string {
   return (process.env.RAZORPAY_KEY_ID || '').trim();
 }
 
+export function isRazorpayProductionEnv(): boolean {
+  return process.env.VERCEL_ENV === 'production';
+}
+
 function getRazorpay(): Razorpay {
   const keyId = (process.env.RAZORPAY_KEY_ID || '').trim();
   const keySecret = (process.env.RAZORPAY_KEY_SECRET || '').trim();
@@ -35,7 +39,7 @@ function getRazorpay(): Razorpay {
   }
 
   const mode = getRazorpayKeyMode(keyId);
-  if (mode === 'live' && process.env.NODE_ENV !== 'production') {
+  if (mode === 'live' && !isRazorpayProductionEnv()) {
     throw new Error('Refusing to use rzp_live_ Razorpay credentials outside production. Configure rzp_test_ keys.');
   }
 

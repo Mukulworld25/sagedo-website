@@ -18,8 +18,8 @@ import {
     type InsertContactMessage,
     type OrderActivity,
     type InsertOrderActivity,
-} from "@shared/schema";
-import { IStorage } from "./storage";
+} from "../shared/schema.js";
+import { IStorage } from "./storage.js";
 import bcrypt from 'bcrypt';
 import { v4 as uuidv4 } from 'uuid';
 

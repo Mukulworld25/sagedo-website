@@ -1,18 +1,16 @@
 import type { Express } from "express";
-import { createServer, type Server } from "http";
-import { storage } from "./storage";
-import { setupAuth, registerCustomer, loginUser, isAuthenticated, isAdmin, generate2FASecret, generate2FAQRCode, verify2FAToken } from "./auth";
-import { createPaymentOrder, verifyPaymentSignature, getPublicRazorpayKeyId, getRazorpayKeyMode } from "./payment";
-import { sendOrderConfirmationEmail, sendPaymentSuccessEmail, sendOrderDeliveredEmail, sendAccountDeletionEmail, sendContactEmail, escapeHtml } from "./email";
-import { BrunoBrain } from "./bruno";
-import { insertContactMessageSchema } from "@shared/schema";
-import { getPricingPackage, isValidPackageId, calculateDueToday, normalizePaymentPlan } from "@shared/pricing";
+import { storage } from "./storage.js";
+import { setupAuth, registerCustomer, loginUser, isAuthenticated, isAdmin, generate2FASecret, generate2FAQRCode, verify2FAToken } from "./auth.js";
+import { createPaymentOrder, verifyPaymentSignature, getPublicRazorpayKeyId, getRazorpayKeyMode, isRazorpayProductionEnv } from "./payment.js";
+import { sendOrderConfirmationEmail, sendPaymentSuccessEmail, sendOrderDeliveredEmail, sendAccountDeletionEmail, sendContactEmail, sendWelcomeEmail, sendPasswordResetEmail, sendAdminTelegramAlert, notifyAdmins, escapeHtml } from "./email.js";
+import { BrunoBrain } from "./bruno.js";
+import { insertContactMessageSchema } from "../shared/schema.js";
+import { getPricingPackage, calculateDueToday, normalizePaymentPlan } from "../shared/pricing.js";
 import passport from 'passport';
 import PDFDocument from 'pdfkit';
 import multer from "multer";
-import { WebSocket, WebSocketServer } from "ws";
 import rateLimit from "express-rate-limit";
-import { supabase, uploadToSupabase } from "./supabase";
+import { supabase, uploadToSupabase, uploadMultipleToSupabase } from "./supabase.js";
 
 declare module "express-session" {
   interface SessionData {
@@ -56,19 +54,6 @@ const orderLimiter = rateLimit({
   message: "Too many orders created, please try again later."
 });
 
-// Global WebSocket Broadcaster
-let globalWss: WebSocketServer | undefined;
-function broadcastToAdmins(type: string, data: any) {
-  if (!globalWss) return;
-  globalWss.clients.forEach((client: any) => {
-    if (client.readyState === WebSocket.OPEN) {
-      // Ideally we check if client is admin here, but for MVP we send to all /ws subscribers
-      // and frontend handles visibility.
-      client.send(JSON.stringify({ type, data }));
-    }
-  });
-}
-
 // Configure multer for file uploads (5MB max limit enforced for P0 security)
 const upload = multer({
   storage: multer.memoryStorage(),
@@ -77,7 +62,7 @@ const upload = multer({
   }
 });
 
-export async function registerRoutes(app: Express): Promise<Server> {
+export async function registerRoutes(app: Express): Promise<void> {
   // Apply Global Rate Limiter
   app.use(globalLimiter);
 
@@ -112,18 +97,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
         hasWelcomeBonus: user.hasWelcomeBonus,
       };
 
+      await Promise.allSettled([
+        notifyAdmins(
+          `🆕 New User Registered: ${user.name || user.email}`,
+          `Name: ${user.name || 'N/A'}\nEmail: ${user.email}\nTime: ${new Date().toISOString()}`
+        ),
+        sendWelcomeEmail(user.email, user.name || 'Friend'),
+      ]);
+
       res.json({ success: true, user: req.session.user });
-
-      // Notify Admins
-      broadcastToAdmins('new_user', {
-        name: user.name,
-        email: user.email,
-        time: new Date().toLocaleTimeString()
-      });
-
-      // Send Welcome Email (Async)
-      const { sendWelcomeEmail } = await import('./email');
-      sendWelcomeEmail(user.email, user.name || 'Friend').catch(e => console.error("Welcome mail failed:", e));
 
     } catch (error: any) {
       res.status(400).json({ message: error.message });
@@ -176,7 +158,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
       await storage.setResetToken(user.id, resetToken, resetTokenExpiry);
 
       // Send reset email
-      const { sendPasswordResetEmail } = await import('./email');
       await sendPasswordResetEmail(email, user.name || 'User', resetToken);
 
       res.json({
@@ -265,7 +246,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // Logout
   app.post('/api/auth/logout', (req: any, res) => {
+    const clearAuthCookies = () => {
+      res.clearCookie('connect.sid', { path: '/' });
+      res.clearCookie('sagedo_sess', { path: '/' });
+    };
+    if (!req.session || typeof req.session.destroy !== 'function') {
+      clearAuthCookies();
+      return res.json({ success: true });
+    }
     req.session.destroy((err: any) => {
+      clearAuthCookies();
       if (err) return res.status(500).json({ message: 'Logout failed' });
       res.json({ success: true });
     });
@@ -664,18 +654,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Order created successfully
       console.log('New order created:', order.id, 'amountPaid:', dueToday, 'plan:', normalizedPlan);
 
-      // Send response immediately (don't wait for email)
-      res.json({
-        ...order,
-        totalContractValue: officialPrice,
-        dueToday,
-        paymentPlan: normalizedPlan,
-      });
-
       // Only send order confirmation email immediately for FREE orders
       // Paid orders receive confirmation & payment emails after verification in /api/payment/verify
       if (secureIsFree) {
-        sendOrderConfirmationEmail({
+        await sendOrderConfirmationEmail({
           customerName: customerName || 'Customer',
           customerEmail,
           orderId: order.id,
@@ -683,8 +665,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
           amount: 0,
           orderDate: new Date().toLocaleDateString('en-IN'),
           isFree: true
-        }).catch(err => console.error('Email failed (background):', err));
+        }).catch(err => console.error('Email failed (non-blocking):', err));
       }
+
+      res.json({
+        ...order,
+        totalContractValue: officialPrice,
+        dueToday,
+        paymentPlan: normalizedPlan,
+      });
     } catch (error: any) {
       console.error("Error creating order:", error);
       res.status(500).json({ message: "Failed to create order", error: error?.message || String(error) });
@@ -721,9 +710,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (keyMode === 'unconfigured') {
         return res.status(503).json({ message: 'Payment gateway is not configured' });
       }
-      if (keyMode === 'live' && process.env.NODE_ENV !== 'production') {
+      if (keyMode === 'live' && !isRazorpayProductionEnv()) {
         return res.status(400).json({
-          message: 'Live Razorpay keys are blocked in non-production mode. Configure rzp_test_ keys.',
+          message: 'Live Razorpay keys are blocked in non-production mode (VERCEL_ENV !== "production"). Configure rzp_test_ keys.',
           keyMode,
         });
       }
@@ -973,7 +962,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
     if (!message) return res.status(400).json({ message: "Message required" });
 
     try {
-      const { BrunoBrain } = await import('./bruno');
       const response = await BrunoBrain.processMessage(userId, message);
       res.json(response);
     } catch (error) {
@@ -1064,22 +1052,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
       }
 
-      res.json({ success: true, user: updatedUser, reward });
-
-      // UPDATE SESSION so frontend sees the new value
+      // UPDATE SESSION before sending response so Express/serverless flushes the updated cookie
       req.session.user = { ...req.session.user, ...updatedUser, isOnboardingCompleted: true };
 
-      // Notify Admins
       if (profession && profession !== "Skipped") {
-        broadcastToAdmins('survey_completed', {
-          name: user.name,
-          profession,
-          age,
-          referralSource,
-          reward,
-          time: new Date().toLocaleTimeString()
-        });
+        await notifyAdmins(
+          `📋 Onboarding Survey Completed: ${user.name || user.email}`,
+          `Agent: ${user.name}\nProfession: ${profession}\nAge: ${age}\nReferral: ${referralSource}\nReward: ${reward} Tokens`
+        );
       }
+
+      res.json({ success: true, user: updatedUser, reward });
     } catch (error) {
       console.error("Onboarding error:", error);
       res.status(500).json({ error: "Failed to submit survey" });
@@ -1158,7 +1141,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       // Upload to Supabase Storage
-      const { uploadMultipleToSupabase } = await import('./supabase');
       const uploadData = files.map(file => ({
         buffer: file.buffer,
         originalName: file.originalname,
@@ -1335,6 +1317,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
         userId: userId || null,
       });
 
+      await notifyAdmins(
+        `📝 New Feedback (${rating || 'N/A'}/5)`,
+        `User ID: ${userId || 'anonymous'}\nMessage: ${message}`
+      );
+
       res.json(feedback);
     } catch (error) {
       console.error("Error submitting feedback:", error);
@@ -1430,7 +1417,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Admin: Reset analytics only (visitors, service clicks) - safer than full reset
   app.post('/api/admin/reset-analytics', isAuthenticated, isAdmin, async (req: any, res) => {
     try {
-      const { db } = await import('./db');
+      const { db } = await import('./db.js');
       const { sql } = await import('drizzle-orm');
 
       // Clear site visits table
@@ -1615,7 +1602,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Bruno /clear endpoint
   app.post('/api/bruno/clear', (req: any, res) => {
     try {
-      const { BrunoBrain } = require('./bruno');
       const userId = req.session?.user?.id;
       BrunoBrain.clearHistory(userId);
       res.json({ success: true });
@@ -1635,16 +1621,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       console.log('📝 Feedback received:', { rating, feedback, type, userId, userEmail });
 
-      // Store in database (using contact_messages table or create a feedback system)
-      // For now, log it and notify admin
-      broadcastToAdmins('new_feedback', {
-        rating,
-        feedback,
-        type,
-        userId,
-        userEmail,
-        timestamp: new Date().toISOString()
-      });
+      await notifyAdmins(
+        `📝 New Feedback (${rating || 'N/A'}/5)`,
+        `Type: ${type || 'general'}\nUser: ${userEmail || userId || 'anonymous'}\nFeedback: ${feedback || ''}`
+      );
 
       res.json({ success: true, message: 'Feedback received! Thank you!' });
     } catch (error) {
@@ -1825,31 +1805,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
         source: 'sagedo.in/free-demo'
       };
 
-      // Real-time WebSocket push to admin dashboard
-      try {
-        broadcastToAdmins('new_lead', leadAlertPayload);
-      } catch (wsErr: any) {
-        console.error('WebSocket admin broadcast failed:', wsErr);
-      }
-
-      // Outbound Webhook dispatch to internal alert queue for WhatsApp speed-to-lead SLA
-      const webhookUrl = process.env.LEAD_ALERT_WEBHOOK_URL || process.env.WHATSAPP_WEBHOOK_URL || 'http://127.0.0.1:8765/webhook/lead';
-      if (webhookUrl) {
-        try {
-          fetch(webhookUrl, {
+      // Outbound Webhook dispatch to internal alert queue when configured
+      const webhookUrl = process.env.LEAD_ALERT_WEBHOOK_URL || process.env.WHATSAPP_WEBHOOK_URL;
+      const webhookPromise = webhookUrl
+        ? fetch(webhookUrl, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(leadAlertPayload),
             signal: AbortSignal.timeout(3000)
           }).catch(err => {
             console.error('Lead alert webhook delivery failed:', err.message);
-          });
-        } catch (webhookErr: any) {
-          console.error('Lead alert webhook invocation failed:', webhookErr.message);
-        }
-      }
+          })
+        : Promise.resolve();
 
-      // Parallelize Supabase persistence and admin notification email to ensure sub-3s speed-to-lead response
+      // Parallelize Supabase persistence and Telegram + email alerts so all settle before serverless freeze
       const enrichedNote = email
         ? [note ? note.trim() : null, `Email: ${email.trim()}`].filter(Boolean).join(' | ')
         : (note ? note.trim() : null);
@@ -1882,7 +1851,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
       })();
 
-      // Send admin notification email (reusing old audit mechanism)
+      // Send admin notification email & Telegram alert
       const interestList = Array.isArray(interests) && interests.length > 0
         ? interests.join(', ')
         : 'None specified';
@@ -1906,7 +1875,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
         console.error('Admin notification email failed for free demo:', emailErr);
       });
 
-      await Promise.allSettled([dbPromise, emailPromise]);
+      const telegramPromise = sendAdminTelegramAlert(
+        `🔥 FREE PREVIEW REQUEST: ${business_name.trim()} (${city.trim()})\nName: ${name.trim()}\nWhatsApp: ${whatsapp.trim()}\nEmail: ${email || 'Not provided'}\nInterests: ${interestList}`
+      );
+
+      await Promise.allSettled([dbPromise, emailPromise, telegramPromise, webhookPromise]);
 
       res.json({ success: true, message: 'Preview request received' });
     } catch (error: any) {
@@ -2072,14 +2045,4 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(500).json({ message: 'Failed to subscribe' });
     }
   });
-
-  const httpServer = createServer(app);
-
-  // Initialize WebSocket Server
-  globalWss = new WebSocketServer({ server: httpServer, path: '/ws' });
-  globalWss.on('connection', (ws) => {
-    console.log('New WebSocket Client Connected');
-  });
-
-  return httpServer;
 }

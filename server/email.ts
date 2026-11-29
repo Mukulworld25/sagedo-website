@@ -1,5 +1,5 @@
 import { Resend } from 'resend';
-import { CONTACT } from '@shared/contact';
+import { CONTACT } from '../shared/contact.js';
 
 // Initialize Resend with API key
 // MOCK: If no key, create a dummy object to safely log emails without crashing
@@ -456,4 +456,32 @@ export async function sendWelcomeEmail(email: string, name: string) {
     console.error('Failed to send welcome email:', error);
     // Don't throw, just log
   }
+}
+
+// ============================================
+// 9. SERVERLESS ADMIN ALERTS (TELEGRAM + EMAIL)
+// Replaces legacy persistent socket admin broadcasts
+// ============================================
+export async function sendAdminTelegramAlert(text: string): Promise<void> {
+  const token = process.env.TELEGRAM_BOT_TOKEN;
+  const chatId = process.env.TELEGRAM_CHAT_ID;
+  if (!token || !chatId) return;
+
+  try {
+    await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ chat_id: chatId, text }),
+      signal: AbortSignal.timeout(4000),
+    });
+  } catch (error) {
+    console.error('Telegram admin alert failed:', error);
+  }
+}
+
+export async function notifyAdmins(subject: string, textBody: string): Promise<void> {
+  await Promise.allSettled([
+    sendAdminTelegramAlert(`${subject}\n\n${textBody}`),
+    sendContactEmail('SAGEDO System', ADMIN_EMAIL, subject, textBody),
+  ]);
 }

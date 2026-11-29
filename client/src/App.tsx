@@ -56,7 +56,6 @@ const NotFound = React.lazy(() => import("@/pages/not-found"));
 const MobileAppEntry = React.lazy(() => import("./MobileAppEntry"));
 const ChatWidget = React.lazy(() => import("@/components/ChatWidget"));
 const OnboardingSurvey = React.lazy(() => import("@/components/OnboardingSurvey"));
-const AdminNotification = React.lazy(() => import("@/components/AdminNotification"));
 const ExitIntentPopup = React.lazy(() => import("@/components/ExitIntentPopup"));
 
 import Navigation from "@/components/Navigation";
@@ -154,7 +153,6 @@ function Router() {
       </Suspense>
       <CookieConsent />
       <Suspense fallback={null}>
-        <AdminNotification />
         <OnboardingSurvey />
         <ChatWidget />
         <ExitIntentPopup />

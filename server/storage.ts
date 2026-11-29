@@ -26,8 +26,8 @@ import {
   type OrderActivity,
   type InsertOrderActivity,
   orderActivities,
-} from "@shared/schema";
-import { db } from "./db";
+} from "../shared/schema.js";
+import { db } from "./db.js";
 import { eq, desc, sql, gte } from "drizzle-orm";
 
 export interface IStorage {
@@ -516,13 +516,13 @@ export class DatabaseStorage implements IStorage {
 
   // Email abuse prevention - track emails that have used welcome bonus
   async isEmailUsed(email: string): Promise<boolean> {
-    const { usedEmails } = await import("@shared/schema");
+    const { usedEmails } = await import("../shared/schema.js");
     const [result] = await db.select().from(usedEmails).where(eq(usedEmails.email, email.toLowerCase()));
     return !!result;
   }
 
   async markEmailUsed(email: string, reason: string = 'welcome_bonus'): Promise<void> {
-    const { usedEmails } = await import("@shared/schema");
+    const { usedEmails } = await import("../shared/schema.js");
     await db.insert(usedEmails).values({
       email: email.toLowerCase(),
       reason
@@ -562,7 +562,7 @@ export class DatabaseStorage implements IStorage {
   }
 }
 
-import { MemStorage } from "./memStorage";
+import { MemStorage } from "./memStorage.js";
 
 console.log("Storage check: DATABASE_URL is", process.env.DATABASE_URL ? "SET" : "NOT SET");
 export const storage = process.env.DATABASE_URL ? new DatabaseStorage() : new MemStorage();

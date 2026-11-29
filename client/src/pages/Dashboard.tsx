@@ -99,7 +99,7 @@ export default function Dashboard() {
 
   // Delete Account feature
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
-  const API_URL = ''; // Use relative URL - Vercel proxy forwards to Render
+  const API_URL = ''; // Same-origin relative /api URL served by Vercel Functions
 
   const deleteAccountMutation = useMutation({
     mutationFn: async () => {

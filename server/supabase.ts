@@ -3,13 +3,15 @@ import { createClient } from '@supabase/supabase-js';
 
 // Supabase configuration
 const supabaseUrl = process.env.SUPABASE_URL || 'https://zsevqsmpvgoipwlhzjoy.supabase.co';
-const supabaseKey = process.env.SUPABASE_KEY; // This should be the service_role key for backend operations if possible, or anon key with RLS policies
+const supabaseKey = process.env.SUPABASE_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY; // Prefer service_role key for backend operations
 
 if (!supabaseKey) {
-    console.warn('Missing SUPABASE_KEY environment variable. File uploads may fail.');
+    console.warn('Missing SUPABASE_KEY / SUPABASE_SERVICE_ROLE_KEY environment variable. Storage/DB calls may fail.');
 }
 
-export const supabase = createClient(supabaseUrl, supabaseKey || '');
+export const supabase = createClient(supabaseUrl, supabaseKey || '', {
+    auth: { persistSession: false, autoRefreshToken: false },
+});
 
 export interface UploadResult {
     url: string;

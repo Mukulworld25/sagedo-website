@@ -46,7 +46,7 @@ export default function Login() {
 
         try {
             const endpoint = isRegister ? '/api/auth/register' : '/api/auth/login';
-            const API_URL = ''; // Use relative URL - Vercel proxy forwards to Render
+            const API_URL = ''; // Same-origin relative /api URL served by Vercel Functions
 
             const response = await fetch(`${API_URL}${endpoint}`, {
                 method: 'POST',
