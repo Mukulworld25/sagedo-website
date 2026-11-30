@@ -10,7 +10,7 @@ import passport from 'passport';
 import PDFDocument from 'pdfkit';
 import multer from "multer";
 import rateLimit from "express-rate-limit";
-import { supabase, uploadToSupabase, uploadMultipleToSupabase } from "./supabase.js";
+import { supabase, getSupabaseClient, uploadToSupabase, uploadMultipleToSupabase } from "./supabase.js";
 
 declare module "express-session" {
   interface SessionData {
@@ -1984,7 +1984,11 @@ export async function registerRoutes(app: Express): Promise<void> {
   // Get approved testimonials for public display
   app.get('/api/testimonials/approved', async (_req, res) => {
     try {
-      const { data, error } = await supabase
+      const sb = getSupabaseClient();
+      if (!sb) {
+        return res.json([]);
+      }
+      const { data, error } = await sb
         .from('testimonials')
         .select('*')
         .eq('status', 'approved')
