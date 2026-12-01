@@ -27,7 +27,7 @@ import {
   type InsertOrderActivity,
   orderActivities,
 } from "../shared/schema.js";
-import { db } from "./db.js";
+import { db, isDatabaseConfigured } from "./db.js";
 import { eq, desc, sql, gte } from "drizzle-orm";
 
 export interface IStorage {
@@ -564,5 +564,13 @@ export class DatabaseStorage implements IStorage {
 
 import { MemStorage } from "./memStorage.js";
 
-console.log("Storage check: DATABASE_URL is", process.env.DATABASE_URL ? "SET" : "NOT SET");
-export const storage = process.env.DATABASE_URL ? new DatabaseStorage() : new MemStorage();
+export const storageMode: "postgres" | "memory" = isDatabaseConfigured ? "postgres" : "memory";
+console.log(`Storage check: DATABASE_URL is ${isDatabaseConfigured ? "SET" : "NOT SET"} (storage=${storageMode})`);
+if (storageMode === "memory") {
+  if (process.env.VERCEL_ENV === "production") {
+    console.error("CRITICAL: DATABASE_URL missing or placeholder in production; Express routes will return 503.");
+  } else {
+    console.warn("Warning: DATABASE_URL not configured; using in-memory MemStorage fallback in non-production.");
+  }
+}
+export const storage = isDatabaseConfigured ? new DatabaseStorage() : new MemStorage();

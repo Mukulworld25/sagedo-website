@@ -1,5 +1,29 @@
 import express, { type Express, type Request, type Response, type NextFunction } from "express";
 import { registerRoutes } from "./routes.js";
+import { isDatabaseConfigured, pingDatabase } from "./db.js";
+import { storageMode } from "./storage.js";
+
+const HEALTH_CHECK_ENV_KEYS = [
+  "DATABASE_URL",
+  "SESSION_SECRET",
+  "SUPABASE_URL",
+  "SUPABASE_SERVICE_ROLE_KEY",
+  "SUPABASE_KEY",
+  "RAZORPAY_KEY_ID",
+  "RAZORPAY_KEY_SECRET",
+  "RESEND_API_KEY",
+  "GEMINI_API_KEY",
+  "ADMIN_PASSWORD_HASH",
+  "TELEGRAM_BOT_TOKEN",
+] as const;
+
+function getHealthEnvFlags(): Record<(typeof HEALTH_CHECK_ENV_KEYS)[number], boolean> {
+  const flags = {} as Record<(typeof HEALTH_CHECK_ENV_KEYS)[number], boolean>;
+  for (const key of HEALTH_CHECK_ENV_KEYS) {
+    flags[key] = Boolean(process.env[key]?.trim());
+  }
+  return flags;
+}
 
 const ALLOWED_EXACT_ORIGINS = new Set([
   "https://sagedo.vercel.app",
@@ -113,14 +137,52 @@ export async function createApp(): Promise<Express> {
     next();
   });
 
-  app.get("/healthz", (_req, res) => res.send("OK"));
-  app.get("/api/health", (_req, res) =>
-    res.json({
+  app.get("/api/health", async (_req, res) => {
+    res.setHeader("Cache-Control", "no-store, max-age=0");
+    const dbPing = await pingDatabase(2000);
+    return res.json({
       status: "OK",
       runtime: isVercel ? "vercel" : "node",
       environment: process.env.VERCEL_ENV || process.env.NODE_ENV || "development",
-    })
-  );
+      storage: storageMode,
+      db: dbPing.status,
+      env: getHealthEnvFlags(),
+    });
+  });
+
+  const isVercelProduction = process.env.VERCEL_ENV === "production";
+  if (!isVercelProduction) {
+    if (!isDatabaseConfigured) {
+      console.warn("Warning: Running with memory storage fallback because DATABASE_URL is not configured.");
+    } else {
+      void pingDatabase(2000).then((ping) => {
+        if (!ping.ok) {
+          console.warn(`Warning: Non-production startup DB ping failed (${ping.status}); keeping runtime active.`);
+        }
+      });
+    }
+  }
+
+  // Production DB guard: refuse silent memory fallback or broken DB across every route except /api/health
+  app.use(async (req, res, next) => {
+    if (req.path === "/api/health" || req.path === "/api/health/") {
+      return next();
+    }
+    if (!isVercelProduction) {
+      return next();
+    }
+    if (!isDatabaseConfigured) {
+      return res.status(503).json({ message: "Service unavailable" });
+    }
+    const dbPing = await pingDatabase(2000);
+    if (!dbPing.ok) {
+      console.error(`Production DB guard blocked ${req.method} ${req.path}: ${dbPing.status}`);
+      return res.status(503).json({ message: "Service unavailable" });
+    }
+    return next();
+  });
+
+  app.get("/healthz", (_req, res) => res.send("OK"));
 
   await registerRoutes(app);
 

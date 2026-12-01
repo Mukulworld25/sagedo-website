@@ -3,11 +3,11 @@ import { drizzle } from 'drizzle-orm/node-postgres';
 import * as schema from "../shared/schema.js";
 
 // Check if DATABASE_URL is properly configured
-const DATABASE_URL = process.env.DATABASE_URL;
+const DATABASE_URL = process.env.DATABASE_URL?.trim();
 export const isDatabaseConfigured = Boolean(DATABASE_URL && !DATABASE_URL.includes('placeholder'));
 
 if (!isDatabaseConfigured) {
-    console.warn('⚠️  DATABASE_URL not configured. Database features will be disabled.');
+    console.warn('⚠️  DATABASE_URL not configured. Using memory fallback in non-production.');
     console.warn('⚠️  Set DATABASE_URL to your Supabase pooled Postgres connection string.');
 }
 
@@ -44,3 +44,69 @@ export const pool = isDatabaseConfigured
 export const db = isDatabaseConfigured
     ? drizzle(pool, { schema })
     : (null as any); // Mock db when database not configured
+
+export interface DatabasePingResult {
+    ok: boolean;
+    status: 'ok' | `error: ${string}`;
+}
+
+function sanitizeDbErrorMessage(err: unknown): string {
+    const anyErr = err as { code?: unknown; message?: unknown } | null | undefined;
+    const code = typeof anyErr?.code === 'string' ? anyErr.code.trim() : '';
+    const rawMessage = typeof anyErr?.message === 'string' ? anyErr.message : String(err || 'unknown error');
+    const cleaned = rawMessage
+        .replace(/postgres(?:ql)?:\/\/\S+/gi, '[redacted-url]')
+        .replace(/password\s*[=:]\s*\S+/gi, 'password=[redacted]')
+        .replace(/for user\s+"[^"]*"/gi, 'for user [redacted]')
+        .replace(/\s+/g, ' ')
+        .trim();
+    const combined = code
+        ? cleaned && !cleaned.includes(code)
+            ? `${code}: ${cleaned}`
+            : code
+        : cleaned;
+    return (combined || 'connection failed').slice(0, 80);
+}
+
+let inFlightPing: Promise<DatabasePingResult> | null = null;
+
+/**
+ * Verifies PostgreSQL connectivity with a bounded SELECT 1 query and coalesces
+ * concurrent calls so warm serverless instances do not exhaust small pool limits.
+ */
+export async function pingDatabase(timeoutMs = 2000): Promise<DatabasePingResult> {
+    if (!isDatabaseConfigured || !pool) {
+        return { ok: false, status: 'error: DATABASE_URL missing or placeholder' };
+    }
+
+    if (inFlightPing) {
+        return inFlightPing;
+    }
+
+    inFlightPing = (async (): Promise<DatabasePingResult> => {
+        let timer: ReturnType<typeof setTimeout> | undefined;
+        try {
+            const queryPromise = pool.query('SELECT 1');
+            // Prevent late rejections from becoming unhandled if the timeout branch wins first.
+            queryPromise.catch(() => {});
+
+            const timeoutPromise = new Promise<never>((_resolve, reject) => {
+                timer = setTimeout(() => {
+                    reject(new Error(`timeout after ${timeoutMs}ms`));
+                }, timeoutMs);
+            });
+
+            await Promise.race([queryPromise, timeoutPromise]);
+            return { ok: true, status: 'ok' };
+        } catch (err) {
+            return { ok: false, status: `error: ${sanitizeDbErrorMessage(err)}` };
+        } finally {
+            if (timer !== undefined) {
+                clearTimeout(timer);
+            }
+            inFlightPing = null;
+        }
+    })();
+
+    return inFlightPing;
+}
