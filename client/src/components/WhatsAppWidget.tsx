@@ -2,7 +2,7 @@ import { WhatsAppIcon } from "@/components/icons/PlatformIcons";
 
 export default function WhatsAppWidget() {
     const phoneNumber = "916284925684"; // Your WhatsApp number
-    const message = encodeURIComponent("Hi! I have a question about SAGEDO services.");
+    const message = encodeURIComponent("Hi! I have a question about SAGE DO services.");
 
     return (
         <a

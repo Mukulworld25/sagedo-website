@@ -7,6 +7,7 @@ import { trackWhatsAppClick } from "@/hooks/useAnalytics";
 import { useAuth } from "@/hooks/useAuth";
 import { useLanguage } from "@/components/LanguageProvider";
 import { useCurrency } from "@/contexts/CurrencyContext";
+import { motion, AnimatePresence } from "framer-motion";
 
 export default function Navigation() {
   const [location] = useLocation();
@@ -15,17 +16,7 @@ export default function Navigation() {
   const { isAuthenticated, isLoading, user, logout } = useAuth();
   const { t } = useLanguage();
   const { currency, toggleCurrency } = useCurrency();
-
-  const handleLogout = async () => {
-    try {
-      await fetch('/api/auth/logout', { method: 'POST', credentials: 'include' });
-    } catch (e) {
-      console.warn('Logout API call failed:', e);
-    }
-    localStorage.removeItem('sagedo_auth_user');
-    sessionStorage.removeItem('sagedo_onboarding_skipped');
-    window.location.href = '/';
-  };
+  const API_URL = 'https://zsevqsmpvgoipwlhzjoy.supabase.co/functions/v1';
 
   // Scroll detection for dynamic glassmorphic backdrop
   useEffect(() => {
@@ -88,7 +79,7 @@ export default function Navigation() {
                   <span className="bg-gradient-to-r from-neutral-100 via-primary to-neutral-200 bg-clip-text text-transparent bg-[length:200%_auto] animate-shimmer">
                     SAGE
                   </span>
-                  <span className="text-foreground">DO</span>
+                  <span className="text-foreground ml-0.5">DO</span>
                 </span>
                 {/* Glow effect */}
                 <div className="absolute inset-0 blur-lg bg-primary/20 opacity-0 group-hover:opacity-100 transition-opacity" />
@@ -163,7 +154,11 @@ export default function Navigation() {
                         size="sm"
                         variant="default"
                         data-testid="button-logout"
-                        onClick={handleLogout}
+                        onClick={async () => {
+                          await fetch(`${API_URL}/api/auth/logout`, { method: 'POST' });
+                          logout();
+                          window.location.href = '/';
+                        }}
                         className="h-8 text-xs bg-neutral-800 hover:bg-neutral-700 rounded-lg"
                       >
                         Logout
@@ -186,7 +181,7 @@ export default function Navigation() {
 
                       {/* Modern Refined WhatsApp Button with Emerald Gradient & Halo Glow */}
                       <a 
-                        href="https://wa.me/916284925684?text=Hi%20Mukul!%20I%20visited%20SAGEDO%20and%20I'm%20interested%20in%20your%20services." 
+                        href="https://wa.me/916284925684?text=Hi%20Mukul!%20I%20visited%20SAGE%20DO%20and%20I'm%20interested%20in%20your%20services." 
                         target="_blank" 
                         rel="noopener noreferrer"
                         onClick={() => trackWhatsAppClick('navbar_desktop_cta')}
@@ -236,10 +231,17 @@ export default function Navigation() {
         </div>
       </div>
 
-      {/* Mobile Menu with lightweight CSS transition (avoids bundling framer-motion into entry chunk) */}
-      {isMobileMenuOpen && (
-        <div className="md:hidden overflow-hidden backdrop-blur-2xl bg-neutral-950/95 border-b border-white/[0.08] shadow-2xl animate-in fade-in slide-in-from-top-2 duration-200">
-          <div className="px-4 pt-3 pb-5 space-y-1.5">
+      {/* Mobile Menu with smooth fluid slide & fade animation */}
+      <AnimatePresence>
+        {isMobileMenuOpen && (
+          <motion.div
+            initial={{ opacity: 0, height: 0, y: -8 }}
+            animate={{ opacity: 1, height: "auto", y: 0 }}
+            exit={{ opacity: 0, height: 0, y: -8 }}
+            transition={{ duration: 0.22, ease: "easeOut" }}
+            className="md:hidden overflow-hidden backdrop-blur-2xl bg-neutral-950/95 border-b border-white/[0.08] shadow-2xl"
+          >
+            <div className="px-4 pt-3 pb-5 space-y-1.5">
               {navLinks.map((link) => {
                 const isActive = location === link.href;
                 return (
@@ -305,7 +307,11 @@ export default function Navigation() {
                         variant="default"
                         data-testid="button-mobile-logout"
                         className="w-full rounded-xl bg-neutral-800 hover:bg-neutral-700"
-                        onClick={handleLogout}
+                        onClick={async () => {
+                          await fetch(`${API_URL}/api/auth/logout`, { method: 'POST' });
+                          logout();
+                          window.location.href = '/';
+                        }}
                       >
                         Logout
                       </Button>
@@ -313,7 +319,7 @@ export default function Navigation() {
                   ) : (
                     <div className="space-y-2.5">
                       <a 
-                        href="https://wa.me/916284925684?text=Hi%20Mukul!%20I%20visited%20SAGEDO%20and%20I'm%20interested%20in%20your%20services." 
+                        href="https://wa.me/916284925684?text=Hi%20Mukul!%20I%20visited%20SAGE%20DO%20and%20I'm%20interested%20in%20your%20services." 
                         target="_blank" 
                         rel="noopener noreferrer"
                         onClick={() => {
@@ -336,8 +342,9 @@ export default function Navigation() {
                 </div>
               )}
             </div>
-        </div>
-      )}
+          </motion.div>
+        )}
+      </AnimatePresence>
     </nav>
   );
 }

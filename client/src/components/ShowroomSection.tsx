@@ -50,7 +50,7 @@ const SHOWROOM_MODELS: ShowroomModel[] = [
         timeline: "7 Calendar Days",
         price: "₹15,000",
         description: "Dense technical spec sheets, CAD/PDF download gates, and 1-tap bulk order RFQs on WhatsApp.",
-        features: ["Fast by design on Mobile 4G", "PDF Spec Download Capture", "Direct WhatsApp RFQ Routing", "Google Maps Local 3-Pack"],
+        features: ["Sub-1s Mobile 4G Load", "PDF Spec Download Capture", "Direct WhatsApp RFQ Routing", "Google Maps Local 3-Pack"],
         mockupType: "browser"
       },
       {
@@ -103,8 +103,8 @@ const SHOWROOM_MODELS: ShowroomModel[] = [
         accentColor: "emerald",
         timeline: "7 Calendar Days",
         price: "₹25,000",
-        description: "Fast-by-design mobile experience with native GPay/PhonePe/Paytm 1-tap checkout, slashing cart abandonment.",
-        features: ["Fast by design on Indian 4G", "1-Tap UPI Native Checkout", "Automated WhatsApp Order Confirmation", "Meta CAPI Pixel Tracking"],
+        description: "Sub-0.8s mobile storefront with native GPay/PhonePe/Paytm 1-tap checkout, slashing cart abandonment.",
+        features: ["Sub-0.8s LCP on Indian 4G", "1-Tap UPI Native Checkout", "Automated WhatsApp Order Confirmation", "Meta CAPI Pixel Tracking"],
         mockupType: "mobile"
       },
       {
@@ -157,8 +157,8 @@ const SHOWROOM_MODELS: ShowroomModel[] = [
         accentColor: "emerald",
         timeline: "7 Calendar Days",
         price: "₹15,000",
-        description: "Fast by design on mobile. Patients select doctor slot and get automated WhatsApp confirmation.",
-        features: ["Google Maps Local 3-Pack Optimization", "Fast-by-Design Mobile Appointment Scheduler", "Automated 2h WhatsApp Reminders", "Doctor Availability Calendar"],
+        description: "Loads in under 1 second on mobile. Patients select doctor slot and get automated WhatsApp confirmation.",
+        features: ["Google Maps Local 3-Pack Optimization", "Sub-1s Mobile Appointment Scheduler", "Automated 2h WhatsApp Reminders", "Doctor Availability Calendar"],
         mockupType: "mobile"
       },
       {
@@ -266,7 +266,7 @@ const SHOWROOM_MODELS: ShowroomModel[] = [
         timeline: "5 Calendar Days",
         price: "₹15,000",
         description: "Mobile catalog engineered to rank in Google Local 3-Pack. Customers browse menu and call/WhatsApp instantly.",
-        features: ["Google Maps Local Ranking Optimization", "Fast-by-Design Mobile Service Menu", "1-Tap Click-to-Call & WhatsApp", "Opening Hours & Live Direction Map"],
+        features: ["Google Maps Local Ranking Optimization", "Sub-0.8s Mobile Service Menu", "1-Tap Click-to-Call & WhatsApp", "Opening Hours & Live Direction Map"],
         mockupType: "mobile"
       },
       {
@@ -320,7 +320,7 @@ const SHOWROOM_MODELS: ShowroomModel[] = [
         timeline: "5 Calendar Days",
         price: "₹15,000",
         description: "Monochrome dark aesthetic, executive biography, press features, and direct WhatsApp / Zoom booking link.",
-        features: ["Editorial Typography & Executive Bio", "Press & Media Recognition Logos", "1-Tap VIP Meeting Scheduler", "Fast-by-Design Global CDN Load"],
+        features: ["Editorial Typography & Executive Bio", "Press & Media Recognition Logos", "1-Tap VIP Meeting Scheduler", "Sub-0.8s Global CDN Load"],
         mockupType: "browser"
       },
       {
@@ -814,7 +814,7 @@ const SHOWROOM_MODELS: ShowroomModel[] = [
         timeline: "3 Calendar Days",
         price: "₹15,000",
         description: "High-speed private server configured with Ubuntu LTS, Nginx reverse proxy, SSL, and automated firewall rules.",
-        features: ["Dedicated Fast CPU & RAM Allocation", "SSL & Cloudflare Edge Protection", "Automated Daily Encrypted Backups", "Fast-by-Design Server Response (TTFB)"],
+        features: ["Dedicated Fast CPU & RAM Allocation", "SSL & Cloudflare Edge Protection", "Automated Daily Encrypted Backups", "Sub-0.5s Server Response Time (TTFB)"],
         mockupType: "browser"
       },
       {
@@ -1078,7 +1078,7 @@ const SHOWROOM_MODELS: ShowroomModel[] = [
     category: "brand",
     categoryLabel: "Brand & Legal",
     tagline: "Brand name search and legal trademark filing assistance",
-    startingPrice: "₹4,999",
+    startingPrice: "₹6,500",
     variations: [
       {
         id: "trademark_search_report",
@@ -1097,7 +1097,7 @@ const SHOWROOM_MODELS: ShowroomModel[] = [
         archetype: "Application Filing",
         accentColor: "emerald",
         timeline: "2 Calendar Days",
-        price: "₹4,999",
+        price: "₹6,500",
         description: "Complete preparation and filing of Form TM-A with IP India. Enables immediate legal use of the ™ symbol.",
         features: ["Form TM-A Preparation & Submission", "Immediate Right to Use ™ Symbol", "Government Filing Receipt Handover", "Class Categorization Advice (Govt fees extra)"],
         mockupType: "browser"
@@ -1132,7 +1132,7 @@ const SHOWROOM_MODELS: ShowroomModel[] = [
     category: "brand",
     categoryLabel: "Brand & Legal",
     tagline: "12-slide institutional pitch deck and 3-year cash flow model for fundraising",
-    startingPrice: "₹9,999",
+    startingPrice: "₹15,000",
     variations: [
       {
         id: "angel_pitch_deck",
@@ -1140,7 +1140,7 @@ const SHOWROOM_MODELS: ShowroomModel[] = [
         archetype: "Seed Pitch Deck",
         accentColor: "amber",
         timeline: "5 Calendar Days",
-        price: "₹9,999",
+        price: "₹15,000",
         description: "Clean narrative deck: Problem, Solution, Market TAM, Business Model, Traction, and The Ask.",
         features: ["12 Bespoke Investor-Ready Slides", "Sharp Visual Charts & Unit Economics", "Editable PowerPoint & PDF Export", "Executive Elevator Pitch Summary"],
         mockupType: "browser"
@@ -1201,7 +1201,7 @@ export default function ShowroomSection() {
         {/* Header Block */}
         <div className="text-center max-w-3xl mx-auto mb-10">
           <Badge className="bg-amber-500/10 text-amber-400 border-amber-500/20 text-xs font-bold uppercase tracking-widest px-3 py-1 mb-3">
-            <Sparkles className="w-3.5 h-3.5 mr-1.5 inline" /> The SAGEDO Showroom
+            <Sparkles className="w-3.5 h-3.5 mr-1.5 inline" /> The SAGE DO Showroom
           </Badge>
           <h2 className="text-3xl sm:text-5xl font-black text-white tracking-tight">
             Browse Everything We Build.
@@ -1251,7 +1251,7 @@ export default function ShowroomSection() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
           {filteredModels.map((model) => {
             const waText = encodeURIComponent(
-              `Hi Mukul! I'm interested in the "${model.name}" from the SAGEDO Showroom. Can we discuss specs and the 48-hour prototype?`
+              `Hi Mukul! I'm interested in the "${model.name}" from the SAGE DO Showroom. Can we discuss specs and the 48-hour prototype?`
             );
 
             return (

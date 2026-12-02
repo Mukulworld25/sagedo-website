@@ -49,7 +49,7 @@ export default function FreelancerAlternative() {
                     <h2 className="text-2xl font-bold text-foreground mb-8 text-center">The SAGEDO Solution</h2>
                     <div className="space-y-6 text-lg text-muted-foreground leading-relaxed mb-16">
                         <p>With SAGEDO, you get a <strong className="text-foreground">dedicated team, not a solo freelancer</strong>. Your project is tracked in real-time. You communicate via WhatsApp with &lt;5 minute response times. And we deliver in 24-48 hours — not 2-3 weeks.</p>
-                        <p>Our pricing starts at ₹15,000 for a complete website + brand identity — cheaper than most experienced freelancers, with verified QA checks and clear milestone delivery.</p>
+                        <p>Our pricing starts at ₹15,000 for a complete website + brand identity — cheaper than most experienced freelancers, with 10x better reliability.</p>
                     </div>
 
                     <div className="p-8 rounded-2xl bg-gradient-to-r from-primary/10 to-destructive/10 border border-primary/20 text-center">

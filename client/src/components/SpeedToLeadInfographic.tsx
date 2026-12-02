@@ -14,7 +14,7 @@ export default function SpeedToLeadInfographic() {
     {
       step: "02",
       icon: Zap,
-      title: "Fast-by-Design Paint",
+      title: "0.8s Instant Paint",
       sub: "Hand-coded site opens before they can blink",
       badge: "Zero Bounce Loss",
       color: "border-emerald-500/40 text-emerald-400 bg-emerald-500/10"

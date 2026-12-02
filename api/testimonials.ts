@@ -34,7 +34,7 @@ const MAX_PAYLOAD_BYTES = 8192; // 8KB
 
 const testimonialSchema = z.object({
   name: z.string({ required_error: 'Name is required' }).trim().min(1, 'Name is required').max(150),
-  business: z.string().trim().max(150).optional().default(''),
+  business: z.string({ required_error: 'Business is required' }).trim().min(1, 'Business is required').max(150),
   rating: z.coerce.number({ required_error: 'Rating is required' }).int().min(1, 'Rating must be between 1 and 5').max(5, 'Rating must be between 1 and 5'),
   written_review: z.string({ required_error: 'Written review is required' }).trim().min(1, 'Written review is required').max(3000),
   consent: z.boolean({ required_error: 'Consent is required' }),

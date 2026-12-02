@@ -103,7 +103,7 @@ export default function VisibilityHero({
           >
             <div className="flex items-center gap-1.5">
               <ShieldCheck className="w-4 h-4 text-emerald-400" />
-              <span>Based in Mohali, built for businesses across Punjab, Chandigarh and North India.</span>
+              <span>Based in Mohali, built for businesses across Punjab, Chandigarh and Himachal.</span>
             </div>
           </m.div>
         </div>

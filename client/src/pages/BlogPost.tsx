@@ -125,7 +125,7 @@ Freelancers on Upwork, Fiverr, or local contacts charge ₹10K-₹30K for a basi
 
 Indian digital agencies charge premium because of their overhead — offices in BKC or Cyber Hub, HR departments, account managers. You are paying for their infrastructure, not your output. They also operate on agency timelines: 4-8 weeks minimum, often stretching to 3-6 months.
 
-For enterprise or complex e-commerce projects, agencies make sense. For a standard business website, agency overhead often costs far more than it delivers.
+For enterprise or complex e-commerce projects, agencies make sense. For a standard business website? You are overpaying 5-10x.
 
 ## AI + Human Hybrid — The SAGEDO Approach (₹15,000 – ₹35,000)
 
@@ -169,7 +169,7 @@ GST registration makes you a legal entity. The next 5 steps make you a findable,
 
 **How long:** 15 minutes to create. 48-72 hours for Google to verify.
 
-**Cost:** Free (Google provides the platform). Professional setup and optimization by SAGEDO: ₹2,999 (or ₹3,999 with SEO/GEO/AEO).
+**Cost:** Free (Google provides the platform). Professional setup and optimization by SAGEDO: ₹799.
 
 ## 2. Professional Website
 
@@ -179,17 +179,17 @@ GST registration makes you a legal entity. The next 5 steps make you a findable,
 
 **How long:** 7 days with SAGEDO. 4-8 weeks with a traditional agency.
 
-**Cost:** ₹15,000 (SAGEDO Starter Launch; standalone 5-page website ₹10,000). ₹50K-₹5L (traditional agency).
+**Cost:** ₹15,000 (SAGEDO Starter Launch). ₹50K-₹5L (traditional agency).
 
 ## 3. Business Email
 
 **What:** A professional email like hello@yourbusiness.com instead of yourbusiness@gmail.com.
 
-**Why:** Sending invoices and proposals from a Gmail address screams "side hustle." A custom email on your own domain instantly boosts credibility and tells customers you are serious.
+**Why:** Sending invoices and proposals from a Gmail address screams "side hustle." A custom email on your own domain instantly boosts credibility, costs less than ₹100/month, and tells customers you are serious.
 
 **How long:** 30 minutes to set up with Google Workspace or Zoho Mail.
 
-**Cost:** ₹1,999 one-time setup with SAGEDO (plus mailbox provider plan).
+**Cost:** ₹75-₹200/month per user.
 
 ## 4. Brand Identity (Logo + Colors)
 
@@ -199,7 +199,7 @@ GST registration makes you a legal entity. The next 5 steps make you a findable,
 
 **How long:** 3-5 days with SAGEDO (includes 2 revision rounds).
 
-**Cost:** ₹4,999 standalone (or ₹2,999 in Brand Starter Combo). ₹10K-₹50K (design agency).
+**Cost:** ₹1,999-₹2,499 (SAGEDO). ₹10K-₹50K (design agency).
 
 ## 5. WhatsApp Business
 
@@ -209,7 +209,7 @@ GST registration makes you a legal entity. The next 5 steps make you a findable,
 
 **How long:** 20 minutes to set up the basics.
 
-**Cost:** Free (WhatsApp Business app). Custom WhatsApp bot by SAGEDO: ₹8,000.
+**Cost:** Free (WhatsApp Business app). Custom WhatsApp bot by SAGEDO: from ₹4,999.
 
 ## The All-in-One Solution
 
@@ -304,7 +304,7 @@ A basic profile gets you listed. An optimized profile gets you RANKED. Here is w
 
 ## Need Professional Help?
 
-If you want your Google Business Profile set up and optimized by professionals, SAGEDO handles the entire process for ₹2,999 (or ₹3,999 with SEO/GEO/AEO) — including category optimization, business description, photo guidance, verification support, and review strategy setup. Contact us on WhatsApp at +91 6284925684 or visit sagedo.in.`,
+If you want your Google Business Profile set up and optimized by professionals, SAGEDO handles the entire process for ₹799 — including category optimization, business description, photo guidance, verification support, and review strategy setup. Contact us on WhatsApp at +91 6284925684 or visit sagedo.in.`,
     },
     'best-app-development-company-india-2026': {
         title: 'Best Affordable App Development Companies in India — 2026 Guide',
@@ -324,7 +324,7 @@ India has over 50,000 app development companies. Finding the right one is overwh
 | Top Agency (Infosys-tier) | ₹5L – ₹20L | ₹10L – ₹50L | 4-8 months | Paid contract |
 | Mid Agency | ₹1L – ₹5L | ₹3L – ₹10L | 2-4 months | 1 month included |
 | Freelancer | ₹20K – ₹1L | ₹50K – ₹3L | 1-3 months | Usually none |
-| AI + Human Hybrid (SAGEDO) | ₹15K – ₹35K | ₹75,000 | 7-45 days | 30 days included |
+| AI + Human Hybrid (SAGEDO) | ₹15K – ₹35K | ₹95K | 7-15 days | 1 month included |
 
 ## What to Look for in an App Development Company
 
@@ -332,7 +332,7 @@ India has over 50,000 app development companies. Finding the right one is overwh
 
 **2. Portfolio with Similar Projects:** Ask to see live apps they have built — not mockups or designs. Check the apps on the Play Store. Read the reviews. If their past apps have 2-star ratings, yours will too.
 
-**3. Communication Style:** The primary reason app projects fail is communication breakdown. Choose a company that communicates via WhatsApp or Slack (real-time), not just email (slow). You should be able to reach the actual developer, not just a project manager.
+**3. Communication Style:** The #1 reason app projects fail is communication breakdown. Choose a company that communicates via WhatsApp or Slack (real-time), not just email (slow). You should be able to reach the actual developer, not just a project manager.
 
 **4. Fixed Price vs Hourly:** For well-defined projects, always go with fixed price. Hourly billing creates perverse incentives — the longer the project takes, the more they earn. Fixed price aligns incentives: they want to deliver fast so they can move to the next project.
 
@@ -346,7 +346,7 @@ Two years ago, building a production-ready app required a team of 4-6 developers
 - Test case writing and bug detection
 - Documentation and API contracts
 
-This is why companies like SAGEDO can deliver in days to weeks what used to take 3-6 months. AI does not replace developers — it amplifies them. One skilled developer with AI tools can output what a 5-person team produced in 2024.
+This is why companies like SAGEDO can deliver in 7-15 days what used to take 3-6 months. AI does not replace developers — it amplifies them. One skilled developer with AI tools can output what a 5-person team produced in 2024.
 
 ## The SAGEDO Approach
 
@@ -358,7 +358,7 @@ At SAGEDO, we build apps using:
 
 Our pricing:
 - **Web App:** ₹15,000 (Starter) to ₹35,000 (Full) — delivered in 7-12 days
-- **Full Mobile App:** ₹75,000 — 21-45 days, published to Play Store and App Store
+- **Full Mobile App:** ₹95,000 (VIP Launch) — delivered in 15 days, published to Play Store and App Store
 
 ## Red Flags to Avoid
 
@@ -369,7 +369,7 @@ Our pricing:
 
 ## The Bottom Line
 
-In 2026, there is no reason to spend ₹5L+ and wait 6 months for an app. AI-hybrid teams like SAGEDO deliver production-ready apps fast at a fraction of the cost. The technology gap between a ₹5L agency app and a ₹75,000 SAGEDO app has closed to near zero.
+In 2026, there is no reason to spend ₹5L+ and wait 6 months for an app. AI-hybrid teams like SAGEDO deliver production-ready apps in days at a fraction of the cost. The technology gap between a ₹5L agency app and a ₹95K SAGEDO app has closed to near zero.
 
 Get your free preview at sagedo.in/free-demo — we will send a concept preview and recommendations within 24 hours.`,
     },
@@ -548,7 +548,7 @@ If you have 3+ freelancers and you're spending half your day on WhatsApp coordin
 
 Posting once a week with a stock photo and a generic caption is worse than not posting at all. It signals that you don't care about your brand.
 
-**SAGEDO fix:** Full social profile setup, custom brand templates, and a content calendar starting at ₹2,999.
+**SAGEDO fix:** Full social profile setup, custom brand templates, and a content calendar starting at ₹1,999.
 
 ## 4. You Don't Know Where Your Leads Are Coming From
 

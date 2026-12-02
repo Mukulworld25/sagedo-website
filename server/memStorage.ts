@@ -18,8 +18,8 @@ import {
     type InsertContactMessage,
     type OrderActivity,
     type InsertOrderActivity,
-} from "../shared/schema.js";
-import { IStorage } from "./storage.js";
+} from "@shared/schema";
+import { IStorage } from "./storage";
 import bcrypt from 'bcrypt';
 import { v4 as uuidv4 } from 'uuid';
 
@@ -194,19 +194,6 @@ export class MemStorage implements IStorage {
         o.status = status;
         this.orders.set(id, o);
         return o;
-    }
-    async markOrderPaid(id: string, paymentId: string): Promise<Order> {
-        const o = this.orders.get(id);
-        if (!o) throw new Error('Order not found');
-        const updated: Order = {
-            ...o,
-            paymentStatus: 'paid',
-            paymentId,
-            status: o.status === 'pending' ? 'processing' : o.status,
-            updatedAt: new Date(),
-        };
-        this.orders.set(id, updated);
-        return updated;
     }
 
     // Tokens

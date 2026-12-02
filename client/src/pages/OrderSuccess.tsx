@@ -60,7 +60,7 @@ export default function OrderSuccess() {
                         Order Confirmed!
                     </h1>
                     <p className="text-lg text-muted-foreground">
-                        Thank you for trusting SAGEDO. Your order has been received and is being processed by our experts.
+                        Thank you for trusting SAGE DO. Your order has been received and is being processed by our experts.
                     </p>
                     {orderId && (
                         <div className="p-3 bg-muted/30 rounded-lg border border-border/50 inline-block">

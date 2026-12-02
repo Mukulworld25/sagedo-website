@@ -369,7 +369,7 @@ export default function PhoneSpeedAuditSection() {
 
                   <a
                     href={`https://wa.me/916284925684?text=${encodeURIComponent(
-                      `Hi SAGEDO Team! I tested ${result.url} on your speed test. It took ${result.loadTime} seconds to load (${result.bounceRate}% bounce risk). Can you tell me what's slowing it down?`
+                      `Hi SAGE DO Team! I tested ${result.url} on your speed test. It took ${result.loadTime} seconds to load (${result.bounceRate}% bounce risk). Can you tell me what's slowing it down?`
                     )}`}
                     target="_blank"
                     rel="noopener noreferrer"

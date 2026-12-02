@@ -1,5 +1,6 @@
-import React, { Suspense } from "react";
-import { Switch, Route, Redirect, useLocation } from "wouter";
+import React from "react";
+import { Suspense } from "react";
+import { Switch, Route, Redirect } from "wouter";
 import { HelmetProvider } from 'react-helmet-async';
 import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
@@ -52,22 +53,24 @@ const PillarPage = React.lazy(() => import("@/pages/PillarPage"));
 const Visibility = React.lazy(() => import("@/pages/visibility"));
 const NotFound = React.lazy(() => import("@/pages/not-found"));
 
-// Non-critical chrome & heavy /app WebView bundle are lazy-loaded to keep initial JS fast
-const MobileAppEntry = React.lazy(() => import("./MobileAppEntry"));
-const ChatWidget = React.lazy(() => import("@/components/ChatWidget"));
-const OnboardingSurvey = React.lazy(() => import("@/components/OnboardingSurvey"));
-const ExitIntentPopup = React.lazy(() => import("@/components/ExitIntentPopup"));
-
 import Navigation from "@/components/Navigation";
 import Footer from "@/components/Footer";
+import ChatWidget from "@/components/ChatWidget";
 import CookieConsent from "@/components/CookieConsent";
+import { apiRequest } from "@/lib/queryClient";
+import { useEffect } from "react";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import ScrollToTop from "@/components/ScrollToTop";
+import OnboardingSurvey from "@/components/OnboardingSurvey";
+import AdminNotification from "@/components/AdminNotification";
+import ExitIntentPopup from "@/components/ExitIntentPopup";
 import { useAnalytics } from "@/hooks/useAnalytics";
+import MobileAppEntry from "./MobileAppEntry";
+import { useLocation } from "wouter";
 
 function LoadingFallback() {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[#04060A]">
+    <div className="flex min-h-[50vh] items-center justify-center">
       <div className="flex flex-col items-center gap-3">
         <div className="h-7 w-7 border-2 border-emerald-400 border-t-transparent rounded-full animate-spin" />
         <p className="text-sm text-zinc-500 font-medium">Loading SAGEDO…</p>
@@ -76,90 +79,73 @@ function LoadingFallback() {
   );
 }
 
+
 function Router() {
   useAnalytics();
   const [location] = useLocation();
-  if (location.startsWith("/app")) {
-    return (
-      <Suspense fallback={<LoadingFallback />}>
-        <MobileAppEntry />
-      </Suspense>
-    );
-  }
+  if (location.startsWith("/app")) { return <MobileAppEntry />; }
   return (
     <>
-      <ScrollToTop />
-      <Navigation />
-      {/* Keep Footer inside the route Suspense boundary so Footer renders strictly after route content with zero CLS */}
-      <Suspense fallback={<LoadingFallback />}>
-        <div className="min-h-screen flex flex-col">
-          <div className="flex-1">
-            <Switch>
-              <Route path="/" component={Home} />
-              <Route path="/services" component={Services} />
-              <Route path="/wall-of-fame" component={WallOfFame} />
-              <Route path="/about" component={About} />
-              <Route path="/orders" component={Orders} />
-              <Route path="/login" component={Login} />
-              <Route path="/forgot-password" component={ForgotPassword} />
-              <Route path="/reset-password" component={ResetPassword} />
-              <Route path="/dashboard" component={Dashboard} />
-              <Route path="/admin" component={Admin} />
-              <Route path="/admin/orders/:id" component={OrderDetails} />
-              <Route path="/privacy-policy" component={PrivacyPolicy} />
-              <Route path="/terms-of-service" component={TermsOfService} />
-              <Route path="/refund-policy" component={RefundPolicy} />
-              <Route path="/shipping-policy" component={RefundPolicy} />
-              <Route path="/grievance-officer" component={GrievanceOfficer} />
-              <Route path="/contact" component={Contact} />
-              <Route path="/verify-email" component={VerifyEmail} />
-              <Route path="/settings" component={Settings} />
-              <Route path="/faq" component={FAQ} />
-              <Route path="/order-success" component={OrderSuccess} />
-              <Route path="/pay" component={Pay} />
-              <Route path="/free-demo" component={FreeDemo} />
-              <Route path="/free-demo/thanks" component={FreeDemoThanks} />
-              <Route path="/share-your-experience" component={ShareYourExperience} />
-              <Route path="/free-audit"><Redirect to="/free-demo" /></Route>
-              <Route path="/about-founder" component={AboutFounder} />
-              <Route path="/blog" component={Blog} />
-              <Route path="/blog/:slug" component={BlogPost} />
-              <Route path="/tools/ai-readiness-check" component={AIReadinessCheck} />
-              <Route path="/alternatives/agency-alternative" component={AgencyAlternative} />
-              <Route path="/alternatives/freelancer-alternative" component={FreelancerAlternative} />
-              <Route path="/alternatives/diy-ai-alternative" component={DIYAlternative} />
-              <Route path="/refer" component={Refer} />
-              <Route path="/agency-partner" component={AgencyPartner} />
-              <Route path="/partnerships" component={Partnerships} />
-              <Route path="/partner"><Redirect to="/partnerships" /></Route>
-              <Route path="/book-call" component={BookCall} />
-              <Route path="/careers" component={Careers} />
-              <Route path="/locations" component={Locations} />
-              <Route path="/visibility" component={Visibility} />
+      <ScrollToTop /><AdminNotification /><OnboardingSurvey /><Navigation />
+      <Switch>
+        <Route path="/"><Suspense fallback={<LoadingFallback />}><Home /></Suspense></Route>
+        <Route path="/services"><Suspense fallback={<LoadingFallback />}><Services /></Suspense></Route>
+        <Route path="/wall-of-fame"><Suspense fallback={<LoadingFallback />}><WallOfFame /></Suspense></Route>
+        <Route path="/about"><Suspense fallback={<LoadingFallback />}><About /></Suspense></Route>
+        <Route path="/orders"><Redirect to="/free-demo" /></Route>
+        <Route path="/login"><Suspense fallback={<LoadingFallback />}><Login /></Suspense></Route>
+        <Route path="/forgot-password"><Suspense fallback={<LoadingFallback />}><ForgotPassword /></Suspense></Route>
+        <Route path="/reset-password"><Suspense fallback={<LoadingFallback />}><ResetPassword /></Suspense></Route>
+        <Route path="/dashboard"><Suspense fallback={<LoadingFallback />}><Dashboard /></Suspense></Route>
+        <Route path="/admin"><Suspense fallback={<LoadingFallback />}><Admin /></Suspense></Route>
+        <Route path="/admin/orders/:id"><Suspense fallback={<LoadingFallback />}><OrderDetails /></Suspense></Route>
+        <Route path="/privacy-policy"><Suspense fallback={<LoadingFallback />}><PrivacyPolicy /></Suspense></Route>
+        <Route path="/terms-of-service"><Suspense fallback={<LoadingFallback />}><TermsOfService /></Suspense></Route>
+        <Route path="/refund-policy"><Suspense fallback={<LoadingFallback />}><RefundPolicy /></Suspense></Route>
+        <Route path="/shipping-policy"><Suspense fallback={<LoadingFallback />}><RefundPolicy /></Suspense></Route>
+        <Route path="/grievance-officer"><Suspense fallback={<LoadingFallback />}><GrievanceOfficer /></Suspense></Route>
+        <Route path="/contact"><Suspense fallback={<LoadingFallback />}><Contact /></Suspense></Route>
+        <Route path="/verify-email"><Suspense fallback={<LoadingFallback />}><VerifyEmail /></Suspense></Route>
+        <Route path="/settings"><Suspense fallback={<LoadingFallback />}><Settings /></Suspense></Route>
+        <Route path="/faq"><Suspense fallback={<LoadingFallback />}><FAQ /></Suspense></Route>
+        <Route path="/order-success"><Suspense fallback={<LoadingFallback />}><OrderSuccess /></Suspense></Route>
+        <Route path="/pay"><Suspense fallback={<LoadingFallback />}><Pay /></Suspense></Route>
+        <Route path="/free-demo"><Suspense fallback={<LoadingFallback />}><FreeDemo /></Suspense></Route>
+        <Route path="/free-demo/thanks"><Suspense fallback={<LoadingFallback />}><FreeDemoThanks /></Suspense></Route>
+        <Route path="/share-your-experience"><Suspense fallback={<LoadingFallback />}><ShareYourExperience /></Suspense></Route>
+        <Route path="/free-audit"><Redirect to="/free-demo" /></Route>
+        <Route path="/about-founder"><Suspense fallback={<LoadingFallback />}><AboutFounder /></Suspense></Route>
+        <Route path="/blog"><Suspense fallback={<LoadingFallback />}><Blog /></Suspense></Route>
+        <Route path="/blog/:slug"><Suspense fallback={<LoadingFallback />}><BlogPost /></Suspense></Route>
+        <Route path="/tools/ai-readiness-check"><Suspense fallback={<LoadingFallback />}><AIReadinessCheck /></Suspense></Route>
+        <Route path="/alternatives/agency-alternative"><Suspense fallback={<LoadingFallback />}><AgencyAlternative /></Suspense></Route>
+        <Route path="/alternatives/freelancer-alternative"><Suspense fallback={<LoadingFallback />}><FreelancerAlternative /></Suspense></Route>
+        <Route path="/alternatives/diy-ai-alternative"><Suspense fallback={<LoadingFallback />}><DIYAlternative /></Suspense></Route>
+        <Route path="/refer"><Suspense fallback={<LoadingFallback />}><Refer /></Suspense></Route>
+        <Route path="/agency-partner"><Suspense fallback={<LoadingFallback />}><AgencyPartner /></Suspense></Route>
+        <Route path="/partnerships"><Suspense fallback={<LoadingFallback />}><Partnerships /></Suspense></Route>
+        <Route path="/partner"><Redirect to="/partnerships" /></Route>
+        <Route path="/book-call"><Suspense fallback={<LoadingFallback />}><BookCall /></Suspense></Route>
+        <Route path="/careers"><Suspense fallback={<LoadingFallback />}><Careers /></Suspense></Route>
+        <Route path="/locations"><Suspense fallback={<LoadingFallback />}><Locations /></Suspense></Route>
+        
+        <Route path="/visibility"><Suspense fallback={<LoadingFallback />}><Visibility /></Suspense></Route>
+        
+        {/* AEO / GEO Pillar & City Routes (Tasks B & C) */}
+        <Route path="/ai-automation-agency-india"><Suspense fallback={<LoadingFallback />}><PillarPage slug="ai-automation-agency-india" /></Suspense></Route>
+        <Route path="/b2b-lead-generation-systems"><Suspense fallback={<LoadingFallback />}><PillarPage slug="b2b-lead-generation-systems" /></Suspense></Route>
+        <Route path="/custom-crm-development-chandigarh"><Suspense fallback={<LoadingFallback />}><PillarPage slug="custom-crm-development-chandigarh" /></Suspense></Route>
+        <Route path="/custom-crm-development-ludhiana"><Suspense fallback={<LoadingFallback />}><PillarPage slug="custom-crm-development-ludhiana" /></Suspense></Route>
+        <Route path="/custom-crm-development-panchkula"><Suspense fallback={<LoadingFallback />}><PillarPage slug="custom-crm-development-panchkula" /></Suspense></Route>
+        <Route path="/ai-automation-agency-zirakpur"><Suspense fallback={<LoadingFallback />}><PillarPage slug="ai-automation-agency-zirakpur" /></Suspense></Route>
 
-              {/* AEO / GEO Pillar & City Routes (Tasks B & C) */}
-              <Route path="/ai-automation-agency-india">{() => <PillarPage slug="ai-automation-agency-india" />}</Route>
-              <Route path="/b2b-lead-generation-systems">{() => <PillarPage slug="b2b-lead-generation-systems" />}</Route>
-              <Route path="/custom-crm-development-chandigarh">{() => <PillarPage slug="custom-crm-development-chandigarh" />}</Route>
-              <Route path="/custom-crm-development-ludhiana">{() => <PillarPage slug="custom-crm-development-ludhiana" />}</Route>
-              <Route path="/custom-crm-development-panchkula">{() => <PillarPage slug="custom-crm-development-panchkula" />}</Route>
-              <Route path="/ai-automation-agency-zirakpur">{() => <PillarPage slug="ai-automation-agency-zirakpur" />}</Route>
-
-              <Route component={NotFound} />
-            </Switch>
-          </div>
-          <Footer />
-        </div>
-      </Suspense>
-      <CookieConsent />
-      <Suspense fallback={null}>
-        <OnboardingSurvey />
-        <ChatWidget />
-        <ExitIntentPopup />
-      </Suspense>
+        <Route><Suspense fallback={<LoadingFallback />}><NotFound /></Suspense></Route>
+      </Switch>
+      <Footer /><ChatWidget /><CookieConsent /><ExitIntentPopup />
     </>
   );
 }
+
 
 export default function App() {
   return (
@@ -182,3 +168,4 @@ export default function App() {
     </HelmetProvider>
   );
 }
+

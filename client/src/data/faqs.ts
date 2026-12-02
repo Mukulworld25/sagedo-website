@@ -19,25 +19,25 @@ export const faqs: FAQItem[] = [
         category: 'trending'
     },
 
-    // --- General / About SAGEDO ---
+    // --- General / About SageDo ---
     {
         id: 'what_is_sagedo',
-        question: "What is SAGEDO?",
-        answer: "I’m glad you asked — SAGEDO is an AI + human hybrid service: fast AI work for speed, and experienced humans for precision. That combo gives you reliable, polished results every time.",
+        question: "What is SageDo?",
+        answer: "I’m glad you asked — SageDo is an AI + human hybrid service: fast AI work for speed, and experienced humans for precision. That combo gives you reliable, polished results every time.",
         keywords: ['what is sagedo', 'about sagedo', 'what do you do', 'who are you', 'how does it work'],
         category: 'general'
     },
     {
         id: 'founder_identity',
-        question: "Who runs SAGEDO?",
-        answer: "SAGEDO was founded by Mukul Dhiman, an entrepreneur from Chandigarh, India.\\n\\nHe built SAGEDO to help ambitious founders and professionals get quality execution without the usual agency retainers.\\n\\nWant to connect? Here are our official handles:\\n- LinkedIn: SAGEDO\\n- Email: hello@sagedo.in\\n- WhatsApp: +91 6284925684.\n\nEvery service combines AI speed with human precision.\n\nIf you’d like, I can also share our official social media links.",
+        question: "Who runs SageDo?",
+        answer: "SAGE DO was founded by Mukul Dhiman, an entrepreneur from Chandigarh, India.\\n\\nHe built SAGE DO to help ambitious founders and professionals get quality execution without the usual agency retainers.\\n\\nWant to connect? Here are our official handles:\\n- LinkedIn: SAGE DO\\n- Email: hello@sagedo.in\\n- WhatsApp: +91 6284925684.\n\nEvery service combines AI speed with human precision.\n\nIf you’d like, I can also share our official social media links.",
         keywords: ['who made you', 'who created you', 'who built you', 'who is your founder', 'who runs sagedo', 'who is behind sagedo', 'founder', 'your founder', 'mukul', 'developer', 'ceo', 'owner', 'boss', 'team'],
         category: 'general'
     },
     {
         id: 'meaning_of_sagedo',
-        question: "What does SAGEDO mean?",
-        answer: "**Sage** means expert wisdom.\n**Do** means human action.\n\nTogether, **SAGEDO** stands for expert intelligence backed by real human verification — so nothing goes wrong.",
+        question: "What does SageDo mean?",
+        answer: "**Sage** means expert wisdom.\n**Do** means human action.\n\nTogether, **SageDo** stands for expert intelligence backed by real human verification — so nothing goes wrong.",
         keywords: ['what does sagedo mean', 'meaning of sagedo', 'why is it called sagedo', 'name', 'definition'],
         category: 'general'
     },
@@ -50,7 +50,7 @@ export const faqs: FAQItem[] = [
     },
     {
         id: 'who_can_use',
-        question: "Who can use SAGEDO?",
+        question: "Who can use SageDo?",
         answer: "Founders, established businesses, professionals, and ambitious startups — anyone who needs world-class digital execution at AI speeds.",
         keywords: ['who can use', 'for whom', 'target audience', 'founder', 'professional', 'business'],
         category: 'general'

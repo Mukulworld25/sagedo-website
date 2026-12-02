@@ -3,7 +3,6 @@ import { Upload, ChevronRight, CheckCircle2, X, Star, Loader2, CreditCard, Spark
 import { allServices, ServiceDetail } from '../data/serviceData';
 import { useAuth } from '@/contexts/AuthContext';
 import { apiRequest } from '@/lib/queryClient';
-import { trackOrderPaid } from '@/hooks/useAnalytics';
 
 // Declare Razorpay on window
 declare global {
@@ -11,6 +10,8 @@ declare global {
     Razorpay: any;
   }
 }
+
+const API_URL = 'https://zsevqsmpvgoipwlhzjoy.supabase.co/functions/v1';
 
 export const PlaceOrder: React.FC = () => {
   const { user, isAuthenticated } = useAuth();
@@ -97,7 +98,7 @@ export const PlaceOrder: React.FC = () => {
       if (file) {
         const uploadFormData = new FormData();
         uploadFormData.append('files', file);
-        const uploadRes = await fetch('/api/upload', {
+        const uploadRes = await fetch(`${API_URL}/api/upload`, {
           method: 'POST',
           body: uploadFormData,
           credentials: 'include',
@@ -112,13 +113,11 @@ export const PlaceOrder: React.FC = () => {
       const response = await apiRequest('POST', '/api/orders', {
         customerName: user?.name || '',
         customerEmail: formData.email,
-        packageId: selectedService.id,
-        serviceId: selectedService.id,
         serviceName: selectedService.name,
         requirements: formData.requirements,
         fileUrls,
         deliveryPreference: formData.deliveryPreference,
-        isFreeOrder: Boolean(isGoldenEligible),
+        isFreeOrder: isGoldenEligible || orderAmount === 0,
       });
 
       const data = await response.json();
@@ -139,45 +138,39 @@ export const PlaceOrder: React.FC = () => {
         return;
       }
 
-      const payRes = await fetch('/api/payment/create-order', {
+      const payRes = await fetch(`${API_URL}/create-razorpay-order`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        credentials: 'include',
-        body: JSON.stringify({ orderId }),
+        body: JSON.stringify({
+          amount: orderAmount,
+          service_name: selectedService.name,
+          order_id: orderId,
+        }),
       });
 
-      if (!payRes.ok) {
-        const errData = await payRes.json().catch(() => ({}));
-        throw new Error(errData.message || 'Failed to create payment order');
-      }
+      if (!payRes.ok) throw new Error('Failed to create payment order');
       const paymentOrder = await payRes.json();
 
       const options = {
-        key: paymentOrder.keyId || paymentOrder.key_id,
-        amount: paymentOrder.amount_paise ?? paymentOrder.amount,
-        currency: paymentOrder.currency || 'INR',
-        name: 'SAGEDO',
+        key: paymentOrder.key_id,
+        amount: paymentOrder.amount,
+        currency: 'INR',
+        name: 'SAGE DO',
         description: selectedService.name,
-        order_id: paymentOrder.razorpayOrderId || paymentOrder.razorpay_order_id,
+        order_id: paymentOrder.razorpay_order_id,
         handler: async function (response: any) {
           try {
-            const verifyRes = await fetch('/api/payment/verify', {
+            const verifyRes = await fetch(`${API_URL}/verify-razorpay`, {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
-              credentials: 'include',
               body: JSON.stringify({
-                razorpayOrderId: response.razorpay_order_id,
-                razorpayPaymentId: response.razorpay_payment_id,
-                razorpaySignature: response.razorpay_signature,
-                orderId,
+                razorpay_order_id: response.razorpay_order_id,
+                razorpay_payment_id: response.razorpay_payment_id,
+                razorpay_signature: response.razorpay_signature,
+                order_id: orderId,
               }),
             });
             if (verifyRes.ok) {
-              trackOrderPaid({
-                orderId,
-                value: orderAmount,
-                serviceName: selectedService.name,
-              });
               setStep('success');
             } else {
               showToast('Payment verification failed. Contact support.');

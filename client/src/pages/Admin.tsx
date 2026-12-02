@@ -92,7 +92,7 @@ export default function Admin() {
     let phone = mobile.replace(/\s+/g, '');
     if (!phone.startsWith('+')) phone = '+91' + phone;
 
-    const text = `Hello! This is regarding your SAGEDO order #${orderId.slice(0, 8)}. We have an update for you.`;
+    const text = `Hello! This is regarding your SageDo order #${orderId.slice(0, 8)}. We have an update for you.`;
     window.open(`https://wa.me/${phone}?text=${encodeURIComponent(text)}`, '_blank');
   };
 
@@ -429,7 +429,7 @@ export default function Admin() {
                               return;
                             }
                             const phone = u.mobileNumber.replace(/\s+/g, '').replace(/^(\d{10})$/, '+91$1');
-                            const text = `Hey ${u.name.split(' ')[0]}! Welcome to SAGEDO. 👋 Just wanted to personally thank you for joining. Have you tried our Resume Scorer yet?`;
+                            const text = `Hey ${u.name.split(' ')[0]}! Welcome to SageDo. 👋 Just wanted to personally thank you for joining. Have you tried our Resume Scorer yet?`;
                             window.open(`https://wa.me/${phone}?text=${encodeURIComponent(text)}`, '_blank');
                           }}
                         >
@@ -442,7 +442,7 @@ export default function Admin() {
                           title="Send Email"
                           onClick={() => {
                             const subject = "Quick question about your resume";
-                            const body = `Hi ${u.name.split(' ')[0]},\n\nSaw you just joined SAGEDO. Welcome!\n\nI wanted to personally reach out and see if you need any help with your resume or job search strategy?\n\nBest,\nThe SAGEDO Team`;
+                            const body = `Hi ${u.name.split(' ')[0]},\n\nSaw you just joined SageDo. Welcome!\n\nI wanted to personally reach out and see if you need any help with your resume or job search strategy?\n\nBest,\nThe SageDo Team`;
                             window.location.href = `mailto:${u.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
                           }}
                         >
@@ -538,13 +538,13 @@ export default function Admin() {
                     <Button variant="outline" className="justify-start" onClick={() => navigator.clipboard.writeText(`Hook: "Stop sending this trash to recruiters!"\n\nShow: Cross out old resume.\n\nVoice: "This Objective is from 2005. Nobody cares. Replace it with a Power Summary. Numbers. Logic. Impact."\n\nShow: Glowing New Resume.\n\nCTA: "Link in bio to fix yours for ₹99."`)}>
                       🔥 The Resume Roast
                     </Button>
-                    <Button variant="outline" className="justify-start" onClick={() => navigator.clipboard.writeText(`Hook: "I lied to you. Use this AI tool instead."\n\nBody: "Everyone says use ChatGPT for resumes. Wrong. It makes you sound like a bot. Use SAGEDO. It scanning the job description first."\n\nCTA: "Try it free. Link in bio."`)}>
+                    <Button variant="outline" className="justify-start" onClick={() => navigator.clipboard.writeText(`Hook: "I lied to you. Use this AI tool instead."\n\nBody: "Everyone says use ChatGPT for resumes. Wrong. It makes you sound like a bot. Use SageDo. It scanning the job description first."\n\nCTA: "Try it free. Link in bio."`)}>
                       🎭 The "Sisinty" Hook
                     </Button>
                     <Button variant="outline" className="justify-start" onClick={() => navigator.clipboard.writeText(`Hook: "How to double your salary in 2026?"\n\nBody: "It's not hard work. It's Perceived Value. If your resume looks cheap, you are cheap. We fix the look and the logic."\n\nCTA: "Fix it for ₹99. DM me 'FIX'."`)}>
                       💰 The Salary Hack
                     </Button>
-                    <Button variant="outline" className="justify-start" onClick={() => navigator.clipboard.writeText(`Hook: "Stop applying on LinkedIn Easy Apply."\n\nBody: "You are competing with 500 people. Instead, fix your resume with SAGEDO, find the hiring manager, and DM them this script..."\n\nCTA: "Read caption for script."`)}>
+                    <Button variant="outline" className="justify-start" onClick={() => navigator.clipboard.writeText(`Hook: "Stop applying on LinkedIn Easy Apply."\n\nBody: "You are competing with 500 people. Instead, fix your resume with SageDo, find the hiring manager, and DM them this script..."\n\nCTA: "Read caption for script."`)}>
                       🛑 The "Don't Do This"
                     </Button>
                   </div>
