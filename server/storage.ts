@@ -26,8 +26,8 @@ import {
   type OrderActivity,
   type InsertOrderActivity,
   orderActivities,
-} from "@shared/schema";
-import { db } from "./db";
+} from "../shared/schema.js";
+import { db, isDatabaseConfigured } from "./db.js";
 import { eq, desc, sql, gte } from "drizzle-orm";
 
 export interface IStorage {
@@ -55,6 +55,7 @@ export interface IStorage {
   getOrdersByUserId(userId: string): Promise<Order[]>;
   createOrder(order: InsertOrder): Promise<Order>;
   updateOrderStatus(id: string, status: string, deliveryNotes?: string): Promise<Order>;
+  markOrderPaid(id: string, paymentId: string): Promise<Order>;
 
   // Token operations
   getUserTokenBalance(userId: string): Promise<number>;
@@ -323,6 +324,26 @@ export class DatabaseStorage implements IStorage {
     return updatedOrder;
   }
 
+  async markOrderPaid(id: string, paymentId: string): Promise<Order> {
+    const existing = await this.getOrderById(id);
+    if (!existing) {
+      throw new Error("Order not found");
+    }
+
+    const nextStatus = existing.status === 'pending' ? 'processing' : existing.status;
+    const [updatedOrder] = await db
+      .update(orders)
+      .set({
+        paymentStatus: 'paid',
+        paymentId,
+        status: nextStatus,
+        updatedAt: new Date(),
+      })
+      .where(eq(orders.id, id))
+      .returning();
+    return updatedOrder;
+  }
+
   // Token operations
   async getUserTokenBalance(userId: string): Promise<number> {
     const user = await this.getUser(userId);
@@ -495,13 +516,13 @@ export class DatabaseStorage implements IStorage {
 
   // Email abuse prevention - track emails that have used welcome bonus
   async isEmailUsed(email: string): Promise<boolean> {
-    const { usedEmails } = await import("@shared/schema");
+    const { usedEmails } = await import("../shared/schema.js");
     const [result] = await db.select().from(usedEmails).where(eq(usedEmails.email, email.toLowerCase()));
     return !!result;
   }
 
   async markEmailUsed(email: string, reason: string = 'welcome_bonus'): Promise<void> {
-    const { usedEmails } = await import("@shared/schema");
+    const { usedEmails } = await import("../shared/schema.js");
     await db.insert(usedEmails).values({
       email: email.toLowerCase(),
       reason
@@ -541,7 +562,15 @@ export class DatabaseStorage implements IStorage {
   }
 }
 
-import { MemStorage } from "./memStorage";
+import { MemStorage } from "./memStorage.js";
 
-console.log("Storage check: DATABASE_URL is", process.env.DATABASE_URL ? "SET" : "NOT SET");
-export const storage = process.env.DATABASE_URL ? new DatabaseStorage() : new MemStorage();
+export const storageMode: "postgres" | "memory" = isDatabaseConfigured ? "postgres" : "memory";
+console.log(`Storage check: DATABASE_URL is ${isDatabaseConfigured ? "SET" : "NOT SET"} (storage=${storageMode})`);
+if (storageMode === "memory") {
+  if (process.env.VERCEL_ENV === "production") {
+    console.error("CRITICAL: DATABASE_URL missing or placeholder in production; Express routes will return 503.");
+  } else {
+    console.warn("Warning: DATABASE_URL not configured; using in-memory MemStorage fallback in non-production.");
+  }
+}
+export const storage = isDatabaseConfigured ? new DatabaseStorage() : new MemStorage();

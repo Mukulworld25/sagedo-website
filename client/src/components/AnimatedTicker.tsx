@@ -1,15 +1,14 @@
-
 import { useEffect, useState } from "react";
 
 const taglines = [
     "AI Speed. Human Precision.",
     "Enterprise AI Solutions.",
-    "SAGE DO: Elite Execution Hybrid.",
+    "SAGEDO: Elite Execution Hybrid.",
     "From tedious tasks to grand goals.",
     "AI Speed. Human Precision.",
     "B2B Automation Hub.",
     "We build digital ecosystems.",
-    "SAGE DO: The Founder's Unfair Advantage.",
+    "SAGEDO: The Founder's Unfair Advantage.",
 ];
 
 export function AnimatedTicker() {

@@ -99,7 +99,7 @@ export default function Dashboard() {
 
   // Delete Account feature
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
-  const API_URL = ''; // Use relative URL - Vercel proxy forwards to Render
+  const API_URL = ''; // Same-origin relative /api URL served by Vercel Functions
 
   const deleteAccountMutation = useMutation({
     mutationFn: async () => {
@@ -546,7 +546,7 @@ export default function Dashboard() {
           <DialogHeader>
             <DialogTitle className="text-2xl font-bold">Quick Survey 📝</DialogTitle>
             <DialogDescription>
-              Help us improve SAGE DO! Complete this quick survey to earn 50 tokens instantly.
+              Help us improve SAGEDO! Complete this quick survey to earn 50 tokens instantly.
             </DialogDescription>
           </DialogHeader>
           <div className="grid gap-4 py-4">
@@ -593,7 +593,7 @@ export default function Dashboard() {
               <Label htmlFor="feedback">What feature should we add next?</Label>
               <Textarea
                 id="feedback"
-                placeholder="I wish SAGE DO could..."
+                placeholder="I wish SAGEDO could..."
                 value={surveyData.feedback}
                 onChange={(e) => setSurveyData({ ...surveyData, feedback: e.target.value })}
                 className="glass"

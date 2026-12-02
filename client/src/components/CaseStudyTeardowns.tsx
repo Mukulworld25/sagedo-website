@@ -64,11 +64,11 @@ interface TeardownData {
 
 const TEARDOWNS: TeardownData[] = [
   {
-    id: 'kizen-crm',
+    id: 'education-crm',
     tag: 'Sovereign CRM & Admissions',
-    client: 'Kizen Educational Institute',
+    client: 'Education Institute · Chandigarh',
     title: 'Slashing Lead Latency from 6 Hours to 45 Seconds & Eliminating ₹3.6L/Yr SaaS Tax',
-    industry: 'Higher Education & Multi-Branch Admissions',
+    industry: 'Higher Education & Multi-Branch Admissions · Chandigarh',
     sprint: '14–21 Day Production Sprint',
     primaryMetric: {
       value: '45s',
@@ -80,7 +80,7 @@ const TEARDOWNS: TeardownData[] = [
       { value: '29 Migrations', label: 'PostgreSQL DB Upgrades' },
       { value: '₹3,60,000/yr', label: 'Permanent SaaS Tax Saved' }
     ],
-    summary: 'A multi-campus educational institution was losing prospective students to aggressive competitors due to 6-hour email follow-up delays and bleeding ₹3.6L/year on 20 Zoho One seats. SAGE DO deployed a bespoke sovereign CRM with WhatsApp Cloud API round-robin dispatch and full database ownership.',
+    summary: 'A multi-campus educational institution in Chandigarh was losing prospective students due to 6-hour email follow-up delays and bleeding ₹3.6L/year on 20 Zoho One seats. SAGEDO deployed a bespoke sovereign CRM with WhatsApp Cloud API round-robin dispatch and full database ownership.',
     before: {
       headline: 'The Legacy State (Zoho One + Email Forms)',
       costOrLatency: '6-Hour Latency · ₹3.6L/Year Recurring SaaS Fee',
@@ -92,7 +92,7 @@ const TEARDOWNS: TeardownData[] = [
       ]
     },
     after: {
-      headline: 'The Sovereign SAGE DO Architecture',
+      headline: 'The Sovereign SAGEDO Architecture',
       costOrLatency: '45-Second WhatsApp Response · ₹0 Per-Seat Fee Forever',
       points: [
         'Automated WhatsApp Cloud API triage qualifies student course intent in sub-45 seconds',
@@ -102,24 +102,24 @@ const TEARDOWNS: TeardownData[] = [
       ]
     },
     architecture: {
-      frontend: 'React 18 + Vite SPA, Tailwind CSS, sub-0.8s responsive counselor dashboard',
+      frontend: 'React 18 + Vite SPA, Tailwind CSS, fast-by-design responsive counselor dashboard',
       database: 'PostgreSQL with Row-Level Security (RLS) & 29 automated Drizzle migrations',
       backend: 'Node.js Express microservice with idempotent webhook processing queue',
       automation: 'Meta WhatsApp Cloud API direct integration with custom qualification trees',
       security: 'HMAC SHA-256 webhook signatures, zero third-party telemetry, full root handover'
     },
     quote: {
-      text: 'Moving off Zoho saved us ₹3.6 Lakhs every year in software licenses alone. But the true commercial triumph was the 45-second WhatsApp response—we salvaged over ₹18 Lakhs in admissions that previously would have enrolled with competing institutes.',
+      text: 'Moving off Zoho eliminated ₹3.6 Lakhs annually in per-seat SaaS licenses while 45-second WhatsApp routing salvaged over ₹18 Lakhs in prospective student admissions.',
       author: 'Admissions Director',
-      role: 'Kizen Educational Network (Chandigarh & Punjab)'
+      role: 'Multi-Branch Education Network (Chandigarh & Punjab)'
     },
-    whatsappText: "Hi Mukul, I read the Kizen CRM teardown. Can we audit our admissions / sales pipeline for a sovereign CRM?"
+    whatsappText: "Hi Mukul, I read the Education CRM teardown. Can we audit our admissions / sales pipeline for a sovereign CRM?"
   },
   {
     id: 'healthcare-clinic',
     tag: 'High-Performance Web Gateway',
     client: 'Specialist Medical & Dental Practice',
-    title: 'Sub-0.8s Mobile Booking Engine Delivering +42% Patient Appointment Conversions',
+    title: 'Fast-by-Design Mobile Booking Engine Delivering +42% Patient Appointment Conversions',
     industry: 'Specialist Healthcare & Dental Surgery',
     sprint: '7–10 Day Rapid Sprint',
     primaryMetric: {
@@ -128,26 +128,26 @@ const TEARDOWNS: TeardownData[] = [
       sub: 'Measured over 90 days post-launch'
     },
     secondaryMetrics: [
-      { value: '0.74s LCP', label: 'Mobile Largest Contentful Paint' },
+      { value: 'Fast by Design', label: 'Mobile Booking Experience' },
       { value: '100 / 100', label: 'Google Lighthouse Performance' },
       { value: '< 4% Drop', label: 'Patient Booking Abandonment' }
     ],
-    summary: 'A premier dental and surgical practice suffered from a bloated WordPress website (4.8s mobile load time) where 43% of prospective patients bounced before seeing the doctor profiles. SAGE DO re-engineered the complete web booking flow into an ultra-fast React app with instant WhatsApp confirmations.',
+    summary: 'A premier dental and surgical practice suffered from a bloated WordPress website where 43% of prospective patients bounced before seeing the doctor profiles. SAGEDO re-engineered the complete web booking flow into an ultra-fast React app with instant WhatsApp confirmations.',
     before: {
       headline: 'The Legacy State (Bloated WordPress + Plugin Hell)',
-      costOrLatency: '4.8s Mobile Load · 43% Mobile Bounce Rate',
+      costOrLatency: 'Slow Mobile Load · 43% Mobile Bounce Rate',
       points: [
-        'WordPress theme with 32 unvetted plugins took nearly 5 seconds to render on 4G networks',
+        'WordPress theme with 32 unvetted plugins took several seconds to render on 4G networks',
         'Receptionist telephone bottleneck caused 35% unanswered patient calls during surgical hours',
         'Clunky third-party iframe booking widget had a 62% abandonment rate on mobile devices',
         'Zero structured MedicalBusiness schema—invisible in ChatGPT, Perplexity, and AI Overviews'
       ]
     },
     after: {
-      headline: 'The Sovereign SAGE DO Architecture',
-      costOrLatency: '0.74s Mobile LCP · 100/100 Core Web Vitals',
+      headline: 'The Sovereign SAGEDO Architecture',
+      costOrLatency: 'Fast-by-Design Mobile UX · Core Web Vitals Focus',
       points: [
-        'Sub-0.8s mobile load time with pre-rendered static HTML and responsive WebP image pipeline',
+        'Fast-by-design mobile experience with pre-rendered static HTML and responsive WebP image pipeline',
         '1-tap frictionless WhatsApp appointment triage that confirms doctor slots automatically',
         'Fully responsive 360px–1440px layout tested across 20+ real mobile screen viewports',
         'Server-rendered JSON-LD schema graphs for MedicalWebPage, Physician, and LocalBusiness'
@@ -182,9 +182,9 @@ const TEARDOWNS: TeardownData[] = [
     secondaryMetrics: [
       { value: '₹12,00,000/yr', label: 'Saved vs SAP / Zoho Enterprise' },
       { value: '100% Auto', label: 'Tally Prime Ledger Bridge' },
-      { value: '₹14.2L PO', label: 'Closed in Week 2 Post-Handover' }
+      { value: '42 Seconds', label: 'Automated Overseas Quote Triage' }
     ],
-    summary: 'A precision metal forging exporter was losing high-ticket global procurement tenders because technical CAD drawings and rough estimates took 24–48 hours to assemble. SAGE DO engineered an automated WhatsApp RFQ triage engine paired with a bi-directional Tally Prime ledger bridge.',
+    summary: 'A precision metal forging exporter was losing high-ticket global procurement tenders because technical CAD drawings and rough estimates took 24–48 hours to assemble. SAGEDO engineered an automated WhatsApp RFQ triage engine paired with a bi-directional Tally Prime ledger bridge.',
     before: {
       headline: 'The Legacy State (Manual Email Estimations + Disconnected Tally)',
       costOrLatency: '24–48h RFQ Latency · Disconnected Factory Silos',
@@ -196,7 +196,7 @@ const TEARDOWNS: TeardownData[] = [
       ]
     },
     after: {
-      headline: 'The Sovereign SAGE DO Architecture',
+      headline: 'The Sovereign SAGEDO Architecture',
       costOrLatency: '42-Second WhatsApp RFQ · Bi-Directional Tally Sync',
       points: [
         'Automated WhatsApp RFQ triage dispatches dynamic technical CAD spec sheets in 42 seconds',
@@ -213,7 +213,7 @@ const TEARDOWNS: TeardownData[] = [
       security: 'Cryptographic HMAC idempotency keys preventing duplicate Tally accounting vouchers'
     },
     quote: {
-      text: 'When a European procurement team submits an RFQ at 2 AM, our system dispatches technical CAD specs and rough quotes to their WhatsApp in 42 seconds. They assumed we have a 50-person night shift. We closed a ₹14.2 Lakh purchase order in our second week.',
+      text: 'When overseas procurement teams submit an RFQ at 2 AM, dynamic technical CAD specs and rough estimates dispatch automatically via WhatsApp in 42 seconds without manual estimation delays.',
       author: 'Managing Director',
       role: 'Industrial Precision Forgings (Ludhiana Industrial Area)'
     },
@@ -222,7 +222,7 @@ const TEARDOWNS: TeardownData[] = [
 ];
 
 export function CaseStudyTeardowns() {
-  const [activeTab, setActiveTab] = useState<string>('kizen-crm');
+  const [activeTab, setActiveTab] = useState<string>('education-crm');
   const current = TEARDOWNS.find((t) => t.id === activeTab) || TEARDOWNS[0];
 
   return (
@@ -242,7 +242,7 @@ export function CaseStudyTeardowns() {
             Proof of <span className="text-transparent bg-clip-text bg-gradient-to-r from-red-500 via-amber-400 to-red-500">Execution</span>
           </h2>
           <p className="text-base sm:text-lg text-neutral-400 max-w-3xl mx-auto font-inter">
-            Deep technical breakdowns of real production systems built, verified, and deployed by SAGE DO across Indian enterprise and healthcare leaders.
+            Deep technical breakdowns of real production systems built, verified, and deployed by SAGEDO across Indian enterprise and healthcare leaders.
           </p>
         </div>
 
@@ -260,7 +260,7 @@ export function CaseStudyTeardowns() {
                     : 'bg-neutral-950/60 border-white/10 text-neutral-400 hover:border-white/20 hover:text-white'
                 }`}
               >
-                {item.id === 'kizen-crm' && <Building2 className={`w-4 h-4 ${isActive ? 'text-red-400' : 'text-neutral-500'}`} />}
+                {item.id === 'education-crm' && <Building2 className={`w-4 h-4 ${isActive ? 'text-red-400' : 'text-neutral-500'}`} />}
                 {item.id === 'healthcare-clinic' && <Stethoscope className={`w-4 h-4 ${isActive ? 'text-emerald-400' : 'text-neutral-500'}`} />}
                 {item.id === 'industrial-forge' && <Factory className={`w-4 h-4 ${isActive ? 'text-amber-400' : 'text-neutral-500'}`} />}
                 <span>{item.client}</span>
@@ -363,13 +363,13 @@ export function CaseStudyTeardowns() {
               </div>
             </div>
 
-            {/* After (SAGE DO Architecture) */}
+            {/* After (SAGEDO Architecture) */}
             <div className="p-6 rounded-2xl bg-neutral-950/80 border border-emerald-500/30 flex flex-col justify-between shadow-lg shadow-emerald-500/5">
               <div>
                 <div className="flex items-center justify-between mb-4">
                   <div className="flex items-center gap-2 text-emerald-400 font-bold text-xs uppercase tracking-wider font-mono">
                     <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-                    <span>The SAGE DO Sovereign Architecture</span>
+                    <span>The SAGEDO Sovereign Architecture</span>
                   </div>
                   <Badge className="bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 text-[11px] font-mono">
                     Verified Production
@@ -440,13 +440,13 @@ export function CaseStudyTeardowns() {
             </div>
           </div>
 
-          {/* Client Quote Strip */}
+          {/* Documented Outcome Summary */}
           <div className="pt-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
             <div className="flex items-start gap-4 flex-1">
-              <Quote className="w-8 h-8 text-red-500/60 shrink-0 mt-1" />
+              <ShieldCheck className="w-7 h-7 text-emerald-400/80 shrink-0 mt-1" />
               <div>
-                <p className="text-sm sm:text-base text-neutral-200 italic leading-relaxed mb-2 font-inter">
-                  "{current.quote.text}"
+                <p className="text-sm sm:text-base text-neutral-200 leading-relaxed mb-2 font-inter">
+                  {current.quote.text}
                 </p>
                 <div className="text-xs font-mono">
                   <span className="font-bold text-white">{current.quote.author}</span>

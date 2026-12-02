@@ -49,7 +49,7 @@ export default function OnboardingSurvey() {
             await queryClient.invalidateQueries({ queryKey: ["/api/user"] });
 
             toast({
-                title: "Welcome to SAGE DO! 🎉",
+                title: "Welcome to SAGEDO! 🎉",
                 description: "Let's get you started.",
             });
             setOpen(false);
@@ -89,7 +89,7 @@ export default function OnboardingSurvey() {
                     <div className="mx-auto bg-primary/10 p-3 rounded-full mb-2">
                         <Sparkles className="w-8 h-8 text-primary" />
                     </div>
-                    <DialogTitle className="text-center text-2xl">Welcome to SAGE DO!</DialogTitle>
+                    <DialogTitle className="text-center text-2xl">Welcome to SAGEDO!</DialogTitle>
                     <DialogDescription className="text-center pt-2">
                         What should we call you?
                     </DialogDescription>

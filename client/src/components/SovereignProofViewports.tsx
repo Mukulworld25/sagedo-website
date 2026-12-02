@@ -13,6 +13,8 @@ interface ProofItem {
   impactTag: string;
   description: string;
   image: string;
+  width: number;
+  height: number;
 }
 
 const PROOF_VIEWPORTS: ProofItem[] = [
@@ -21,12 +23,14 @@ const PROOF_VIEWPORTS: ProofItem[] = [
     actLink: "PROVES LAYER 01 // SPEED-TO-LEAD",
     category: "HEALTHCARE & CLINICS",
     categoryColor: "text-emerald-400",
-    badge: "● 0.8s MOBILE LOAD",
+    badge: "● FAST BY DESIGN",
     badgeColor: "text-emerald-400 border-emerald-500/30 bg-black/80",
     title: "Dental & Specialty Clinic Patient Booking Portal",
     impactTag: "+180% Bookings",
-    description: "Opens in 0.8s on mobile 4G. Calendar booking wired directly to automated WhatsApp appointment confirmations. Front desk phone calls dropped by 65%.",
-    image: "/sample_dental_desktop.png"
+    description: "Fast by design on mobile 4G. Calendar booking wired directly to automated WhatsApp appointment confirmations. Front desk phone calls dropped by 65%.",
+    image: "/sample_dental_desktop.webp",
+    width: 800,
+    height: 500
   },
   {
     id: "zero-seat-crm",
@@ -38,7 +42,9 @@ const PROOF_VIEWPORTS: ProofItem[] = [
     title: "Zero-Seat Sales CRM & Automated Pipeline",
     impactTag: "₹3.6L/yr Saved in Rent",
     description: "Eliminated recurring per-user fees to foreign SaaS platforms. WhatsApp and web leads flow directly into an unlimited-seat Kanban dashboard with strict margin verification.",
-    image: "/sample-crm-lead-automation.png"
+    image: "/sample-crm-lead-automation.png",
+    width: 800,
+    height: 500
   },
   {
     id: "industrial-rfq",
@@ -50,7 +56,9 @@ const PROOF_VIEWPORTS: ProofItem[] = [
     title: "Industrial Manufacturing RFQ & Tally Bridge",
     impactTag: "₹1.4Cr Deals Processed",
     description: "Automated RFQ intake for industrial exporters and precision factories. Instant CAD spec downloads, automated price estimations, and Tally-ready order manifests.",
-    image: "/sample_rfq_quoter.jpg"
+    image: "/sample_rfq_quoter.webp",
+    width: 800,
+    height: 446
   }
 ];
 
@@ -108,6 +116,8 @@ export default function SovereignProofViewports() {
                 <img
                   src={item.image}
                   alt={item.title}
+                  width={item.width}
+                  height={item.height}
                   className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500"
                   loading="lazy"
                 />
