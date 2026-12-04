@@ -1,76 +1,8 @@
 import { storage } from "./storage.js";
 import { GoogleGenerativeAI } from "@google/generative-ai";
 
-const GEMINI_LIST_MODELS_URL = "https://generativelanguage.googleapis.com/v1beta/models";
-const NON_TEXT_FLASH_RE = /(?:image|tts|audio|live|computer-use|robotics|embedding|vision)/i;
-
-export interface GeminiModelCandidate {
-    name?: string;
-    supportedGenerationMethods?: string[];
-}
-
-function parseFlashModelScore(modelId: string): { major: number; minor: number; tier: number; rev: number } {
-    const versionMatch = modelId.match(/gemini-(\d+)(?:\.(\d+))?/i);
-    const major = versionMatch ? Number(versionMatch[1]) : 0;
-    const minor = versionMatch && versionMatch[2] ? Number(versionMatch[2]) : 0;
-
-    const lower = modelId.toLowerCase();
-    const isPreviewOrExp = /(?:preview|exp|thinking)/.test(lower);
-    const isLite = /(?:lite|-8b)/.test(lower);
-
-    let tier = 4; // Clean stable flash (e.g. gemini-2.5-flash)
-    if (isLite && isPreviewOrExp) tier = 0;
-    else if (isPreviewOrExp) tier = 1;
-    else if (isLite) tier = 2;
-    else if (/-\d{3}$|-latest$/i.test(lower)) tier = 3;
-
-    const revMatch = lower.match(/-(\d{3,8})$/);
-    const rev = revMatch ? Number(revMatch[1]) : 0;
-
-    return { major, minor, tier, rev };
-}
-
-/**
- * Selects the newest fast text-capable Gemini "flash" model supporting generateContent.
- */
-export function pickNewestFlashModel(models: GeminiModelCandidate[]): string | null {
-    const candidates = models
-        .filter((m) => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes("generateContent"))
-        .map((m) => String(m.name || "").replace(/^models\//, "").trim())
-        .filter((id) => id.toLowerCase().includes("flash") && !NON_TEXT_FLASH_RE.test(id));
-
-    if (candidates.length === 0) return null;
-
-    candidates.sort((a, b) => {
-        const sa = parseFlashModelScore(a);
-        const sb = parseFlashModelScore(b);
-        if (sb.major !== sa.major) return sb.major - sa.major;
-        if (sb.minor !== sa.minor) return sb.minor - sa.minor;
-        if (sb.tier !== sa.tier) return sb.tier - sa.tier;
-        if (sb.rev !== sa.rev) return sb.rev - sa.rev;
-        return b.localeCompare(a);
-    });
-
-    return candidates[0];
-}
-
-function getSafeErrorType(err: unknown): string {
-    const anyErr = err as { name?: unknown; code?: unknown; status?: unknown; statusCode?: unknown } | null | undefined;
-    if (typeof anyErr?.name === "string" && anyErr.name.trim() && anyErr.name !== "Error") {
-        return anyErr.name.trim();
-    }
-    if (typeof anyErr?.code === "string" && anyErr.code.trim()) {
-        return anyErr.code.trim();
-    }
-    const status = typeof anyErr?.status === "number" ? anyErr.status : typeof anyErr?.statusCode === "number" ? anyErr.statusCode : null;
-    if (status !== null) return `HTTP_${status}`;
-    return typeof anyErr?.name === "string" && anyErr.name.trim() ? anyErr.name.trim() : "UnknownError";
-}
-
-function sanitizeErrorMessage(err: unknown): string {
-    const msg = (err as { message?: unknown } | null | undefined)?.message ?? err ?? "Unknown error";
-    return String(msg).replace(/AIza[A-Za-z0-9_-]+/g, "[redacted-key]").replace(/\s+/g, " ").trim().slice(0, 140);
-}
+// Initialize Gemini
+const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY || '');
 
 // Bruno's Core Personality - The Ultimate Brand Voice
 const BRUNO_SYSTEM_PROMPT = `You are Bruno, the Chief of Staff to Founder Mukul Dhiman at SAGEDO (sagedo.in).
@@ -104,78 +36,8 @@ interface ConversationMessage {
     parts: { text: string }[];
 }
 
-export type BrunoGenerateFn = (args: {
-    apiKey: string;
-    model: string;
-    systemInstruction: string;
-    history: ConversationMessage[];
-    message: string;
-}) => Promise<string>;
-
 export class BrunoBrain {
     private static conversationHistory: Map<string, ConversationMessage[]> = new Map();
-    private static cachedModel: string | null = null;
-    private static cachedModelApiKey: string | null = null;
-    private static pendingModelLookup: Promise<string | null> | null = null;
-    private static fetchImpl: typeof fetch = fetch;
-    private static generateImpl: BrunoGenerateFn | null = null;
-
-    static setTestHooks(hooks: { fetchFn?: typeof fetch; generateFn?: BrunoGenerateFn }): void {
-        this.fetchImpl = hooks.fetchFn || fetch;
-        this.generateImpl = hooks.generateFn || null;
-    }
-
-    static resetForTests(): void {
-        this.cachedModel = null;
-        this.cachedModelApiKey = null;
-        this.pendingModelLookup = null;
-        this.conversationHistory.clear();
-        this.fetchImpl = fetch;
-        this.generateImpl = null;
-    }
-
-    static async resolveFlashModel(apiKey: string): Promise<string | null> {
-        if (this.cachedModel && this.cachedModelApiKey === apiKey) {
-            return this.cachedModel;
-        }
-        if (this.pendingModelLookup) {
-            return this.pendingModelLookup;
-        }
-
-        this.pendingModelLookup = (async () => {
-            try {
-                const res = await this.fetchImpl(GEMINI_LIST_MODELS_URL, {
-                    headers: { "x-goog-api-key": apiKey },
-                    signal: AbortSignal.timeout(5000),
-                });
-                if (!res.ok) {
-                    console.error("Bruno ListModels failed:", { errorType: `HTTP_${res.status}` });
-                    return null;
-                }
-                const payload: any = await res.json().catch(() => ({}));
-                const models = Array.isArray(payload?.models) ? payload.models : [];
-                const picked = pickNewestFlashModel(models);
-                if (!picked) {
-                    console.error("Bruno ListModels failed:", { errorType: "NoSupportedFlashModelError" });
-                    return null;
-                }
-                this.cachedModel = picked;
-                this.cachedModelApiKey = apiKey;
-                console.log("Bruno selected Gemini model:", picked);
-                return picked;
-            } catch (err) {
-                console.error("Bruno ListModels failed:", {
-                    errorType: getSafeErrorType(err),
-                    message: sanitizeErrorMessage(err),
-                });
-                return null;
-            } finally {
-                this.pendingModelLookup = null;
-            }
-        })();
-
-        return this.pendingModelLookup;
-    }
 
     // Get Gemini-powered response
     static async processMessage(
@@ -186,14 +48,9 @@ export class BrunoBrain {
         const sessionId = userId || 'anonymous';
 
         try {
-            const apiKey = (process.env.GEMINI_API_KEY || '').trim();
-            if (!apiKey) {
+            // Check if Gemini API key is configured
+            if (!process.env.GEMINI_API_KEY) {
                 console.warn("GEMINI_API_KEY not configured - using fallback");
-                return this.getFallbackResponse(message);
-            }
-
-            const modelName = await this.resolveFlashModel(apiKey);
-            if (!modelName) {
                 return this.getFallbackResponse(message);
             }
 
@@ -217,33 +74,24 @@ export class BrunoBrain {
 You're now in "Real Talk" mode - be brutally honest but constructive. Don't sugarcoat. Give tough love like a mentor who genuinely wants them to succeed. Use more sarcasm and wit.`;
             }
 
-            let responseText: string;
-            if (this.generateImpl) {
-                responseText = await this.generateImpl({
-                    apiKey,
-                    model: modelName,
-                    systemInstruction: systemPrompt,
-                    history,
-                    message: contextMessage,
-                });
-            } else {
-                const client = new GoogleGenerativeAI(apiKey);
-                const model = client.getGenerativeModel({
-                    model: modelName,
-                    systemInstruction: systemPrompt,
-                });
+            // Create the model
+            const model = genAI.getGenerativeModel({
+                model: "gemini-1.5-flash",
+                systemInstruction: systemPrompt,
+            });
 
-                const chat = model.startChat({
-                    history,
-                    generationConfig: {
-                        maxOutputTokens: 300,
-                        temperature: 0.8,
-                    },
-                });
+            // Start chat with history
+            const chat = model.startChat({
+                history: history,
+                generationConfig: {
+                    maxOutputTokens: 300,
+                    temperature: 0.8,
+                }
+            });
 
-                const result = await chat.sendMessage(contextMessage);
-                responseText = result.response.text();
-            }
+            // Send message and get response
+            const result = await chat.sendMessage(contextMessage);
+            const responseText = result.response.text();
 
             // Update history (keep last 10 messages for context)
             history.push({ role: 'user', parts: [{ text: contextMessage }] });
@@ -257,10 +105,7 @@ You're now in "Real Talk" mode - be brutally honest but constructive. Don't suga
             return { text: responseText, options };
 
         } catch (error) {
-            console.error("Bruno AI error:", {
-                errorType: getSafeErrorType(error),
-                message: sanitizeErrorMessage(error),
-            });
+            console.error("Bruno AI error:", error);
             return this.getFallbackResponse(message);
         }
     }

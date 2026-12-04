@@ -60,56 +60,6 @@ function getRazorpay(): Razorpay {
   return razorpayInstance;
 }
 
-export interface RazorpayErrorReason {
-  statusCode: number | null;
-  code: string | null;
-  description: string;
-}
-
-/**
- * Extracts a safe, bounded error summary from Razorpay SDK rejections without exposing keys.
- */
-export function formatRazorpayError(err: unknown): RazorpayErrorReason {
-  const anyErr = err as {
-    statusCode?: unknown;
-    status?: unknown;
-    code?: unknown;
-    message?: unknown;
-    error?: { code?: unknown; description?: unknown; reason?: unknown };
-  } | null | undefined;
-
-  const statusCode =
-    typeof anyErr?.statusCode === 'number'
-      ? anyErr.statusCode
-      : typeof anyErr?.status === 'number'
-      ? anyErr.status
-      : null;
-
-  const code =
-    typeof anyErr?.error?.code === 'string' && anyErr.error.code.trim()
-      ? anyErr.error.code.trim()
-      : typeof anyErr?.code === 'string' && anyErr.code.trim()
-      ? anyErr.code.trim()
-      : null;
-
-  const rawDesc =
-    anyErr?.error?.description ??
-    anyErr?.error?.reason ??
-    anyErr?.message ??
-    'Unknown payment gateway error';
-
-  const description =
-    String(rawDesc)
-      .replace(/rzp_(?:test|live)_[A-Za-z0-9]+/g, '[redacted-key]')
-      .replace(/\bBasic\s+[A-Za-z0-9+/=]+/gi, 'Basic [redacted]')
-      .replace(/\bkey_(?:id|secret)\s*[=:]\s*\S+/gi, '[redacted]')
-      .replace(/\s+/g, ' ')
-      .trim()
-      .slice(0, 120) || 'Unknown payment gateway error';
-
-  return { statusCode, code, description };
-}
-
 export async function createPaymentOrder(amount: number, orderId: string) {
   const razorpay = getRazorpay();
   const amountPaise = Math.round(amount * 100);
@@ -117,20 +67,15 @@ export async function createPaymentOrder(amount: number, orderId: string) {
     throw new Error('Invalid payment amount for Razorpay order creation');
   }
 
-  try {
-    const order = await razorpay.orders.create({
-      amount: amountPaise,
-      currency: 'INR',
-      receipt: `rcpt_${orderId.slice(0, 32)}`,
-      notes: {
-        orderId,
-      },
-    });
-    return order;
-  } catch (err) {
-    console.error('Razorpay orders.create failed:', formatRazorpayError(err));
-    throw err;
-  }
+  const order = await razorpay.orders.create({
+    amount: amountPaise,
+    currency: 'INR',
+    receipt: `rcpt_${orderId.slice(0, 32)}`,
+    notes: {
+      orderId,
+    },
+  });
+  return order;
 }
 
 export function verifyPaymentSignature(

@@ -1,8 +1,7 @@
 import type { Express } from "express";
 import { storage } from "./storage.js";
 import { setupAuth, registerCustomer, loginUser, isAuthenticated, isAdmin, generate2FASecret, generate2FAQRCode, verify2FAToken } from "./auth.js";
-import { createPaymentOrder, verifyPaymentSignature, getPublicRazorpayKeyId, getRazorpayKeyMode, isRazorpayProductionEnv, formatRazorpayError } from "./payment.js";
-import { CONTACT } from "../shared/contact.js";
+import { createPaymentOrder, verifyPaymentSignature, getPublicRazorpayKeyId, getRazorpayKeyMode, isRazorpayProductionEnv } from "./payment.js";
 import { sendOrderConfirmationEmail, sendPaymentSuccessEmail, sendOrderDeliveredEmail, sendAccountDeletionEmail, sendContactEmail, sendWelcomeEmail, sendPasswordResetEmail, sendAdminTelegramAlert, notifyAdmins, escapeHtml } from "./email.js";
 import { BrunoBrain } from "./bruno.js";
 import { insertContactMessageSchema } from "../shared/schema.js";
@@ -735,13 +734,8 @@ export async function registerRoutes(app: Express): Promise<void> {
         serviceName: order.serviceName,
       });
     } catch (error: any) {
-      const reason = formatRazorpayError(error);
-      console.error('Error creating Razorpay payment order:', reason);
-      res.status(500).json({
-        message: `Could not start payment. Please try again or contact us on WhatsApp at ${CONTACT.phone}`,
-        whatsappUrl: CONTACT.whatsappUrl,
-        reason,
-      });
+      console.error('Error creating Razorpay payment order:', error);
+      res.status(500).json({ message: error?.message || 'Failed to create payment order' });
     }
   });
 
