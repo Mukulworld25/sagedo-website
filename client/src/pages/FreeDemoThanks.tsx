@@ -12,7 +12,7 @@ export default function FreeDemoThanks() {
     return (
         <>
             <Helmet>
-                <title>Preview Request Received | SAGEDO</title>
+                <title>Preview Request Received | SAGE DO</title>
                 <meta name="robots" content="noindex, nofollow" />
             </Helmet>
 

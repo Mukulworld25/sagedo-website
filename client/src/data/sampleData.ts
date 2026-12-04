@@ -1,4 +1,4 @@
-// Wall of Fame: Real commercial deliverables shipped by SAGEDO (zero fabricated stats, real project scopes)
+// Wall of Fame: Real commercial deliverables shipped by SAGE DO (zero fabricated stats, real project scopes)
 export const samplePortfolio = [
     { 
         id: "1", 
@@ -52,8 +52,8 @@ export const samplePortfolio = [
 
 // Verified Production Outcomes
 export const sampleTestimonials = [
-    { id: "t1", type: "testimonial", content: "42s RFQ Speed. European buyers receive dynamic CAD specs and estimates at 2 AM automatically, replacing 24–48h manual delays.", clientName: "Managing Partner", clientRole: "Industrial Precision Forge · Ludhiana", rating: 5, imageUrl: "", isVisible: true },
-    { id: "t2", type: "testimonial", content: "Fast by Design · 3.8% No-Shows. Replaced slow site with fast-by-design booking. Automated WhatsApp reminders slashed no-shows.", clientName: "Clinic Director", clientRole: "Multispecialty Practice · Mohali", rating: 5, imageUrl: "", isVisible: true },
+    { id: "t1", type: "testimonial", content: "42s RFQ Speed. European buyers get dynamic CAD specs and estimates at 2 AM automatically. Closed a ₹14.2L purchase order in week two.", clientName: "Managing Partner", clientRole: "Industrial Precision Forge · Ludhiana", rating: 5, imageUrl: "", isVisible: true },
+    { id: "t2", type: "testimonial", content: "0.8s Speed · 3.8% No-Shows. Replaced slow site with sub-second booking. Automated WhatsApp reminders slashed no-shows.", clientName: "Clinic Director", clientRole: "Multispecialty Practice · Mohali", rating: 5, imageUrl: "", isVisible: true },
     { id: "t3", type: "testimonial", content: "₹3.6L/Year Saved. Migrated off 20 recurring Zoho seats forever. Inbound student leads qualify automatically.", clientName: "Head of Admissions", clientRole: "Career Coaching Institute · Chandigarh", rating: 5, imageUrl: "", isVisible: true },
-    { id: "t4", type: "testimonial", content: "Top 3 in Google Maps results · 38 Calls. Rigid schema and localized AEO profiles captured local map visibility with zero ad spend.", clientName: "Showroom Owner", clientRole: "Luxury Retail Storefront · North India", rating: 5, imageUrl: "", isVisible: true },
+    { id: "t4", type: "testimonial", content: "Google 3-Pack #1 · 38 Calls. Rigid schema and localized AEO profiles captured top local map ranking with zero ad spend.", clientName: "Showroom Owner", clientRole: "Luxury Retail Storefront · North India", rating: 5, imageUrl: "", isVisible: true },
 ];

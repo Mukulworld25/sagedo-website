@@ -1,32 +1,131 @@
 import "dotenv/config";
-import { createServer } from "http";
-import { getApp, logApi } from "./app.js";
-import { setupVite } from "./vite.js";
+import express, { type Request, Response, NextFunction } from "express";
+import { registerRoutes } from "./routes";
+import { setupVite, log } from "./vite";
+import { migrate } from 'drizzle-orm/node-postgres/migrator';
+import { db } from './db';
+import path from 'path';
+import { Pool } from 'pg';
+import { drizzle } from 'drizzle-orm/node-postgres';
 
-(async () => {
-  try {
-    logApi("Skipping startup migrations to preserve schema stability...");
-  } catch (error) {
-    console.error("Startup check failed:", error);
+const app = express();
+app.set('trust proxy', 1);
+
+// CORS configuration for Vercel frontend (including preview deployments)
+app.use((req, res, next) => {
+  // Force HTTPS in production to avoid "Not Secure" warnings
+  if (process.env.NODE_ENV === 'production' && req.headers['x-forwarded-proto'] !== 'https') {
+    return res.redirect(`https://${req.headers.host}${req.url}`);
   }
 
-  const app = await getApp();
-  const server = createServer(app);
+  const origin = req.headers.origin;
 
+  // Allow all Vercel preview URLs, production URLs, and mobile app dev
+  const isAllowedOrigin = origin && (
+    origin.includes('vercel.app') ||
+    origin.includes('localhost:5173') ||
+    origin.includes('localhost:3000') ||
+    origin.includes('localhost:8081') ||
+    origin.includes('localhost:19006') ||
+    origin === 'https://sagedo.vercel.app' ||
+    origin === 'https://sagedo.in' ||
+    origin === 'https://www.sagedo.in'
+  );
+
+  if (isAllowedOrigin) {
+    res.setHeader('Access-Control-Allow-Origin', origin);
+  }
+  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, PATCH, OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+  res.setHeader('Access-Control-Allow-Credentials', 'true');
+
+  if (req.method === 'OPTIONS') {
+    return res.sendStatus(200);
+  }
+  next();
+});
+
+declare module 'http' {
+  interface IncomingMessage {
+    rawBody: unknown
+  }
+}
+app.use(express.json({
+  verify: (req, _res, buf) => {
+    req.rawBody = buf;
+  }
+}));
+app.use(express.urlencoded({ extended: false }));
+
+app.use((req, res, next) => {
+  const start = Date.now();
+  const path = req.path;
+  let capturedJsonResponse: Record<string, any> | undefined = undefined;
+
+  const originalResJson = res.json;
+  res.json = function (bodyJson, ...args) {
+    capturedJsonResponse = bodyJson;
+    return originalResJson.apply(res, [bodyJson, ...args]);
+  };
+
+  res.on("finish", () => {
+    const duration = Date.now() - start;
+    if (path.startsWith("/api")) {
+      let logLine = `${req.method} ${path} ${res.statusCode} in ${duration}ms`;
+      if (capturedJsonResponse) {
+        logLine += ` :: ${JSON.stringify(capturedJsonResponse)}`;
+      }
+
+      if (logLine.length > 80) {
+        logLine = logLine.slice(0, 79) + "…";
+      }
+
+      log(logLine);
+    }
+  });
+
+  next();
+});
+app.get('/healthz', (req, res) => res.send('OK'));
+app.get('/api/health', (req, res) => res.json({ status: 'OK', environment: process.env.NODE_ENV || 'development' }));
+(async () => {
+  // Run migrations on startup
+  try {
+    // Migration DISABLED to prevent deployment crashes (tables already verified)
+    log('Skipping migrations to ensure stability...');
+  } catch (error) {
+    console.error('Migration check failed:', error);
+  }
+
+  const server = await registerRoutes(app);
+
+  app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
+    const status = err.status || err.statusCode || 500;
+    const message = err.message || "Internal Server Error";
+
+    res.status(status).json({ message });
+    throw err;
+  });
+
+  // importantly only setup vite in development and after
+  // setting up all the other routes so the catch-all route
+  // doesn't interfere with the other routes
   if (app.get("env") === "development") {
     await setupVite(app, server);
   } else {
-    logApi("Running standalone API server (Vercel serves frontend and /api in deployment)");
+    // Frontend is deployed separately on Vercel, backend is API-only
+    log("Running in production mode - backend API only (frontend on Vercel)");
   }
 
-  const port = parseInt(process.env.PORT || "5000", 10);
-  server.listen(
-    {
-      port,
-      host: "0.0.0.0",
-    },
-    () => {
-      logApi(`serving on port ${port}`);
-    }
-  );
+  // ALWAYS serve the app on the port specified in the environment variable PORT
+  // Other ports are firewalled. Default to 5000 if not specified.
+  // this serves both the API and the client.
+  // It is the only port that is not firewalled.
+  const port = parseInt(process.env.PORT || '5000', 10);
+  server.listen({
+    port,
+    host: "0.0.0.0",
+  }, () => {
+    log(`serving on port ${port}`);
+  });
 })();

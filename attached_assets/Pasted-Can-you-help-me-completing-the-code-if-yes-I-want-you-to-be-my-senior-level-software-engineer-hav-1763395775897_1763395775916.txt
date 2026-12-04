@@ -39,7 +39,7 @@ EmailJS: service_Sagedo00, template_sagedo01, and Public Key tOl_VEndfPKrAKUtX. 
 
 Cloudinary: sagedo_uploads preset is configured.
 
-WhatsApp: +91 6284925684 is linked.
+WhatsApp: +91 7018709291 is linked.
 
 Resolved Deployment Blocker: The primary issue preventing progress was the code file being truncated (cut off) in our chat interface due to its length. We have resolved this by providing the complete code in three distinct parts, which have now been successfully assembled into a single, complete index.html file.
 

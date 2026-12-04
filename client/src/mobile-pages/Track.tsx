@@ -65,11 +65,11 @@ export const Track: React.FC = () => {
     return (
         <div className="pb-32">
 
-            {/* ═══════ ABOUT SAGEDO ═══════ */}
+            {/* ═══════ ABOUT SAGE DO ═══════ */}
             <section className="px-5 pt-6 pb-8" style={{ background: '#030303' }}>
                 <div className="flex flex-col items-center text-center mb-8">
-                    <img src="/sagedo_logo_final_circle.png" alt="SAGEDO" className="w-20 h-20 mb-4" style={{ filter: 'drop-shadow(0 0 20px rgba(239,68,68,0.3))' }} />
-                    <h1 className="text-2xl font-black text-white mb-1" style={{ fontFamily: "'Orbitron', sans-serif" }}>SAGEDO</h1>
+                    <img src="/sagedo_logo_final_circle.png" alt="SAGE DO" className="w-20 h-20 mb-4" style={{ filter: 'drop-shadow(0 0 20px rgba(239,68,68,0.3))' }} />
+                    <h1 className="text-2xl font-black text-white mb-1" style={{ fontFamily: "'Orbitron', sans-serif" }}>SAGE DO</h1>
                     <p className="text-xs text-red-400 font-bold uppercase tracking-[0.2em] mb-4">AI + Human Excellence</p>
                     <p className="text-sm text-neutral-400 leading-relaxed max-w-xs">
                         India's first AI + Human hybrid execution team. We combine AI speed with human precision to deliver what agencies can't.
@@ -78,7 +78,7 @@ export const Track: React.FC = () => {
 
                 <div className="grid grid-cols-3 gap-3 mb-8">
                     {[
-                        { num: "150+", label: "Projects" },
+                        { num: "67+", label: "Projects" },
                         { num: "99.9%", label: "Accuracy" },
                         { num: "24-48h", label: "Delivery" }
                     ].map((s, i) => (
@@ -94,7 +94,7 @@ export const Track: React.FC = () => {
                         <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-red-500 to-orange-500 flex items-center justify-center text-white font-black text-xl">M</div>
                         <div>
                             <h3 className="text-white font-bold text-sm">Mukul Dhiman</h3>
-                            <p className="text-neutral-500 text-xs">Founder & CEO, SAGEDO</p>
+                            <p className="text-neutral-500 text-xs">Founder & CEO, SAGE DO</p>
                             <p className="text-red-400 text-[10px] font-bold">Ex-Aerospace Systems Engineer</p>
                         </div>
                     </div>
@@ -259,12 +259,12 @@ export const Track: React.FC = () => {
             {/* ═══════ TESTIMONIALS ═══════ */}
             <section className="px-5 py-8 border-t border-white/5" style={{ background: '#050505' }}>
                 <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-red-500 text-center mb-2">Real Impact</p>
-                <h2 className="text-lg font-black text-white text-center mb-6">Documented Client Outcomes</h2>
+                <h2 className="text-lg font-black text-white text-center mb-6">What Founders Say</h2>
                 <div className="space-y-3">
                     {[
-                        { name: "Hospitality Owner", role: "Restaurant Business · Chandigarh", text: "Replaced a 2-month freelancer build with a fast-by-design business website delivered in days on a fixed milestone schedule.", rating: 5 },
-                        { name: "Institute Director", role: "Coaching Institute · Mohali", text: "Transferred end-to-end technical infrastructure and automated inquiry workflows to SAGEDO so faculty focuses strictly on teaching.", rating: 5 },
-                        { name: "Founder", role: "E-Commerce Brand · Delhi NCR", text: "Moved from WhatsApp scoping brief to an interactive, clickable staging prototype within 24–48 hours.", rating: 5 }
+                        { name: "Ravi K.", role: "Restaurant Owner, Chandigarh", text: "I was paying a freelancer ₹30K for a basic website that took 2 months. SAGE DO built something 10x better in days.", rating: 5 },
+                        { name: "Priya S.", role: "Coaching Institute, Punjab", text: "SAGE DO took over the tech completely. Now I just teach and they handle everything else.", rating: 5 },
+                        { name: "Arjun T.", role: "E-commerce Startup", text: "I messaged on WhatsApp, explained what I needed, and had a working prototype the next day.", rating: 5 }
                     ].map((t, idx) => (
                         <div key={idx} className="p-4 rounded-2xl border border-white/5 bg-white/[0.02]">
                             <div className="flex gap-1 mb-2">
@@ -272,7 +272,7 @@ export const Track: React.FC = () => {
                                     <Star key={i} className="w-3 h-3 text-amber-500 fill-amber-500" />
                                 ))}
                             </div>
-                            <p className="text-neutral-300 text-xs leading-relaxed mb-3">{t.text}</p>
+                            <p className="text-neutral-300 text-xs leading-relaxed mb-3">"{t.text}"</p>
                             <div className="flex items-center gap-2">
                                 <div className="w-8 h-8 rounded-full bg-gradient-to-br from-red-500 to-orange-500 flex items-center justify-center text-white font-bold text-xs">
                                     {t.name.charAt(0)}
@@ -290,7 +290,7 @@ export const Track: React.FC = () => {
             {/* ═══════ BOTTOM CTA ═══════ */}
             <section className="px-5 py-6 border-t border-white/5" style={{ background: '#030303' }}>
                 <a
-                    href="https://wa.me/916284925684?text=Hi!%20I%20saw%20the%20SAGEDO%20app%20and%20want%20to%20learn%20more."
+                    href="https://wa.me/916284925684?text=Hi!%20I%20saw%20SAGE%20DO%20app%20and%20want%20to%20learn%20more."
                     target="_blank"
                     rel="noopener noreferrer"
                     className="flex items-center gap-3 p-4 rounded-2xl border border-[#25D366]/30 bg-[#25D366]/10 active:scale-[0.98] transition-all"

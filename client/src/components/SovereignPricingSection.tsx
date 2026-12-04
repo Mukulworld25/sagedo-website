@@ -58,7 +58,7 @@ export default function SovereignPricingSection() {
               <ul className="space-y-3.5 mb-8 text-xs text-neutral-300 font-light">
                 <li className="flex items-center gap-2.5">
                   <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-                  <span>Custom Mobile Web Storefront (Fast by design)</span>
+                  <span>Custom Mobile Web Storefront (Sub-1.2s 4G LCP)</span>
                 </li>
                 <li className="flex items-center gap-2.5">
                   <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
@@ -79,7 +79,7 @@ export default function SovereignPricingSection() {
               </ul>
             </div>
 
-            <Link href="/orders?package=launch_starter&id=launch_starter&service=Digital%20Presence%20Engine">
+            <Link href="/orders?service=Digital%20Presence%20Engine&price=45000">
               <div className={buttonVariants({ variant: "outline", className: "w-full h-12 rounded-xl text-xs font-bold font-mono tracking-wider uppercase cursor-pointer hover:bg-white/10 border-white/20 text-white" })}>
                 Deploy Now
               </div>
@@ -133,7 +133,7 @@ export default function SovereignPricingSection() {
               </ul>
             </div>
 
-            <Link href="/orders?package=launch_full&id=launch_full&service=Sovereign%20Revenue%20Engine%E2%84%A2">
+            <Link href="/orders?service=Sovereign%20Revenue%20Engine%E2%84%A2&price=150000">
               <div className="w-full h-12 flex items-center justify-center bg-gradient-to-r from-amber-500 to-amber-400 hover:from-amber-400 hover:to-amber-300 text-black font-black font-mono tracking-wider uppercase rounded-xl text-xs shadow-lg shadow-amber-500/25 transition-all cursor-pointer">
                 Hire Your Team
               </div>
@@ -183,7 +183,7 @@ export default function SovereignPricingSection() {
               </ul>
             </div>
 
-            <Link href="/orders?package=launch_vip&id=launch_vip&service=Enterprise%20Infrastructure">
+            <Link href="/orders?service=Enterprise%20Infrastructure&price=350000">
               <div className={buttonVariants({ variant: "outline", className: "w-full h-12 rounded-xl text-xs font-bold font-mono tracking-wider uppercase cursor-pointer hover:bg-white/10 border-white/20 text-white" })}>
                 Become a Titan
               </div>
@@ -205,7 +205,7 @@ export default function SovereignPricingSection() {
 
           <div className="flex flex-col sm:flex-row items-center gap-3 shrink-0 w-full sm:w-auto">
             <a 
-              href="https://wa.me/916284925684?text=Hi%20SAGEDO!%20I%20have%20a%20specific%20business%20bottleneck.%20Can%20you%20give%20me%20a%20straight%20answer%20on%20what%20I%20need%3F" 
+              href="https://wa.me/916284925684?text=Hi%20SAGE%20DO!%20I%20have%20a%20specific%20business%20bottleneck.%20Can%20you%20give%20me%20a%20straight%20answer%20on%20what%20I%20need%3F" 
               target="_blank" 
               rel="noopener noreferrer"
               onClick={() => trackWhatsAppClick('pricing_bottom_cta')}

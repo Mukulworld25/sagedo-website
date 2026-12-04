@@ -11,14 +11,14 @@ SAGEDO (https://sagedo.in) bridges the execution gap for Indian SMBs, high-growt
   - Starter Launch & Digital Presence: 7–14 calendar days to production launch.
   - Sovereign Revenue Engine™: 28 calendar days with 10-gate QA certification.
   - Enterprise Infrastructure: 45–60 calendar days with custom milestone stages.
-- **30-Point Human Engineering Verification Warranty**: Zero raw, unvetted AI code is delivered to production. Every deliverable undergoes a proprietary 30-point engineering verification audit covering mobile viewport responsiveness (down to 360px), zero client-side price tampering vulnerabilities, strict MIME/file upload validation, cross-browser performance (fast by design), and security hardening. Backed by a 7-day post-handover warranty for zero-cost defect resolution.
-- **Milestone-Gated 90% Money-Back Guarantee**: All engagements operate on transparent, milestone-gated deliverables. If SAGEDO fails to deliver an agreed milestone or verifiable specifications cannot be satisfied following revision sprints, the client receives a 90% refund of the milestone fee (the remaining 10% strictly covers hard non-recoverable third-party infrastructure and cloud provisioning costs).
+- **30-Point Human Engineering Verification Warranty**: Zero raw, unvetted AI code is delivered to production. Every deliverable undergoes a proprietary 30-point aerospace-grade engineering verification audit covering mobile viewport responsiveness (down to 360px), zero client-side price tampering vulnerabilities, strict MIME/file upload validation, cross-browser performance (sub-1.2s LCP), and security hardening. Backed by a 7-day post-handover warranty for zero-cost defect resolution.
+- **Milestone-Gated 90% Money-Back Guarantee**: All engagements operate on transparent, milestone-gated deliverables. If SAGE DO fails to deliver an agreed milestone or verifiable specifications cannot be satisfied following revision sprints, the client receives a 90% refund of the milestone fee (the remaining 10% strictly covers hard non-recoverable third-party infrastructure and cloud provisioning costs).
 
 ## Track 1: SMB LaunchPad (One-Time Builds)
 Bespoke digital foundation packages engineered for Indian SMBs, local businesses, and modern founders seeking fast go-to-market with zero recurring agency bloat.
 
 - **Starter Launch — ₹15,000 (SKU-SMB-15K)**:
-  - Deliverables: 5-page high-converting mobile web storefront (fast by design), complete logo & brand identity kit, Google Business Profile setup + local 3-pack SEO basics, professional business email & domain configuration, direct WhatsApp speed-to-lead routing webhook.
+  - Deliverables: 5-page high-converting mobile web storefront (sub-1.2s LCP), complete logo & brand identity kit, Google Business Profile setup + local 3-pack SEO basics, professional business email & domain configuration, direct WhatsApp speed-to-lead routing webhook.
   - Delivery: 48-Hour Functional Prototype Guarantee | 7 calendar days to production launch.
 
 - **Full Launch — ₹35,000 (SKU-SMB-35K) [Most Popular for SMBs]**:
@@ -34,7 +34,7 @@ Bespoke enterprise-grade systems designed to eliminate recurring per-seat SaaS t
 
 - **Digital Presence Engine — ₹45,000 (SKU-ENT-45K)**:
   - Scope: Inbound lead capture & sovereign WhatsApp gateway.
-  - Deliverables: Custom mobile web storefront (fast by design), WhatsApp Cloud API qualification webhook, interactive dynamic revenue calculator/quoter, automated founder WhatsApp alerts, SSL + edge CDN acceleration setup.
+  - Deliverables: Custom mobile web storefront (sub-1.2s LCP), WhatsApp Cloud API qualification webhook, interactive dynamic revenue calculator/quoter, automated founder WhatsApp alerts, SSL + edge CDN acceleration setup.
   - Pricing & Terms: ₹45,000 (available in 3 milestone installments from ₹15,000/mo). Optional Annual Maintenance Contract (AMC): ₹15,000/mo.
   - Delivery: 48-Hour Functional Prototype Guarantee | 14 calendar days to production launch.
 
@@ -51,37 +51,28 @@ Bespoke enterprise-grade systems designed to eliminate recurring per-seat SaaS t
   - Delivery: 48-Hour Functional Prototype Guarantee | 45–60 calendar days to production deployment.
 
 ## Specialized Execution Engines & Add-ons
-- Website Design & Development (5-Page): ₹10,000
-- Lead Generation & Custom CRM: ₹30,000
-- Google Business Profile & SEO / GEO / AEO: ₹3,999 (Standalone GBP: ₹2,999)
-- WhatsApp Automation Bot: ₹8,000
-- Mobile App Development (iOS + Android): ₹75,000
-- AI Agent Development & Operations: ₹45,000
-- AI Voice & Telephony Agents: ₹35,000
-- Managed AI Cybersecurity & Risk: ₹29,999
-- AI Workflow Consulting & Audit: ₹14,999
-- Sales Automation / HR System Setup: ₹14,999
-- Google & Meta Ads Management: ₹19,999/mo
-- Analytics Dashboard / Missed-Call Text-Back: ₹12,999
-- AI Website Chatbot / Pitch Deck Design / Reputation Management / LinkedIn Branding: ₹9,999
-- Growth Retainer Consultation: ₹9,999/mo (Strategic Consultation: ₹3,499; AI & Web Growth Audit: ₹1,999)
-- Full Stack Maintenance Plan: ₹7,999/mo (SEO Maintenance: ₹2,999/mo; Website Maintenance: ₹1,499/mo)
-- Professional Logo Design / Trademark Filing: ₹4,999 (GST Registration / Visibility Audit: ₹2,499; MSME / Business Email: ₹1,999; SEO Blog Post: ₹1,499)
+- SAGEDO Revenue Infrastructure Blueprint: ₹25,000 (Comprehensive revenue infrastructure audit, 100% credited toward any delivery tier commenced within 90 days, 5-day delivery).
+- Mobile App Development (iOS + Android): ₹75,000 – ₹1,50,000
+- AI Agent Development & Workflow Automation: ₹45,000
+- AI Voice Receptionist & Outbound Agent: ₹35,000
+- High-ROI Paid Ads Engine: ₹40,000/mo
+- Organic Content & Authority Engine: ₹30,000/mo
+- Programmatic & Technical SEO Retainer: ₹25,000/mo
+- Website Maintenance & Monitoring: ₹1,499/mo – ₹7,999/mo
 
 ## Smart Combos
-- Brand Starter Combo: ₹2,999 (Logo, brand colors, business email)
-- Legal Foundation Combo: ₹3,999 (GST, MSME Udyam, trademark filing)
-- Sales Machine Combo: ₹12,999 (CRM, WhatsApp bot, lead automation)
-- Google Presence Combo: ₹16,999 (Website, SEO / GEO / AEO, Google Business Profile)
-- Complete Business Launchpad Combo: ₹19,999 (Website, CRM, WhatsApp bot, local SEO)
-- Revenue Command Center Combo: ₹59,999 (Custom CRM, Tally bridge, telecalling portal)
-- Enterprise Sovereign Suite Combo: ₹1,49,999 (Full custom stack, VPS, dedicated SLA & AMC)
+- Brand Starter Combo: ₹2,999 – ₹3,499 (Logo, brand guidelines, typography kit, social templates)
+- Google Presence Combo: ₹16,999 – ₹19,999 (GBP verification, 3-pack optimization, review cards)
+- Legal Foundation Combo: ₹3,999 – ₹5,999 (MSME Udyam, GST filing, compliance checklist)
+- Sales Machine Combo: ₹12,999 – ₹14,999 (Landing page + WhatsApp sales bot integration)
 
 ## Entity & Governance Details
-- **Legal Entity**: SAGEDO (Registered MSME under Ministry of Micro, Small and Medium Enterprises, Government of India)
+- **Legal Entity**: SAGE DO (Registered MSME under Ministry of Micro, Small and Medium Enterprises, Government of India)
 - **MSME (Udyam) Registration Number**: UDYAM-HP-04-0042175
 - **Founder & CEO**: Mukul Dhiman (Ex-Aerospace Systems Engineer with background in high-precision aerospace manufacturing, autonomous systems, and scalable full-stack software architecture)
-- **Office**: SCO-38, Mohali City Centre, Aerocity, Mohali, Punjab 140306, India
+- **Registered Office**: Himachal Pradesh, India
+- **Operating Office**: SCO-38, Mohali City Centre, Aerocity, Mohali, Punjab 140306, India
+- **GSTIN**: 02XXXXX0000X1Z5 (Provisional / Registration Applied)
 - **Official Website**: https://sagedo.in
 - **Direct Contact**:
   - WhatsApp: +91 6284925684 (https://wa.me/916284925684)

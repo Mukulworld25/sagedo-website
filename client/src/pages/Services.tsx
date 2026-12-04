@@ -22,13 +22,13 @@ function cn(...inputs: (string | undefined | null | false)[]) {
 }
 
 const COMBOS = [
-  { name: "Brand Starter", desc: "Logo + Brand Colors + Business Email", price: "₹2,999", icon: "🎨", service: "Brand Starter Combo", price_val: 2999 },
-  { name: "Legal Foundation", desc: "GST + MSME + Trademark Filing", price: "₹3,999", icon: "📋", service: "Legal Foundation Combo", price_val: 3999 },
-  { name: "Sales Machine", desc: "CRM + WhatsApp Bot + Lead Automation", price: "₹12,999", icon: "🤖", service: "Sales Machine Combo", price_val: 12999 },
-  { name: "Complete Business Launchpad", desc: "Website + CRM + WhatsApp Bot + Local SEO", price: "₹19,999", icon: "🚀", service: "Complete Business Launchpad Combo", price_val: 19999 },
-  { name: "Google Presence", desc: "Website + SEO / GEO / AEO + Google Business Profile", price: "₹16,999", icon: "🌐", service: "Google Presence Combo", price_val: 16999 },
-  { name: "Revenue Command Center", desc: "Custom CRM + Tally Bridge + Telecalling Portal", price: "₹59,999", icon: "⚡", service: "Revenue Command Center Combo", price_val: 59999 },
-  { name: "Enterprise Sovereign Suite", desc: "Full Custom Stack + VPS + 24/7 SLA + Dedicated AMC", price: "₹1,49,999", icon: "👑", service: "Enterprise Sovereign Suite", price_val: 149999 },
+  { name: "Brand Starter", desc: "Logo + Brand Colors + Business Email", price: "₹2,999 – ₹3,499", icon: "🎨", service: "Brand Starter Combo", price_val: 2999 },
+  { name: "Legal Foundation", desc: "GST + MSME + Trademark Filing", price: "₹3,999 – ₹5,999", icon: "📋", service: "Legal Foundation Combo", price_val: 3999 },
+  { name: "Sales Machine", desc: "CRM + WhatsApp Bot + Lead Automation", price: "₹12,999 – ₹14,999", icon: "🤖", service: "Sales Machine Combo", price_val: 12999 },
+  { name: "Complete Business Launchpad", desc: "Website + CRM + WhatsApp Bot + Local SEO", price: "₹19,999 – ₹24,999", icon: "🚀", service: "Complete Business Launchpad Combo", price_val: 19999 },
+  { name: "Google Presence", desc: "Website + SEO / GEO / AEO + Google Business Profile", price: "₹16,999 – ₹19,999", icon: "🌐", service: "Google Presence Combo", price_val: 16999 },
+  { name: "Revenue Command Center", desc: "Custom CRM + Tally Bridge + Telecalling Portal", price: "₹59,999 – ₹75,000", icon: "⚡", service: "Revenue Command Center Combo", price_val: 59999 },
+  { name: "Enterprise Sovereign Suite", desc: "Full Custom Stack + VPS + 24/7 SLA + Dedicated AMC", price: "₹1,49,999+", icon: "👑", service: "Enterprise Sovereign Suite", price_val: 149999 },
 ];
 
 const CONSULT_OPTIONS = [
@@ -64,7 +64,7 @@ const TABS = [
   {
     id: "scaleops",
     label: "Combos & Add-ons",
-    sub: "The SAGEDO Showroom: Explore Every Category",
+    sub: "The SAGE DO Showroom: Explore Every Category",
     icon: TrendingUp,
     color: "from-blue-400 to-cyan-600",
     activeColor: "text-blue-400",
@@ -91,7 +91,7 @@ export default function Services() {
     if (tabId === "enterprise") {
       return `${formatAmount(45000)} / ${formatAmount(150000)} / Starting at ${formatAmount(350000)}`;
     }
-    return "The SAGEDO Showroom: Explore Every Category";
+    return "The SAGE DO Showroom: Explore Every Category";
   };
   const searchParams = typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : new URLSearchParams();
   const initialTab = searchParams.get('tab') || 'smb';
@@ -122,16 +122,16 @@ export default function Services() {
   return (
     <div className="min-h-screen bg-[#0a0a0a] text-gray-100 selection:bg-amber-500/30">
       <Helmet>
-        <title>Services & Commercial Catalog | SAGEDO — Speed of AI. Precision of Humans.</title>
-        <meta name="description" content="SAGEDO Commercial Catalog: SMB LaunchPad (₹15,000 / ₹35,000 / ₹50,000) and Enterprise Sovereign Suites (₹45,000 / ₹1,50,000 / ₹3,50,000). Backed by 48-Hour Functional Prototype Guarantee." />
+        <title>Services & Commercial Catalog | SAGE DO — Speed of AI. Precision of Humans.</title>
+        <meta name="description" content="SAGE DO Commercial Catalog: SMB LaunchPad (₹15,000 / ₹35,000 / ₹50,000) and Enterprise Sovereign Suites (₹45,000 / ₹1,50,000 / ₹3,50,000). Backed by 48-Hour Functional Prototype Guarantee." />
         <meta name="keywords" content="business services India, website design Chandigarh, SEO GEO AEO India, Google Business Profile Chandigarh, WhatsApp bot setup, CRM setup India, GST registration, logo design India, mobile app development, LaunchPad, ScaleOps, SAGEDO, AI business services" />
         <link rel="canonical" href="https://sagedo.in/services" />
-        <meta property="og:title" content="Services & Commercial Catalog | SAGEDO" />
+        <meta property="og:title" content="Services & Commercial Catalog | SAGE DO" />
         <meta property="og:description" content="SMB LaunchPad & Enterprise Sovereign Suites. High-impact websites, sovereign CRM architectures, WhatsApp sales bots, and ERP bridges." />
         <meta property="og:url" content="https://sagedo.in/services" />
         <meta property="og:type" content="website" />
         <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:title" content="Services & Commercial Catalog | SAGEDO" />
+        <meta name="twitter:title" content="Services & Commercial Catalog | SAGE DO" />
         <meta name="geo.region" content="IN-PB" />
         <meta name="geo.placename" content="Mohali, Punjab, India" />
         <meta name="geo.position" content="30.6558;76.7552" />
@@ -143,8 +143,7 @@ export default function Services() {
           "name": "SAGEDO Business Services & Commercial Catalog",
           "provider": {
             "@type": "Organization",
-            "name": "SAGEDO",
-            "alternateName": ["SAGE DO", "SageDo"],
+            "name": "SAGEDO AI",
             "url": "https://sagedo.in",
             "address": {
               "@type": "PostalAddress",
@@ -184,7 +183,7 @@ export default function Services() {
         <div className="max-w-7xl mx-auto relative z-10">
           <div className="text-center mb-6">
             <Badge className="mb-4 bg-amber-500/10 text-amber-500 border-amber-500/20 px-4 py-1.5 text-sm uppercase tracking-widest font-bold">
-              SAGEDO • COMMERCIAL CATALOG
+              SAGE DO • COMMERCIAL CATALOG
             </Badge>
             <h1 className="text-4xl md:text-5xl font-black mb-3 tracking-tight text-white">
               Build Your <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-400 to-yellow-600">Legacy</span>.
@@ -457,7 +456,7 @@ export default function Services() {
                           </div>
                           <h3 className="text-xl font-bold text-white mb-1">LaunchPad Starter</h3>
                           <p className="text-gray-400 text-sm mb-1">Essential market discovery & digital foundation</p>
-                          <p className="text-amber-400/80 text-xs font-semibold mb-4 italic">“Fast-by-design static site + SEO/AEO/GEO + Logo & Legal docs in 7 days.”</p>
+                          <p className="text-amber-400/80 text-xs font-semibold mb-4 italic">“Sub-1s static site + SEO/AEO/GEO + Logo & Legal docs in 7 days.”</p>
                           <div className="flex items-baseline gap-1 mb-1">
                             <span className="text-3xl font-black text-white">{formatAmount(15000)}</span>
                             <span className="text-xs text-gray-500">/ one-time</span>
@@ -919,7 +918,7 @@ export default function Services() {
                         The Sovereign Architecture Standard
                       </h3>
                       <p className="text-gray-400 text-sm leading-relaxed mb-8">
-                        Most agencies lease you templates on shared SaaS setups. SAGEDO deploys sovereign software that your business owns outright forever.
+                        Most agencies lease you templates on shared SaaS setups. SAGE DO deploys sovereign software that your business owns outright forever.
                       </p>
                       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6 text-left">
                         <div className="p-4 rounded-xl bg-white/[0.03] border border-white/5">
@@ -961,7 +960,7 @@ export default function Services() {
                         Combos & Specialized Add-ons
                       </h2>
                       <p className="text-gray-400 mt-1 max-w-2xl text-sm leading-relaxed">
-                        The SAGEDO Showroom: Explore our full catalog of websites, custom SaaS, automations, and business add-ons.
+                        The SAGE DO Showroom: Explore our full catalog of websites, custom SaaS, automations, and business add-ons.
                       </p>
                     </div>
                   </div>
@@ -984,7 +983,7 @@ export default function Services() {
                     </Link>
                   </div>
 
-                  {/* SAGEDO MASTER SHOWROOM (All Categories & 3-5 Design Samples) */}
+                  {/* SAGE DO MASTER SHOWROOM (All Categories & 3-5 Design Samples) */}
                   <div className="mb-14">
                     <ShowroomSection />
                   </div>
@@ -1136,7 +1135,7 @@ export default function Services() {
                               </p>
                               <p className="text-xs text-gray-400 mb-4 leading-relaxed">{opt.desc}</p>
                             </div>
-                            <Link href={opt.price_val === 0 ? `/book-call?service=${encodeURIComponent(opt.type)}` : `/orders?package=consult_${i}&service=${encodeURIComponent(opt.type)}&price=${opt.price_val}&id=consult_${i}`}>
+                            <Link href={`/orders?package=consult_${i}&service=${encodeURIComponent(opt.type)}&price=${opt.price_val}&id=consult_${i}`}>
                               <Button size="sm" className="w-full bg-white/10 hover:bg-amber-500 hover:text-black text-white border-none text-xs">
                                 Book Now
                               </Button>

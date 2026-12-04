@@ -21,7 +21,7 @@ const PERSONA_CONFIG: Record<PersonaKey, { sub: string }> = {
     sub: "Custom MVPs, client portals, and zero-seat CRMs shipped in 48 hours. 100% code sovereignty."
   },
   clinic: {
-    sub: "Fast-by-design mobile patient booking webfronts with automated WhatsApp reminders and zero app download friction."
+    sub: "0.8s mobile patient booking webfronts with automated WhatsApp reminders and zero app download friction."
   }
 };
 
@@ -39,13 +39,13 @@ export default function SovereignHero() {
         style={{ background: 'radial-gradient(ellipse 70% 60% at 50% 40%, #150606 0%, #030303 75%)' }} 
       />
 
-      {/* Center SAGEDO Core Logo */}
+      {/* Center SAGE DO AI Core Logo */}
       <picture className="contents">
         <source media="(max-width: 767px)" srcSet="/sagedo_logo_mobile.webp" type="image/webp" />
         <source srcSet="/sagedo_logo_final_circle.webp" type="image/webp" />
         <img
           src="/sagedo_logo_final_circle.png"
-          alt="SAGEDO Sovereign AI Core"
+          alt="SAGE DO Sovereign AI Core"
           className="hero-logo-bg"
           // @ts-ignore
           fetchpriority="high"

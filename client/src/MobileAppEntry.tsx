@@ -29,7 +29,7 @@ const App: React.FC = () => {
   const [showVision, setShowVision] = useState(false);
   const [showVoice, setShowVoice] = useState(false);
   const [notifications, setNotifications] = useState<Notification[]>([
-    { id: '1', title: 'Welcome to SAGEDO!', message: 'Start exploring our AI tools now.', time: 'Just now', isRead: false, type: 'system' }
+    { id: '1', title: 'Welcome to Sage Do!', message: 'Start exploring our AI tools now.', time: 'Just now', isRead: false, type: 'system' }
   ]);
 
   useEffect(() => {
@@ -167,3 +167,5 @@ const App: React.FC = () => {
 };
 
 export default App;
+
+

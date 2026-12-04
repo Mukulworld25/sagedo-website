@@ -57,7 +57,7 @@ export const Profile: React.FC<ProfileProps> = ({ onNavigate }) => {
             items: [
                 { icon: FileText, label: 'Privacy Policy', desc: 'How we handle data' },
                 { icon: Shield, label: 'Terms of Service', desc: 'Usage agreements' },
-                { icon: Info, label: 'About SAGEDO', desc: 'v3.1 · Made in India 🇮🇳' },
+                { icon: Info, label: 'About SAGE DO', desc: 'v3.1 · Made in India 🇮🇳' },
             ]
         }
     ];
@@ -196,7 +196,7 @@ export const Profile: React.FC<ProfileProps> = ({ onNavigate }) => {
 
             {/* Footer */}
             <p className="text-center text-[10px] font-bold text-neutral-800 uppercase tracking-widest pb-2">
-                SAGEDO V3.1 • Proudly Made in India 🇮🇳
+                SAGE DO V3.1 • Proudly Made in India 🇮🇳
             </p>
         </div>
     );

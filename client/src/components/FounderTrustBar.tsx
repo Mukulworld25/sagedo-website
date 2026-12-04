@@ -12,10 +12,8 @@ export default function FounderTrustBar() {
           <div className="flex items-center gap-4 sm:gap-5 w-full md:w-auto">
             <div className="relative shrink-0">
               <img
-                src="/founder_mukul.webp"
-                alt="Mukul Dhiman - Founder, SAGEDO"
-                width={80}
-                height={80}
+                src="/founder_mukul.png"
+                alt="Mukul Dhiman - Founder, SAGE DO"
                 className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl object-cover object-top border-2 border-primary/40 shadow-lg"
                 loading="eager"
               />

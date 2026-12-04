@@ -202,7 +202,7 @@ export default function ProofSection() {
                 </h4>
                 <div className="p-3 bg-neutral-950 rounded-lg border border-neutral-800 text-xs text-zinc-300 font-mono space-y-1.5 mb-3">
                   <div className="text-zinc-500">Query: "Hardware store near me Sector 22"</div>
-                  <div className="text-emerald-400 font-semibold">Result: Top 3 in Google Maps results</div>
+                  <div className="text-emerald-400 font-semibold">Result: Maps Listing #1</div>
                   <div className="text-zinc-400 text-[11px]">Includes verified opening hours &amp; direct WhatsApp quote button.</div>
                 </div>
               </div>

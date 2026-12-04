@@ -35,7 +35,6 @@ export default function Visibility() {
     provider: {
       '@type': 'Organization',
       name: 'SAGEDO',
-      alternateName: ['SAGE DO', 'SageDo'],
       url: 'https://sagedo.in'
     },
     areaServed: {

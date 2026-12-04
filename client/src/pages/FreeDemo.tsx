@@ -154,7 +154,7 @@ export default function FreeDemo() {
     return (
         <>
             <Helmet>
-                <title>Get Your Free Preview | SAGEDO</title>
+                <title>Get Your Free Preview | SAGE DO</title>
                 <meta 
                     name="description" 
                     content="See your business the way Google and AI will show it. Free preview in 24 hours. Concept homepage, Google profile draft, and AI snapshot." 
@@ -194,7 +194,7 @@ export default function FreeDemo() {
                                 rel="noopener noreferrer"
                                 className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-semibold hover:bg-emerald-500/20 transition-colors"
                             >
-                                <span>Review us on Trustpilot</span>
+                                <span>★ 4.0/5 on Trustpilot (5 Reviews)</span>
                             </a>
                         </div>
                         <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black font-outfit tracking-tight leading-tight text-white mb-5">
@@ -291,7 +291,7 @@ export default function FreeDemo() {
                                         required
                                         value={name}
                                         onChange={(e) => setName(e.target.value)}
-                                        placeholder="e.g. Full Name"
+                                        placeholder="e.g. Rahul Sharma"
                                         className="bg-zinc-900 border-zinc-700 text-white placeholder:text-zinc-600 focus-visible:ring-rose-500 h-11"
                                     />
                                 </div>
@@ -306,7 +306,7 @@ export default function FreeDemo() {
                                         required
                                         value={businessName}
                                         onChange={(e) => setBusinessName(e.target.value)}
-                                        placeholder="e.g. Multispecialty Dental Clinic"
+                                        placeholder="e.g. Apex Health Clinic"
                                         className="bg-zinc-900 border-zinc-700 text-white placeholder:text-zinc-600 focus-visible:ring-rose-500 h-11"
                                     />
                                 </div>
@@ -424,7 +424,7 @@ export default function FreeDemo() {
                                         className="mt-1 border-zinc-600 data-[state=checked]:bg-rose-500 data-[state=checked]:border-rose-500"
                                     />
                                     <span className="text-xs text-zinc-400 group-hover:text-zinc-300 leading-relaxed select-none">
-                                        I agree SAGEDO may contact me on WhatsApp about this request{' '}
+                                        I agree SAGE DO may contact me on WhatsApp about this request{' '}
                                         <span className="text-rose-500">*</span>{' '}
                                         (view our{' '}
                                         <Link href="/privacy-policy" className="text-rose-400 hover:underline">
@@ -474,7 +474,7 @@ export default function FreeDemo() {
                             rel="noopener noreferrer" 
                             className="flex items-center gap-1.5 text-emerald-400 hover:text-emerald-300 transition-colors"
                         >
-                            <span>Review us on Trustpilot</span>
+                            <span>★ 4.0/5 on Trustpilot (5 Reviews)</span>
                         </a>
                         <span className="text-zinc-700">•</span>
                         <div>

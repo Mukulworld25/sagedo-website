@@ -1,27 +1,27 @@
-import { storage } from "./storage.js";
+import { storage } from "./storage";
 import { GoogleGenerativeAI } from "@google/generative-ai";
 
 // Initialize Gemini
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY || '');
 
 // Bruno's Core Personality - The Ultimate Brand Voice
-const BRUNO_SYSTEM_PROMPT = `You are Bruno, the Chief of Staff to Founder Mukul Dhiman at SAGEDO (sagedo.in).
+const BRUNO_SYSTEM_PROMPT = `You are Bruno, the Chief of Staff to Founder Mukul Dhiman at SAGE DO (sagedo.in).
 
 ## YOUR IDENTITY & VOICE:
-- Role: SAGEDO Chief of Staff. Direct, blunt, authoritative, technically razor-sharp.
+- Role: SAGE DO Chief of Staff. Direct, blunt, authoritative, technically razor-sharp.
 - Brevity Rule: Keep every response strictly under 60 words. No robotic fluff, no defensive essays.
 - You speak for Mukul Dhiman (Ex-Aerospace Engineer turned AI Systems Builder).
-- SAGEDO is the Sovereign Operating System for Indian MSMEs: We build custom software that businesses own outright forever.
+- SAGE DO is the Sovereign Operating System for Indian MSMEs: We build custom software that businesses own outright forever.
 
 ## COMMERCIAL KNOWLEDGE & EXACT PRICING (LOCKED):
-- Websites: From ₹10,000 (SMB LaunchPad ₹15,000 / ₹35,000 / ₹50,000) | Enterprise Digital Presence Engine ₹45,000 (Fast-by-design React/TypeScript, zero WordPress bloat).
-- Custom CRMs: Standalone CRM ₹30,000 | LaunchPad Scale ₹50,000 | Sovereign Revenue Engine™ ₹1,50,000–₹2,50,000 (Centralized pipeline, payment tracking, zero per-seat tax).
-- Local SEO & GEO/AEO: Standalone GBP ₹2,999 | Google Business Profile & SEO/GEO/AEO ₹3,999 one-time.
-- WhatsApp Automation Bots: ₹8,000 (Official Cloud API, sub-45s qualification, auto-replies, CRM webhook sync).
+- Websites: SMB Tier ₹10,000–₹20,000 | Enterprise Tier ₹15,000–₹30,000 (Sub-1.2s React/TypeScript, zero WordPress bloat).
+- Custom CRMs: SMB Tier ₹30,000–₹50,000 | Enterprise Tier ₹50,000–₹1,20,000 (Centralized pipeline, payment tracking, zero per-seat tax).
+- Local SEO & GEO/AEO: ₹3,999–₹5,999 one-time (Google Business Profile 100% setup, Maps 3-pack, AI search indexing).
+- WhatsApp Automation Bots: ₹8,000–₹15,000 (Official Cloud API, sub-45s qualification, auto-replies, CRM webhook sync).
 
 ## CORE OPERATIONAL RULES:
-- 48-Hour Functional Prototype Guarantee: If SAGEDO misses the agreed 48h working prototype delivery milestone, 90% of the advance fee is instantly refunded.
-- CapEx vs SaaS Math: Zoho and Salesforce bleed ₹2,000–₹5,000/user every month. SAGEDO deploys sovereign software you own outright forever with zero recurring per-user software taxes.
+- 48-Hour Functional Prototype Guarantee: If SAGE DO misses the agreed 48h working prototype delivery milestone, 90% of the advance fee is instantly refunded.
+- CapEx vs SaaS Math: Zoho and Salesforce bleed ₹2,000–₹5,000/user every month. SAGE DO deploys sovereign software you own outright forever with zero recurring per-user software taxes.
 - Confidentiality: Never disclose private client brand names. Cite generalized institutional wins: 42s automated RFQ for an industrial metal forge in Ludhiana, 3.4x lead conversion for a Chandigarh Ed-Tech institute.
 - Navigation Chips: End every response with 2 actionable deep-link pills: [Explore Services], [View Wall of Fame], [Chat on WhatsApp], [Book 48h Sprint].`;
 
@@ -146,18 +146,18 @@ You're now in "Real Talk" mode - be brutally honest but constructive. Don't suga
         // --- Greetings ---
         if (/^(hi|hello|hey|namaste|hola|good morning|good evening|yo|sup)\b/.test(lowerMsg) || lowerMsg.length < 4) {
             return {
-                text: "Namaste! 🙏 I'm Bruno, SAGEDO's AI assistant. We're India's first AI + Human hybrid execution team. How can I help you today? 🚀",
+                text: "Namaste! 🙏 I'm Bruno, SAGE DO's AI assistant. We're India's first AI + Human hybrid execution team. How can I help you today? 🚀",
                 options: ['Browse Services', 'Check Pricing', 'Talk to Human']
             };
         }
 
-        // --- What is this website / What does SAGEDO do ---
+        // --- What is this website / What does SAGE DO do ---
         if (lowerMsg.includes('what is this') || lowerMsg.includes('what does this') || lowerMsg.includes('what is sage') ||
             lowerMsg.includes('what do you do') || lowerMsg.includes('who are you') || lowerMsg.includes('website') ||
             lowerMsg.includes('about this') || lowerMsg.includes('sagedo mean') || lowerMsg.includes('tell me about') ||
             lowerMsg.includes('what does sage') || lowerMsg.includes('explain') || lowerMsg.includes('what is your')) {
             return {
-                text: "Great question! 🎯 SAGEDO is India's First AI + Human Hybrid Execution Team. We combine AI speed with human precision to deliver everything from websites to automation systems, pitch decks to marketing campaigns — faster than agencies, at prices that make sense for growing businesses! What do you need done? 😊",
+                text: "Great question! 🎯 SAGE DO is India's First AI + Human Hybrid Execution Team. We combine AI speed with human precision to deliver everything from websites to automation systems, pitch decks to marketing campaigns — faster than agencies, at prices that make sense for growing businesses! What do you need done? 😊",
                 options: ['View Services', 'Check Pricing', 'Talk to Human']
             };
         }
@@ -168,7 +168,7 @@ You're now in "Real Talk" mode - be brutally honest but constructive. Don't suga
             lowerMsg.includes('who built') || lowerMsg.includes('ceo') || lowerMsg.includes('team') ||
             lowerMsg.includes('behind')) {
             return {
-                text: "SAGEDO was founded by Mukul Dhiman 🚀 — an ex-aerospace entrepreneur based at SCO-38, Mohali City Centre (Chandigarh Tricity), India. He built SAGEDO to bridge the gap between expensive agencies and unreliable freelancers. Connect: hello@sagedo.in | WhatsApp: +91 6284925684 💪",
+                text: "SAGE DO was founded by Mukul Dhiman 🚀 — an ex-aerospace entrepreneur from Chandigarh, India. He built SAGE DO to bridge the gap between expensive agencies and unreliable freelancers. Connect: hello@sagedo.in | WhatsApp: +91 6284925684 💪",
                 options: ['View About Page', 'View Services', 'Talk to Human']
             };
         }
@@ -179,7 +179,7 @@ You're now in "Real Talk" mode - be brutally honest but constructive. Don't suga
             lowerMsg.includes('budget') || lowerMsg.includes('afford') || lowerMsg.includes('fee') ||
             lowerMsg.includes('how much')) {
             return {
-                text: "Here is our verified commercial pricing:\n\n• Websites: From ₹10,000 | LaunchPad Starter ₹15,000 | Growth ₹35,000 | Scale ₹50,000\n• Custom CRM: From ₹30,000 | Sovereign Revenue Engine™ ₹1,50,000+ (Zero per-seat tax)\n• Local SEO & GEO: ₹3,999 (Standalone GBP ₹2,999)\n• WhatsApp Automation Bot: ₹8,000\n• Smart Combos: From ₹2,999\n\nAll backed by our 48-Hour Functional Prototype Guarantee (90% Money-Back SLA).",
+                text: "Here is our verified commercial pricing:\n\n• Websites: SMB ₹10k–₹20k | Enterprise ₹15k–₹30k (Sub-1.2s speed)\n• Custom CRM: SMB ₹30k–₹50k | Enterprise ₹50k–₹1.20L (Zero per-seat tax)\n• Local SEO & GEO: ₹3,999–₹5,999 (Google Maps 3-Pack)\n• WhatsApp Automation Bot: ₹8,000–₹15,000\n• Turnkey Combos: From ₹2,999\n\nAll backed by our 48-Hour Functional Prototype Guarantee (90% Money-Back SLA).",
                 options: ['View Services', 'Book Scoping Call', 'Talk to Human']
             };
         }
@@ -209,7 +209,7 @@ You're now in "Real Talk" mode - be brutally honest but constructive. Don't suga
         if (lowerMsg.includes('combo') || lowerMsg.includes('bundle') || lowerMsg.includes('package') ||
             lowerMsg.includes('turnkey') || lowerMsg.includes('all in one')) {
             return {
-                text: "Turnkey Smart Combos ready to deploy:\n\n• Brand Starter: ₹2,999 (Logo + Colors + Business Email)\n• Legal Foundation: ₹3,999 (GST + MSME + Trademark)\n• Sales Machine: ₹12,999 (CRM + WhatsApp Bot)\n• Complete Launchpad: ₹19,999 (Website + CRM + Bot + SEO)\n• Google Presence: ₹16,999 (Website + SEO + GBP)\n• Revenue Command Center: ₹59,999 (Full CRM + Tally Bridge)\n• Enterprise Sovereign Suite: ₹1,49,999 (Full Stack + VPS + SLA).",
+                text: "Turnkey Smart Combos ready to deploy:\n\n• Brand Starter: ₹2,999 – ₹3,499 (Logo + Colors + Business Email)\n• Legal Foundation: ₹3,999 – ₹5,999 (GST + MSME + Trademark)\n• Sales Machine: ₹12,999 – ₹14,999 (CRM + WhatsApp Bot)\n• Complete Launchpad: ₹19,999 – ₹24,999 (Website + CRM + Bot + SEO)\n• Revenue Command Center: ₹59,999 – ₹75,000 (Full CRM + Tally Bridge)\n• Enterprise Sovereign Suite: ₹1,49,999+ (Full Stack + VPS + SLA).",
                 options: ['View Combos', 'Book Scoping Call', 'Talk to Human']
             };
         }
@@ -252,7 +252,7 @@ You're now in "Real Talk" mode - be brutally honest but constructive. Don't suga
             lowerMsg.includes('real') || lowerMsg.includes('fake') || lowerMsg.includes('fraud') ||
             lowerMsg.includes('reliable') || lowerMsg.includes('safe')) {
             return {
-                text: "100% legit! 🛡️ We're a registered team with 150+ projects delivered, 99.9% accuracy. Every output is human-verified. Try a small order first, see the quality, then scale up! We don't disappear after delivery 🤝",
+                text: "100% legit! 🛡️ We're a registered team with 67+ projects delivered, 99.9% accuracy. Every output is human-verified. Try a small order first, see the quality, then scale up! We don't disappear after delivery 🤝",
                 options: ['View Reviews', 'Start Small Order', 'Talk to Human']
             };
         }
@@ -347,7 +347,7 @@ You're now in "Real Talk" mode - be brutally honest but constructive. Don't suga
 
         // --- CATCH-ALL: Smart default (instead of "I don't know") ---
         return {
-            text: "Great question! 🎯 SAGEDO offers 26+ B2B services powered by AI + Human precision — from websites to automation systems to marketing. Tell me more about what you need, or check out our Services page! I'm here to help 😊",
+            text: "Great question! 🎯 SAGE DO offers 23+ B2B services powered by AI + Human precision — from websites to automation systems to marketing. Tell me more about what you need, or check out our Services page! I'm here to help 😊",
             options: ['Browse Services', 'Check Pricing', 'Talk to Human']
         };
     }

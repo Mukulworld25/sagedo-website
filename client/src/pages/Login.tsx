@@ -46,7 +46,7 @@ export default function Login() {
 
         try {
             const endpoint = isRegister ? '/api/auth/register' : '/api/auth/login';
-            const API_URL = ''; // Same-origin relative /api URL served by Vercel Functions
+            const API_URL = ''; // Use relative URL - Vercel proxy forwards to Render
 
             const response = await fetch(`${API_URL}${endpoint}`, {
                 method: 'POST',
@@ -61,7 +61,7 @@ export default function Login() {
                 setUser(data.user);
 
                 toast({
-                    title: isRegister ? '🎉 Welcome to SAGEDO!' : '✅ Welcome back!',
+                    title: isRegister ? '🎉 Welcome to SAGE DO!' : '✅ Welcome back!',
                     description: isRegister ? "You've received FREE AI Templates + 1 Free Service Credit!" : 'Successfully logged in'
                 });
 
@@ -98,7 +98,7 @@ export default function Login() {
                     <div className="flex items-center gap-2">
                         <img
                             src="/sagedo_logo_pro_clean.png"
-                            alt="SAGEDO"
+                            alt="SAGE DO"
                             className="h-10 w-10 rounded-full object-cover border border-neutral-800 shadow-sm"
                         />
                         <span className="text-2xl font-black">
@@ -111,7 +111,7 @@ export default function Login() {
                 {/* Form Header */}
                 <div className="mb-8">
                     <h1 className="text-3xl font-bold text-foreground mb-2">
-                        {isRegister ? 'Sign Up to SAGEDO' : 'Welcome Back'}
+                        {isRegister ? 'Sign Up to SAGE DO' : 'Welcome Back'}
                     </h1>
                     <p className="text-muted-foreground">
                         {isRegister
@@ -314,7 +314,7 @@ export default function Login() {
                         {/* Logo */}
                         <img
                             src="/sagedo_logo_pro_clean.png"
-                            alt="SAGEDO"
+                            alt="SAGE DO"
                             className="relative w-80 h-80 object-contain drop-shadow-[0_0_40px_rgba(244,63,94,0.4)]"
                         />
                     </div>

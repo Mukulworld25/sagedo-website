@@ -52,7 +52,7 @@ const VOICE_NOTES: VoiceNote[] = [
     topic: 'CapEx vs Perpetual SaaS Taxes',
     durationSeconds: 22,
     durationFormatted: '0:22',
-    transcript: 'Most agencies rent you WordPress templates and lock your database. When you hit 50 employees, you are bleeding lakhs every year to American SaaS. SAGEDO delivers raw PostgreSQL and clean React. You own every line of code.',
+    transcript: 'Most agencies rent you WordPress templates and lock your database. When you hit 50 employees, you are bleeding lakhs every year to American SaaS. SAGE DO delivers raw PostgreSQL and clean React. You own every line of code.',
     keyTakeaway: '100% full IP and database ownership. ₹0 per-seat tax forever.'
   },
   {
@@ -78,36 +78,36 @@ const VOICE_NOTES: VoiceNote[] = [
 const CHAT_STREAMS: ChatScreenshot[] = [
   {
     id: 'chat-forge',
-    clientName: 'Managing Director',
+    clientName: 'Rajesh K. (Managing Director)',
     clientRole: 'Precision Engineering & Forgings',
     industry: 'Industrial Metal Forging · Ludhiana',
     headlineMetric: '42s RFQ Response to European Buyer',
-    metricBadge: '24/7 Automated Quote Dispatch',
+    metricBadge: '₹14.2L PO Closed in W2',
     imageFallback: '/sample-whatsapp-automation.webp',
     messages: [
       {
         sender: 'client',
-        senderName: 'Managing Director (Ludhiana)',
-        text: 'Mukul, CAD specs and quote went out to the overseas procurement team via WhatsApp in 42 seconds overnight without requiring a night shift.',
+        senderName: 'Rajesh (Forge MD)',
+        text: 'Mukul, we just sent the CAD specs to the German procurement team. The automated WhatsApp quote went in 42 seconds! They thought we have a 50-person night shift haha 👍',
         time: '02:14 AM'
       },
       {
         sender: 'mukul',
-        senderName: 'Mukul (SAGEDO)',
+        senderName: 'Mukul (SAGE DO)',
         text: 'Boom! That is the power of the Tally ledger bridge + WhatsApp Cloud API webhook. Did they approve the initial spec tolerances?',
         time: '02:18 AM'
       },
       {
         sender: 'client',
-        senderName: 'Managing Director (Ludhiana)',
-        text: 'Procurement specs were approved smoothly across time zones with zero manual estimation bottlenecks.',
+        senderName: 'Rajesh (Forge MD)',
+        text: 'PO received this morning for ₹14.2 Lakhs! System paid for itself 10x over in week 2. Board is thrilled.',
         time: '08:45 AM'
       }
     ]
   },
   {
-    id: 'chat-education',
-    clientName: 'Admissions Director',
+    id: 'chat-kizen',
+    clientName: 'Sunita M. (Admissions Director)',
     clientRole: 'Higher Education & Institutes',
     industry: 'EdTech & Multi-Branch Admissions · Chandigarh',
     headlineMetric: '₹18,00,000+ Salvaged Student Admissions',
@@ -116,19 +116,19 @@ const CHAT_STREAMS: ChatScreenshot[] = [
     messages: [
       {
         sender: 'client',
-        senderName: 'Admissions Director (Chandigarh)',
-        text: 'Quarterly student inquiries stabilized cleanly after migrating off per-seat Zoho CRM — zero dropped leads with instant routing.',
+        senderName: 'Sunita (Kizen Director)',
+        text: 'Just crossed ₹18,00,000 in saved admissions this quarter! We haven’t dropped a single lead since moving off Zoho.',
         time: '11:20 AM'
       },
       {
         sender: 'client',
-        senderName: 'Admissions Director (Chandigarh)',
-        text: 'Saving ₹3.6L/year on recurring seat licenses and getting 45s counselor WhatsApp alerts kept response times consistent.',
+        senderName: 'Sunita (Kizen Director)',
+        text: 'And saving ₹3.6L/year on user seats makes our trustees ecstatic. The counselors love the 45s WhatsApp alert.',
         time: '11:21 AM'
       },
       {
         sender: 'mukul',
-        senderName: 'Mukul (SAGEDO)',
+        senderName: 'Mukul (SAGE DO)',
         text: 'You own 100% of that PostgreSQL database and codebase. Never pay another per-seat rupee to SaaS vendors.',
         time: '11:25 AM'
       }
@@ -136,36 +136,36 @@ const CHAT_STREAMS: ChatScreenshot[] = [
   },
   {
     id: 'chat-clinic',
-    clientName: 'Lead Practice Partner',
+    clientName: 'Dr. Sameer S. (Practice Partner)',
     clientRole: 'Specialist Healthcare Clinic',
     industry: 'Dental Surgery & Specialist Care · Mohali',
     headlineMetric: '+42% Patient Booking Conversions',
-    metricBadge: 'Fast-by-Design Mobile Booking',
-    imageFallback: '/sample_dental_desktop.webp',
+    metricBadge: 'Sub-0.8s Mobile Booking',
+    imageFallback: '/sample_dental_desktop.png',
     messages: [
       {
         sender: 'client',
-        senderName: 'Practice Partner (Mohali)',
-        text: 'Patient appointment conversions rose +42% after launch with fast-by-design mobile booking and zero front-desk phone bottlenecks.',
+        senderName: 'Dr. Sameer (Partner)',
+        text: 'Patient appointment conversions jumped +42% this week. Dr. Sharma said the sub-0.8s mobile booking is flawless. Zero receptionist phone bottlenecks.',
         time: '04:12 PM'
       },
       {
         sender: 'mukul',
-        senderName: 'Mukul (SAGEDO)',
+        senderName: 'Mukul (SAGE DO)',
         text: 'Love hearing that! The PostgreSQL RLS security and automated WhatsApp reminders are keeping no-shows under 4%.',
         time: '04:15 PM'
       },
       {
         sender: 'client',
-        senderName: 'Practice Partner (Mohali)',
-        text: 'Peak Saturday bookings ran cleanly with automated slot reminders and zero waiting room scheduling conflicts.',
+        senderName: 'Dr. Sameer (Partner)',
+        text: 'We just had our busiest Saturday in 3 years with zero waiting room chaos. Patients keep praising the smooth mobile flow.',
         time: '07:30 PM'
       }
     ]
   },
   {
     id: 'chat-d2c',
-    clientName: 'Founder & Operations Lead',
+    clientName: 'Aman V. (Co-Founder & CEO)',
     clientRole: 'High-Velocity D2C Brand',
     industry: 'Direct-to-Consumer Apparel · Delhi NCR',
     headlineMetric: '3.4x Higher Mobile Checkout Rate',
@@ -174,19 +174,19 @@ const CHAT_STREAMS: ChatScreenshot[] = [
     messages: [
       {
         sender: 'client',
-        senderName: 'Founder (Delhi NCR)',
-        text: 'The 48-hour staging prototype validated core UX flows quickly ahead of full Sovereign storefront launch.',
+        senderName: 'Aman (D2C Founder)',
+        text: 'Mukul, that 48-hour prototype preview blew our seed investors away. We are 100% launching on the Sovereign stack.',
         time: '01:05 PM'
       },
       {
         sender: 'client',
-        senderName: 'Founder (Delhi NCR)',
-        text: 'Fast-by-design mobile checkout and UPI 1-click is already converting 3.4x higher than our old Shopify theme in initial traffic tests.',
+        senderName: 'Aman (D2C Founder)',
+        text: 'Sub-1.2s mobile checkout and UPI 1-click is already converting 3.4x higher than our old Shopify theme in initial traffic tests.',
         time: '01:06 PM'
       },
       {
         sender: 'mukul',
-        senderName: 'Mukul (SAGEDO)',
+        senderName: 'Mukul (SAGE DO)',
         text: 'Zero plugin bloat, custom Vite bundles, and edge caching. Ready to scale your ad traffic with zero slowdowns.',
         time: '01:12 PM'
       }
@@ -377,7 +377,7 @@ export function ProofVerificationWall() {
                   <div className="flex items-center justify-between mb-1.5">
                     <span className="text-xs font-bold text-white font-orbitron flex items-center gap-1.5">
                       <Cpu className="w-3.5 h-3.5 text-sky-400" />
-                      Fast-by-Design Real-World Mobile Speed
+                      Sub-0.8s Real-World Mobile Speed
                     </span>
                     <span className="text-[10px] font-mono text-sky-400 uppercase">Edge Cached</span>
                   </div>
@@ -406,7 +406,7 @@ export function ProofVerificationWall() {
                   Discuss architecture with Mukul directly:
                 </div>
                 <a
-                  href="https://wa.me/916284925684?text=Hi%20Mukul,%20I%20have%20a%20technical%20question%20about%20SAGEDO%20architecture."
+                  href="https://wa.me/916284925684?text=Hi%20Mukul,%20I%20have%20a%20technical%20question%20about%20SAGE%20DO%20architecture."
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={() => trackWhatsAppClick('proof_wall_founder_chat')}

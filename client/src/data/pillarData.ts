@@ -64,14 +64,14 @@ export const pillarPages: Record<string, PillarPageData> = {
       { question: 'Can the AI integrate with our existing ERP or Tally?', answer: 'Yes. We build bi-directional connectors for Tally Prime, custom SQL databases, Google Sheets, Razorpay, and proprietary legacy systems.' },
     ],
     ctaHeading: 'Stop Burning Payroll on Manual Tasks',
-    ctaText: 'Get a comprehensive 72-hour operational audit of your business. We pinpoint exactly where AI will deliver measurable operational ROI.',
+    ctaText: 'Get a comprehensive 72-hour operational audit of your business. We pinpoint exactly where AI will deliver 10x ROI.',
     primaryKeyword: 'ai automation agency india',
   },
 
   'b2b-lead-generation-systems': {
     slug: 'b2b-lead-generation-systems',
     title: 'B2B Lead Generation Systems India | Automated Inbound & CRM — SAGEDO',
-    metaDescription: 'Modern B2B lead generation systems for Indian founders. Combine fast-by-design web performance, WhatsApp speed-to-lead, and automated CRM tracking to scale your deal pipeline.',
+    metaDescription: 'Modern B2B lead generation systems for Indian founders. Combine sub-second web speed, WhatsApp speed-to-lead, and automated CRM tracking to 3x your deal pipeline.',
     badge: 'B2B Lead Generation · Systems Architecture',
     h1: 'B2B Lead Generation Systems: Engineering Predictable Revenue Without Agency Retainers',
     bluf: 'Cold email spray-and-pray is dead. Modern B2B lead generation in India requires high-intent programmatic landing pages, sub-60-second WhatsApp response mechanics, and zero-leakage CRM routing that turns anonymous traffic into signed purchase orders.',
@@ -83,7 +83,7 @@ export const pillarPages: Record<string, PillarPageData> = {
     challengeParagraphs: [
       'Most B2B companies in India pay agencies ₹50,000 to ₹1,50,000 monthly retainers for generic Facebook or Google ads. The leads land on slow WordPress pages, fill out a form, and wait 24 to 48 hours for a sales rep to call.',
       'Research shows that lead qualification rates drop by 391% if follow-up exceeds 5 minutes. In India, where decision-makers live on WhatsApp, sending a formal email inquiry is the fastest way to lose the deal to an agile competitor.',
-      'SAGEDO builds full-stack B2B Lead Generation Systems: edge-hosted storefronts (fast by design), instant WhatsApp webhook triggers to your sales leadership, and interactive ROI calculators that qualify prospects before they talk to sales.',
+      'SAGEDO builds full-stack B2B Lead Generation Systems: ultra-fast edge-hosted storefronts (sub-1.2s LCP), instant WhatsApp webhook triggers to your sales leadership, and interactive ROI calculators that qualify prospects before they talk to sales.',
     ],
     comparisonTitle: 'Lead Generation Retainer Agency vs. SAGEDO Sovereign Lead System',
     comparisonHeaders: ['Dimension', 'Traditional Lead Agency', 'SAGEDO Sovereign Lead System'],
@@ -96,7 +96,7 @@ export const pillarPages: Record<string, PillarPageData> = {
     ],
     deliverablesTitle: 'Components of Your Custom B2B Lead Generation System',
     deliverables: [
-      { title: 'High-Velocity Conversion Landing Architecture', description: 'Tailored B2B pages built on modern React with zero layout shift and fast-by-design load performance engineered for high Google Quality Scores.' },
+      { title: 'High-Velocity Conversion Landing Architecture', description: 'Tailored B2B pages built on modern React with zero layout shift and sub-second load times engineered for high Google Quality Scores.' },
       { title: 'Interactive Revenue & ROI Quoters', description: 'Prospects calculate their exact savings or cost-per-unit dynamically on your page, submitting high-intent specifications directly to your reps.' },
       { title: 'Instant WhatsApp Speed-to-Lead Webhook', description: 'The moment a prospect inquires, both your sales director and the lead receive a personalized WhatsApp introduction with your deck and catalog.' },
       { title: 'Zero-Leakage Sales Pipeline Dashboard', description: 'Centralized board tracking deal stages, quotation values, follow-up deadlines, and automated reminders so no warm lead is forgotten.' },
@@ -104,7 +104,7 @@ export const pillarPages: Record<string, PillarPageData> = {
     faqs: [
       { question: 'Why are traditional lead generation agencies failing in B2B?', answer: 'They focus on raw impression volume rather than conversion mechanics. B2B buyers require instant validation, clear pricing transparency, and immediate WhatsApp communication.' },
       { question: 'How quickly can a custom B2B lead system be deployed?', answer: 'SAGEDO delivers complete inbound systems—including landing pages, interactive calculators, and WhatsApp CRM pipelines—in 14 to 28 calendar days.' },
-      { question: 'Do you manage our ad spend or just build the system?', answer: 'We build the foundational conversion infrastructure first, and offer optional recurring Google & Meta B2B ad management retainers starting at ₹19,999/month.' },
+      { question: 'Do you manage our ad spend or just build the system?', answer: 'We build the foundational conversion infrastructure first, and offer optional recurring Google & Meta B2B ad management retainers starting at ₹25,000/month.' },
       { question: 'Can the system filter out spam leads?', answer: 'Yes. We integrate phone number validation, corporate email verification, and qualification questions that filter low-intent inquiries before they hit your sales team.' },
       { question: 'What ROI can we expect?', answer: 'By cutting lead response time from 4 hours to 45 seconds, our clients typically observe a 40% to 150% increase in qualified sales conversations within 60 days of launch.' },
     ],
@@ -263,8 +263,8 @@ export const pillarPages: Record<string, PillarPageData> = {
       'When a prospect fills an ad form on Facebook or Instagram for a 3BHK flat on PR7, they are simultaneously clicking on 3 other projects. If your sales team calls them 3 hours later, they have already booked a site visit with your competitor.',
       'SAGEDO implements instantaneous AI WhatsApp responders that greet the buyer in under 45 seconds, send floor plans and walkthrough videos, qualify budget, and schedule site visits directly on your sales reps\' calendars 24/7/365.',
     ],
-    comparisonTitle: 'Human Telecallers Only vs. Generic Chatbots vs. SAGEDO Revenue Engine',
-    comparisonHeaders: ['Metric', 'Traditional Telecalling Team', 'SAGEDO Sales Engine'],
+    comparisonTitle: 'Human Telecallers Only vs. Generic Chatbots vs. SAGEDO AI Revenue Engine',
+    comparisonHeaders: ['Metric', 'Traditional Telecalling Team', 'SAGEDO AI Sales Engine'],
     comparisonRows: [
       { feature: 'Night & Weekend Inquiries', competitor: 'Unanswered until Monday 10:00 AM', sagedo: 'Instant Conversational Reply in <45s' },
       { feature: 'Monthly Payroll Expense', competitor: '₹45,000–₹1,00,000/mo in staff overhead', sagedo: 'One-Time Setup with Zero Per-Lead Fees' },

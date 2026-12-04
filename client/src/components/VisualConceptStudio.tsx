@@ -30,20 +30,20 @@ interface PreviewData {
 
 const previewProfiles: Record<BusinessType, PreviewData> = {
   clinic: {
-    title: "Specialist Dental & Medical Clinic · Mohali",
-    subtitle: "Sunlit Patient Portal · Fast by design Mobile Booking · Telemed Privacy Compliant",
+    title: "Dr. Apex Multispecialty & Dental Care",
+    subtitle: "Sunlit Patient Portal · 0.8s Mobile Booking · HIPAA/Indian Telemed Compliance",
     themeStyle: "light",
     features: [
       "Instant 1-Click WhatsApp Doctor Booking",
       "Automated Patient Recall & SMS/WhatsApp Reminders",
-      "Fast by design Mobile Loading on 4G",
+      "Zero-Lag Mobile Loading on 4G (Under 0.9s)",
       "Google Maps 5-Star Reputation Engine"
     ],
-    mockupImage: "/sample_dental_desktop.webp",
+    mockupImage: "/sample_dental_desktop.png",
     metrics: "+42% appointment conversions vs. old slow WordPress site"
   },
   manufacturing: {
-    title: "Precision Industrial Forging Factory · Ludhiana",
+    title: "Bharat Precision Industrial Forge",
     subtitle: "B2B Product Catalog · Instant RFQ Engine · Dealer Portal",
     themeStyle: "industrial",
     features: [
@@ -56,8 +56,8 @@ const previewProfiles: Record<BusinessType, PreviewData> = {
     metrics: "42-second response to factory procurement tenders"
   },
   d2c: {
-    title: "D2C Organic Skincare Brand · Delhi NCR",
-    subtitle: "High-Velocity Headless Store · Fast by design Mobile Checkout · Meta Ad Optimized",
+    title: "Aura Essentials Organic Skincare",
+    subtitle: "High-Velocity Headless Store · Sub-1s Mobile Checkout · Meta Ad Optimized",
     themeStyle: "retail",
     features: [
       "WhatsApp Cart Abandonment Recovery Bot (42s trigger)",
@@ -69,7 +69,7 @@ const previewProfiles: Record<BusinessType, PreviewData> = {
     metrics: "Zero ad budget wasted on bounce — 98 Lighthouse speed"
   },
   saas: {
-    title: "Coaching & Enterprise Revenue CRM · Chandigarh",
+    title: "Kizen Enterprise Revenue & Pipeline Engine",
     subtitle: "Custom Zero-Seat CRM · Kanban Deal Flow · Live Webhooks",
     themeStyle: "dark",
     features: [
@@ -92,7 +92,7 @@ export default function VisualConceptStudio() {
 
   const getSystemLabel = (s: SystemType) => {
     switch (s) {
-      case "website": return "Fast-by-Design Website";
+      case "website": return "0.8s High-Conversion Website";
       case "bot": return "24/7 WhatsApp Auto-Qualifier";
       case "crm": return "Zero-Seat Custom CRM";
       case "fullstack": return "Full Revenue Stack (Site + Bot + CRM)";
@@ -107,7 +107,7 @@ export default function VisualConceptStudio() {
     }
   };
 
-  const whatsAppText = `Hi Mukul! I configured a system for my business on SAGEDO:
+  const whatsAppText = `Hi Mukul! I configured a system for my business on SAGE DO:
 • Business Type: ${businessType.toUpperCase()}
 • System Needed: ${getSystemLabel(systemType)}
 • Target Investment: ${getTierLabel(budgetTier)}
@@ -184,7 +184,7 @@ Please send me my personalized 24-hour concept preview.`;
               <h3 className="text-base font-bold text-white mb-3">What do you need built?</h3>
               <div className="space-y-2">
                 {[
-                  { id: "website", label: "Fast-by-Design Website", sub: "Hand-coded, 98+ Lighthouse, zero plugin bloat", icon: Zap },
+                  { id: "website", label: "0.8s High-Conversion Website", sub: "Hand-coded, 98+ Lighthouse, zero plugin bloat", icon: Zap },
                   { id: "bot", label: "24/7 WhatsApp Auto-Qualifier", sub: "42-second lead triage + appointment sync", icon: MessageSquare },
                   { id: "crm", label: "Zero-Seat Custom CRM", sub: "No ₹1,500/seat/mo fee · Own your code forever", icon: Database },
                   { id: "fullstack", label: "Full Revenue Stack (All 3)", sub: "Complete end-to-end growth infrastructure", icon: Layers },
@@ -225,7 +225,7 @@ Please send me my personalized 24-hour concept preview.`;
               <h3 className="text-base font-bold text-white mb-3">Target Investment &amp; Speed</h3>
               <div className="space-y-2">
                 {[
-                  { id: "starter", tier: "₹15,000", name: "Starter Launch", days: "7 Days Delivery", sub: "Core fast-by-design website + WhatsApp lead routing" },
+                  { id: "starter", tier: "₹15,000", name: "Starter Launch", days: "7 Days Delivery", sub: "Core 0.8s website + WhatsApp lead routing" },
                   { id: "growth", tier: "₹35,000", name: "Growth Stack", days: "10 Days Delivery", sub: "Website + WhatsApp RAG Bot + Lead Calculator" },
                   { id: "custom", tier: "₹50,000", name: "LaunchPad Scale", days: "24h Concept Preview", sub: "Dynamic Web + Mini CRM + SMM + 3mo Free SEO & Support" },
                 ].map((item) => {
@@ -275,7 +275,7 @@ Please send me my personalized 24-hour concept preview.`;
                 </div>
                 <div className="flex items-center gap-2">
                   <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
-                    ⚡ Fast by Design
+                    ⚡ 0.8s Mobile Target
                   </span>
                   <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded bg-primary/20 text-primary border border-primary/30">
                     100% Code Ownership
@@ -320,10 +320,7 @@ Please send me my personalized 24-hour concept preview.`;
                     <img 
                       src={currentPreview.mockupImage} 
                       alt={currentPreview.title} 
-                      width={800}
-                      height={500}
                       className="w-full h-44 sm:h-56 object-cover object-top"
-                      loading="lazy"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent flex items-end p-3">
                       <span className="text-[11px] font-mono text-white/90 bg-black/60 px-2 py-1 rounded backdrop-blur-sm">

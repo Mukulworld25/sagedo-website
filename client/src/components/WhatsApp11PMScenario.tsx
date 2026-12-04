@@ -65,7 +65,7 @@ export default function WhatsApp11PMScenario() {
                     SD
                   </div>
                   <div>
-                    <p className="text-sm font-bold leading-tight">SAGEDO Automated Pipeline</p>
+                    <p className="text-sm font-bold leading-tight">SAGE DO Automated Pipeline</p>
                     <p className="text-[11px] text-emerald-400">● Online (24/7 Instant Responder)</p>
                   </div>
                 </div>
@@ -89,7 +89,7 @@ export default function WhatsApp11PMScenario() {
                 {/* Instant Bot Reply in 24 seconds */}
                 <div className="flex justify-end">
                   <div className="max-w-[85%] bg-[#005c4b] text-white p-3 rounded-2xl rounded-tr-none shadow-sm">
-                    <p className="font-semibold text-emerald-200 text-[11px] mb-1">⚡ SAGEDO Automated System</p>
+                    <p className="font-semibold text-emerald-200 text-[11px] mb-1">⚡ SAGE DO Automated System</p>
                     <p className="leading-relaxed">
                       Hello! Thanks for reaching out. Here is our official product catalog and wholesale rate card:
                     </p>

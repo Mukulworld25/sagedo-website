@@ -24,7 +24,7 @@ const SENTIMENT_PILLS = [
   '💰 Fair CapEx Pricing',
   '🤝 Founder Direct Support',
   '📈 Real Business ROI',
-  '📱 Fast by Design Mobile UX'
+  '📱 Sub-1.2s Fast Mobile UX'
 ];
 
 const OBJECTION_PILLS = [
@@ -160,7 +160,7 @@ export default function ShareYourExperience() {
 
       const reviewPayload = {
         name: name.trim(),
-        business: business.trim(),
+        business: business.trim() || 'Verified Client',
         rating,
         written_review: reviewTextCombined || 'Excellent engineering execution & speed.',
         media_url: uploadedMediaUrl,
@@ -232,8 +232,8 @@ export default function ShareYourExperience() {
   return (
     <>
       <Helmet>
-        <title>20-Second Feedback & Insights Hub | SAGEDO</title>
-        <meta name="description" content="Share your verified experience or tell us why you didn't buy. Help SAGEDO engineer better digital systems for Indian MSMEs." />
+        <title>20-Second Feedback & Insights Hub | SAGE DO</title>
+        <meta name="description" content="Share your verified experience or tell us why you didn't buy. Help SAGE DO engineer better digital systems for Indian MSMEs." />
       </Helmet>
 
       <main className="min-h-screen bg-[#09090b] text-white pt-24 pb-20 relative overflow-hidden">
@@ -245,7 +245,7 @@ export default function ShareYourExperience() {
           {/* Top Return Breadcrumb */}
           <div className="mb-6">
             <Link href="/" className="inline-flex items-center gap-1.5 text-xs text-neutral-400 hover:text-white transition-colors">
-              <ArrowLeft className="w-3.5 h-3.5" /> Back to SAGEDO
+              <ArrowLeft className="w-3.5 h-3.5" /> Back to SAGE DO
             </Link>
           </div>
 
@@ -259,7 +259,7 @@ export default function ShareYourExperience() {
               </h1>
               <p className="text-neutral-300 text-sm sm:text-base max-w-md mx-auto leading-relaxed">
                 {activeMode === 'review'
-                  ? 'Your verified review has been recorded. It helps founders like you evaluate SAGEDO without agency fluff.'
+                  ? 'Your verified review has been recorded. It helps founders like you evaluate SAGE DO without agency fluff.'
                   : 'Your feedback goes directly to Mukul Dhiman’s private telegram triage. We study every lost deal to fix our pricing and capabilities.'}
               </p>
               <div className="pt-4 flex flex-col sm:flex-row items-center justify-center gap-3">
@@ -414,7 +414,7 @@ export default function ShareYourExperience() {
                       <Input
                         value={name}
                         onChange={(e) => setName(e.target.value)}
-                        placeholder="e.g. Managing Partner"
+                        placeholder="e.g. Rajesh K."
                         required
                         className="bg-neutral-950/60 border-neutral-800 focus:border-amber-500/60 text-white text-xs sm:text-sm h-10 rounded-xl"
                       />
@@ -474,7 +474,7 @@ export default function ShareYourExperience() {
                       className="mt-0.5"
                     />
                     <label htmlFor="consent" className="text-[11px] text-neutral-400 leading-tight cursor-pointer">
-                      Allow SAGEDO to display this feedback and rating on sagedo.in (name/company may be generalized upon request).
+                      Allow SAGE DO to display this feedback and rating on sagedo.in (name/company may be generalized upon request).
                     </label>
                   </div>
 
@@ -543,7 +543,7 @@ export default function ShareYourExperience() {
                     <Input
                       value={userContact}
                       onChange={(e) => setUserContact(e.target.value)}
-                      placeholder="+91 98765 43210 (Leave if you want Mukul to personally review or offer custom terms)"
+                      placeholder="+91 XXXXX XXXXX (Leave if you want Mukul to personally review or offer custom terms)"
                       className="bg-neutral-950/60 border-neutral-800 focus:border-amber-500/60 text-white text-xs sm:text-sm h-10 rounded-xl"
                     />
                     <p className="text-[10px] text-neutral-500 mt-1">

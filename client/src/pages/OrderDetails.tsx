@@ -61,7 +61,7 @@ export default function OrderDetailsPage() {
     const [deliveryNotes, setDeliveryNotes] = useState("");
     const [deliveryFiles, setDeliveryFiles] = useState<File[]>([]);
     const [isUploading, setIsUploading] = useState(false);
-    const API_URL = ''; // Same-origin relative /api URL served by Vercel Functions
+    const API_URL = ''; // Use relative URL - Vercel proxy forwards to Render
 
     // Fetch order details
     const { data: order, isLoading, error } = useQuery<OrderDetails>({

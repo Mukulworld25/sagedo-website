@@ -29,40 +29,39 @@ export default function WallOfFame() {
   return (
     <div className="min-h-screen bg-[#07090E] text-gray-100 selection:bg-amber-500/30">
       <Helmet>
-        <title>Wall of Fame | SAGEDO — Speed of AI. Precision of Humans. Portfolio &amp; Case Studies</title>
+        <title>Wall of Fame | SAGE DO — Speed of AI. Precision of Humans. Portfolio & Case Studies</title>
         <meta
           name="description"
-          content="Explore 150+ custom systems delivered across India. Hand-coded fast-by-design web platforms, zero-seat custom CRMs, WhatsApp AI sales gateways, and engineering case studies. Mohali, Chandigarh, India."
+          content="Explore 150+ custom systems delivered across India. Hand-coded sub-second web platforms, zero-seat custom CRMs, WhatsApp AI sales gateways, and defence-grade engineering case studies. Mohali, Chandigarh, India."
         />
         <meta
           name="keywords"
-          content="SAGEDO portfolio, AI case studies, custom CRM portfolio, website speed portfolio, custom CRM case study, healthcare web case study, ERP system Chandigarh, Mohali AI agency, Mukul Dhiman portfolio"
+          content="SAGE DO portfolio, AI case studies, custom CRM portfolio, website speed portfolio, Kizen CRM case study, healthcare web case study, ERP system Chandigarh, Mohali AI agency, Mukul Dhiman portfolio"
         />
         <link rel="canonical" href="https://sagedo.in/wall-of-fame" />
-        <meta property="og:title" content="Wall of Fame | SAGEDO Sovereign Systems &amp; Case Studies" />
+        <meta property="og:title" content="Wall of Fame | SAGE DO Sovereign Systems & Case Studies" />
         <meta
           property="og:description"
-          content="Explore real production systems engineered and shipped by SAGEDO. Fast-by-design performance, 100% data sovereignty, and zero per-seat software taxes."
+          content="Explore real production systems engineered and shipped by SAGE DO. Sub-second performance, 100% data sovereignty, and zero per-seat software taxes."
         />
         <meta property="og:url" content="https://sagedo.in/wall-of-fame" />
         <meta property="og:type" content="website" />
         <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:title" content="Wall of Fame | SAGEDO" />
+        <meta name="twitter:title" content="Wall of Fame | SAGE DO" />
         <meta
           name="twitter:description"
-          content="150+ custom systems delivered across India. Hand-coded fast-by-design websites, zero-seat CRMs, and WhatsApp sales bots."
+          content="150+ custom systems delivered across India. Hand-coded 0.8s websites, zero-seat CRMs, and WhatsApp sales bots."
         />
         <script type="application/ld+json">
           {JSON.stringify({
             "@context": "https://schema.org",
             "@type": "CollectionPage",
-            "name": "SAGEDO Wall of Fame",
+            "name": "SAGE DO Wall of Fame",
             "url": "https://sagedo.in/wall-of-fame",
-            "description": "Production case studies and live interactive portfolio of systems shipped by SAGEDO.",
+            "description": "Production case studies and live interactive portfolio of systems shipped by SAGE DO.",
             "provider": {
               "@type": "Organization",
-              "name": "SAGEDO",
-              "alternateName": ["SAGE DO", "SageDo"],
+              "name": "SAGE DO AI",
               "url": "https://sagedo.in"
             }
           })}
@@ -93,7 +92,7 @@ export default function WallOfFame() {
             </h1>
 
             <p className="text-base sm:text-xl text-neutral-300 max-w-3xl mx-auto font-normal leading-relaxed mb-10">
-              Real systems. Verified metrics. Zero excuses. Explore production platforms engineered and shipped across India with <span className="text-white font-semibold">fast-by-design performance</span>, <span className="text-emerald-400 font-semibold">100% data sovereignty</span>, and <span className="text-amber-400 font-semibold">₹0 per-seat SaaS taxes</span>.
+              Real systems. Verified metrics. Zero excuses. Explore production platforms engineered and shipped across India with <span className="text-white font-semibold">sub-second performance</span>, <span className="text-emerald-400 font-semibold">100% data sovereignty</span>, and <span className="text-amber-400 font-semibold">₹0 per-seat SaaS taxes</span>.
             </p>
 
             {/* Institutional Stat Metrics */}
@@ -110,10 +109,10 @@ export default function WallOfFame() {
               <div className="p-4 rounded-2xl bg-white/[0.03] border border-white/[0.08] backdrop-blur-sm text-left">
                 <div className="flex items-center gap-2 text-emerald-400 text-xs font-mono font-bold mb-1">
                   <Zap className="w-3.5 h-3.5" />
-                  <span>PERFORMANCE</span>
+                  <span>LATENCY</span>
                 </div>
-                <p className="text-2xl sm:text-3xl font-black text-white">Fast</p>
-                <p className="text-[11px] text-neutral-400 font-medium">Fast by Design Architecture</p>
+                <p className="text-3xl font-black text-white">0.8s</p>
+                <p className="text-[11px] text-neutral-400 font-medium">Average Mobile LCP</p>
               </div>
 
               <div className="p-4 rounded-2xl bg-white/[0.03] border border-white/[0.08] backdrop-blur-sm text-left">

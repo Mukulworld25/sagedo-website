@@ -23,7 +23,7 @@
 
 ### Infrastructure
 - **Payments**: Razorpay
-- **Deployment**: Vercel (Frontend + Serverless Express API)
+- **Deployment**: Vercel (Frontend), Render (Backend)
 
 ## Design Guidelines (Crucial)
 The user values a **Premium, High-end Aesthetic**.
