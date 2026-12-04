@@ -1,7 +1,7 @@
 import { QueryClient, QueryFunction } from "@tanstack/react-query";
 
-// Use relative URLs - Vercel proxy forwards /api/* to Render backend
-// This makes cookies work as same-origin
+// Use same-origin relative /api URLs served directly by Vercel Functions
+// This keeps auth session cookies first-party
 async function throwIfResNotOk(res: Response) {
   if (!res.ok) {
     const text = (await res.text()) || res.statusText;
@@ -14,7 +14,7 @@ export async function apiRequest(
   url: string,
   data?: unknown | undefined,
 ): Promise<Response> {
-  // Use relative URLs - Vercel proxy handles forwarding to Render
+  // Same-origin relative URL handled by Vercel Functions
   const res = await fetch(url, {
     method,
     headers: data ? { "Content-Type": "application/json" } : {},
@@ -32,7 +32,7 @@ export const getQueryFn: <T>(options: {
 }) => QueryFunction<T> =
   ({ on401: unauthorizedBehavior }) =>
     async ({ queryKey }) => {
-      // Use relative URLs - Vercel proxy handles forwarding to Render
+      // Same-origin relative URL handled by Vercel Functions
       const urlPath = queryKey.join("/") as string;
 
       const res = await fetch(urlPath, {

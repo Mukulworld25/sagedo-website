@@ -2,6 +2,7 @@ import { Link } from "wouter";
 import { FeedbackDialog } from "./FeedbackDialog";
 import { Mail, Phone, MessageCircle } from "lucide-react";
 import { WhatsAppIcon, InstagramIcon, LinkedInIcon, YouTubeIcon, GooglePlayIcon } from "@/components/icons/PlatformIcons";
+import { CONTACT } from "@shared/contact";
 
 export default function Footer() {
   const currentYear = new Date().getFullYear();
@@ -28,36 +29,34 @@ export default function Footer() {
             <div className="flex items-center gap-2.5">
               <img
                 src="/sagedo_logo_pro_clean.png"
-                alt="SAGE DO"
+                alt="SAGEDO"
                 className="w-9 h-9 rounded-full object-cover border border-neutral-800 shadow-sm"
               />
-              <span className="text-xl font-bold tracking-tight text-white">SAGE DO</span>
+              <span className="text-xl font-bold tracking-tight text-white">SAGEDO</span>
             </div>
 
             <p className="text-sm text-neutral-400 leading-relaxed">
               India's Sovereign Revenue &amp; AI Execution Partner. We build, verify, and automate your end-to-end growth infrastructure.
             </p>
 
-            {/* Compact Trustpilot Badge */}
+            {/* Compact Trustpilot Link */}
             <div className="pt-1">
               <a
                 href="https://www.trustpilot.com/review/sagedo.in"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 sm:min-h-0 sm:px-3 sm:py-1 rounded-full bg-neutral-950/80 hover:bg-neutral-950 border border-neutral-800 text-xs text-neutral-300 hover:text-white transition-all group"
-                aria-label="SAGEDO on Trustpilot - 4.0 out of 5"
+                aria-label="Review SAGEDO on Trustpilot"
               >
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="#00b67a" aria-hidden="true" className="shrink-0">
                   <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
                 </svg>
-                <span className="font-semibold text-white">4.0</span>
-                <span className="text-neutral-400 group-hover:text-neutral-300 transition-colors">on Trustpilot</span>
+                <span className="text-neutral-400 group-hover:text-neutral-300 transition-colors">Review us on Trustpilot</span>
               </a>
             </div>
 
             <div className="text-xs text-neutral-400/90 space-y-1 leading-relaxed">
-              <p><strong className="text-neutral-300">Registered Office:</strong> Himachal Pradesh, India</p>
-              <p><strong className="text-neutral-300">Operating Office:</strong> SCO-38, Mohali City Centre, Aerocity, Mohali, Punjab 140306</p>
+              <p><strong className="text-neutral-300">Office:</strong> {CONTACT.address}</p>
               <p className="flex flex-wrap items-center gap-1 pt-0.5">
                 <span className="text-neutral-300 font-medium">MSME (Udyam) Reg:</span>{' '}
                 <a
@@ -75,21 +74,21 @@ export default function Footer() {
             {/* Monochrome Social & Contact Icons - 44px on mobile */}
             <div className="flex items-center gap-2 sm:gap-1.5 pt-1 flex-wrap">
               <a
-                href="mailto:hello@sagedo.in"
+                href={`mailto:${CONTACT.email}`}
                 className="min-w-[44px] min-h-[44px] sm:min-w-0 sm:min-h-0 p-3 sm:p-1.5 flex items-center justify-center rounded-xl sm:rounded-lg bg-neutral-800/80 hover:bg-neutral-800 text-neutral-400 hover:text-white border border-neutral-700/40 hover:border-neutral-600 transition-colors"
-                title="Email hello@sagedo.in"
+                title={`Email ${CONTACT.email}`}
               >
                 <Mail className="w-4 h-4" />
               </a>
               <a
-                href="tel:+916284925684"
+                href={CONTACT.telHref}
                 className="min-w-[44px] min-h-[44px] sm:min-w-0 sm:min-h-0 p-3 sm:p-1.5 flex items-center justify-center rounded-xl sm:rounded-lg bg-neutral-800/80 hover:bg-neutral-800 text-neutral-400 hover:text-white border border-neutral-700/40 hover:border-neutral-600 transition-colors"
-                title="Phone +91-6284925684"
+                title={`Phone ${CONTACT.phone}`}
               >
                 <Phone className="w-4 h-4" />
               </a>
               <a
-                href="https://wa.me/916284925684"
+                href={CONTACT.whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 title="WhatsApp Direct"
@@ -253,7 +252,7 @@ export default function Footer() {
         <div className="pt-6 border-t border-border/20">
           <div className="flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-neutral-400">
             <div className="flex items-center gap-2 flex-wrap text-center md:text-left">
-              <span>© 2026 SAGE DO AI. All rights reserved.</span>
+              <span>© 2026 SAGEDO. All rights reserved.</span>
               <span className="hidden sm:inline opacity-30">•</span>
               <span className="text-neutral-400/80">Speed of AI. Precision of Humans.</span>
             </div>

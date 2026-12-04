@@ -52,7 +52,7 @@ const CHECKLIST_DOMAINS = [
   {
     domain: "04 // PERFORMANCE & MOBILE 4G SLA",
     items: [
-      "Mobile LCP sub-1.2s on throttled Indian 4G",
+      "Fast-by-design mobile experience on throttled Indian 4G",
       "Zero main-thread blocking JavaScript",
       "Images compressed with responsive AVIF/WebP",
       "Cumulative Layout Shift (CLS) < 0.05",
@@ -164,7 +164,7 @@ export default function StudioReleaseCertificate() {
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between pb-4 border-b-2 border-[#0B0E14]/20 gap-3">
               <div>
                 <span className="text-xs font-mono font-black uppercase tracking-widest text-emerald-800 block">
-                  SAGE DO · SOVEREIGN ENGINEERING STUDIO
+                  SAGEDO · SOVEREIGN ENGINEERING STUDIO
                 </span>
                 <h3 className="text-xl sm:text-2xl font-black tracking-tight text-[#0B0E14]">
                   SOFTWARE SYSTEM RELEASE CERTIFICATE
@@ -196,12 +196,12 @@ export default function StudioReleaseCertificate() {
               </div>
             </div>
 
-            {/* 30-Point Granular Checklist (Desktop: 3-column / Mobile: domain toggle) */}
+            {/* 18-Point Core Certificate Summary (Desktop: 3-column / Mobile: domain toggle) */}
             <div className="py-5">
               <div className="flex items-center justify-between mb-3 text-xs font-mono font-bold text-[#0B0E14]/80">
-                <span>30-POINT PHYSICAL QA CHECKLIST</span>
+                <span>18-POINT CORE QA CERTIFICATE</span>
                 <span className="text-emerald-800 bg-emerald-700/10 px-2 py-0.5 rounded font-black">
-                  30 / 30 PASSED ✓
+                  18 / 18 PASSED ✓
                 </span>
               </div>
 
@@ -254,7 +254,7 @@ export default function StudioReleaseCertificate() {
               <div className="flex items-center gap-3">
                 <div className="w-16 h-16 rounded-full bg-gradient-to-tr from-sky-400 via-emerald-400 to-amber-400 p-0.5 shadow-md flex items-center justify-center">
                   <div className="w-full h-full rounded-full bg-[#ECE9E1] flex flex-col items-center justify-center text-[8px] font-mono font-black text-emerald-950 text-center leading-none">
-                    <span>SAGE DO</span>
+                    <span>SAGEDO</span>
                     <span className="text-emerald-700 my-0.5">★ ★ ★</span>
                     <span>SEALED</span>
                   </div>
@@ -275,7 +275,7 @@ export default function StudioReleaseCertificate() {
           <div className="flex items-center gap-3">
             <FileText className="w-5 h-5 text-emerald-400 shrink-0" />
             <span>
-              Every deployment ships with this signed record: 30 verified checks, timestamp, and git commit hash. If it is not on the certificate, we did not test it.
+              Every deployment ships with this signed record: 18 verified core checks, timestamp, and git commit hash. If it is not on the certificate, we did not test it.
             </span>
           </div>
           <Link href="/partnerships">
@@ -290,8 +290,11 @@ export default function StudioReleaseCertificate() {
           <div className="flex flex-col sm:flex-row items-center sm:items-start gap-5 text-center sm:text-left">
             <div className="relative shrink-0">
               <img
-                src="/founder_mukul.png"
+                src="/founder_mukul.webp"
                 alt="Mukul Dhiman — Founder & Systems Architect"
+                width={80}
+                height={80}
+                loading="lazy"
                 className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl object-cover object-top border-2 border-emerald-500/40 shadow-xl"
               />
               <span className="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-emerald-500 border-2 border-[#0D101A] flex items-center justify-center text-[10px]" title="Active Accountability">

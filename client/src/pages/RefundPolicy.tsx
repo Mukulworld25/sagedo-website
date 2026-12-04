@@ -12,7 +12,7 @@ export default function RefundPolicy() {
                             Last Updated: October 25, 2026
                         </p>
                         <p className="text-muted-foreground">
-                            At SAGE DO, we strive for 100% customer satisfaction. This policy outlines our refund, cancellation, and delivery terms in compliance with the Consumer Protection Act, 2019 and Consumer Protection (E-Commerce) Rules, 2020.
+                            At SAGEDO, we strive for 100% customer satisfaction. This policy outlines our refund, cancellation, and delivery terms in compliance with the Consumer Protection Act, 2019 and Consumer Protection (E-Commerce) Rules, 2020.
                         </p>
                     </section>
 
@@ -23,7 +23,7 @@ export default function RefundPolicy() {
                         <div className="space-y-4 text-muted-foreground">
                             <div>
                                 <h3 className="font-semibold text-foreground mb-2">Bespoke Digital & Revenue Infrastructure</h3>
-                                <p>SAGE DO delivers custom digital engineering, revenue systems, and sovereign AI automations. Deliverables include bespoke software codebases, cloud infrastructure, WhatsApp Cloud API integrations, and CRM architectures governed by transparent milestone deliverables.</p>
+                                <p>SAGEDO delivers custom digital engineering, revenue systems, and sovereign AI automations. Deliverables include bespoke software codebases, cloud infrastructure, WhatsApp Cloud API integrations, and CRM architectures governed by transparent milestone deliverables.</p>
                             </div>
 
                             <div>
@@ -165,7 +165,7 @@ export default function RefundPolicy() {
                         <h2 className="text-2xl font-bold text-foreground mb-3">11. Milestone-Gated 90% Money-Back Guarantee</h2>
                         <div className="space-y-3 text-muted-foreground">
                             <ul className="list-disc pl-6 space-y-2">
-                                <li>SAGE DO delivers bespoke engineering and digital infrastructure backed by our <strong>Milestone-Gated 90% Money-Back Guarantee</strong>.</li>
+                                <li>SAGEDO delivers bespoke engineering and digital infrastructure backed by our <strong>Milestone-Gated 90% Money-Back Guarantee</strong>.</li>
                                 <li>Every engagement includes our <strong>48-Hour Functional Prototype Guarantee</strong>. If we fail to deliver an agreed milestone or verifiable specifications cannot be satisfied following reasonable revision sprints, the client is entitled to a <strong>90% refund of the milestone fee</strong>.</li>
                                 <li>The remaining 10% is retained strictly for non-recoverable, irreversible third-party cloud and infrastructure costs (VPS provisioning, domain/SSL registries, third-party LLM/WhatsApp API consumption, and payment gateway settlement charges).</li>
                                 <li>Refund requests must be submitted within <strong>7 calendar days</strong> of milestone handover.</li>

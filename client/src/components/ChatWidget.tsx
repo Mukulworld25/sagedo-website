@@ -21,7 +21,7 @@ export default function ChatWidget() {
     const [messages, setMessages] = useState<Message[]>([
         {
             id: 'welcome',
-            text: "Namaste! I'm Bruno, Chief of Staff at SAGE DO. How can I assist your business systems today?",
+            text: "Namaste! I'm Bruno, Chief of Staff at SAGEDO. How can I assist your business systems today?",
             sender: 'bot',
             options: [
                 { label: "Check Pricing", action: "pricing" },
@@ -198,7 +198,7 @@ export default function ChatWidget() {
         if (lowerQuery.includes('price') || lowerQuery.includes('pricing') || lowerQuery.includes('cost') || lowerQuery.includes('rate') || lowerQuery.includes('fee') || lowerQuery.includes('how much')) {
             return {
                 id: Date.now().toString(),
-                text: "Here is our verified commercial pricing:\n\n• Websites: SMB ₹10k–₹20k | Enterprise ₹15k–₹30k (Sub-1.2s speed)\n• Custom CRM: SMB ₹30k–₹50k | Enterprise ₹50k–₹1.20L (Zero per-seat tax)\n• Local SEO & GEO: ₹3,999–₹5,999 (Google Maps 3-Pack)\n• WhatsApp Automation Bot: ₹8,000–₹15,000\n• Turnkey Combos: From ₹2,999\n\nAll backed by our 48-Hour Functional Prototype Guarantee (90% Money-Back SLA).",
+                text: "Here is our verified commercial pricing:\n\n• Websites: From ₹10,000 (SMB LaunchPad ₹15,000 / ₹35,000 / ₹50,000)\n• Custom CRM: From ₹30,000 (Sovereign Revenue Engine™ ₹1,50,000+)\n• Local SEO & GEO: ₹3,999 (Standalone GBP ₹2,999)\n• WhatsApp Automation Bot: ₹8,000\n• Smart Combos: From ₹2,999\n\nAll backed by our 48-Hour Functional Prototype Guarantee (90% Money-Back SLA).",
                 sender: 'bot',
                 options: [
                     { label: "View Services Catalog", action: "services" },
@@ -212,7 +212,7 @@ export default function ChatWidget() {
         if (lowerQuery.includes('website') || lowerQuery.includes('web design') || lowerQuery.includes('landing page')) {
             return {
                 id: Date.now().toString(),
-                text: "We engineer high-converting websites on React/TypeScript with sub-1.2s load speeds:\n\n• SMB Tier: ₹10,000 – ₹20,000 (5-page lead capture & WhatsApp API)\n• Enterprise Tier: ₹15,000 – ₹30,000 (Full bespoke stack, quoter & CMS)\n\nZero WordPress bloat. Zero monthly plugin fees. Functional prototype in 48 hours.",
+                text: "We engineer high-converting websites on React/TypeScript that are fast by design:\n\n• Standalone Website: ₹10,000 (5-page lead capture & WhatsApp API)\n• SMB LaunchPad Starter: ₹15,000 | Growth: ₹35,000 | Scale: ₹50,000\n• Enterprise Presence Engine: ₹45,000 (Full bespoke stack, quoter & CMS)\n\nZero WordPress bloat. Zero monthly plugin fees. Functional prototype in 48 hours.",
                 sender: 'bot',
                 options: [
                     { label: "View Website Details", action: "services" },
@@ -226,7 +226,7 @@ export default function ChatWidget() {
         if (lowerQuery.includes('crm') || lowerQuery.includes('pipeline') || lowerQuery.includes('lead') || lowerQuery.includes('sales system')) {
             return {
                 id: Date.now().toString(),
-                text: "Our Custom CRMs replace expensive SaaS licenses:\n\n• SMB Tier: ₹30,000 – ₹50,000 (Lead capture, kanban pipeline, payment/cheque tracking)\n• Enterprise Tier: ₹50,000 – ₹1,20,000 (Multi-branch RBAC, auto-followups, Tally Prime bridge)\n\nZero per-seat software tax. Unlimited users forever. You own the code.",
+                text: "Our Custom CRMs replace expensive SaaS licenses:\n\n• Standalone Custom CRM: ₹30,000 (Lead capture, kanban pipeline, zero per-seat tax)\n• SMB LaunchPad Scale: ₹50,000 (Sales Dashboard + Mini CRM + 3mo SEO/Support)\n• Sovereign Revenue Engine™: ₹1,50,000 (Multi-branch RBAC, WhatsApp routing & Tally Bridge)\n\nZero per-seat software tax. Unlimited users forever. You own the code.",
                 sender: 'bot',
                 options: [
                     { label: "Explore CRM Systems", action: "services" },
@@ -240,7 +240,7 @@ export default function ChatWidget() {
         if (lowerQuery.includes('seo') || lowerQuery.includes('maps') || lowerQuery.includes('geo') || lowerQuery.includes('ranking') || lowerQuery.includes('google business')) {
             return {
                 id: Date.now().toString(),
-                text: "Google Business Profile & SEO / GEO / AEO (₹3,999 – ₹5,999):\n\n• 100% Google Business Profile setup & verification\n• Google Maps 3-Pack local ranking optimization\n• robots.txt, sitemap, Search Console & Schema markup\n• llms.txt AI crawler indexing for ChatGPT & Perplexity discovery.",
+                text: "Google Business Profile & SEO / GEO / AEO (₹3,999 | Standalone GBP ₹2,999):\n\n• 100% Google Business Profile setup & verification\n• Google Maps 3-Pack local ranking optimization\n• robots.txt, sitemap, Search Console & Schema markup\n• llms.txt AI crawler indexing for ChatGPT & Perplexity discovery.",
                 sender: 'bot',
                 options: [
                     { label: "Explore SEO Solutions", action: "services" },
@@ -254,7 +254,7 @@ export default function ChatWidget() {
         if (lowerQuery.includes('whatsapp') || lowerQuery.includes('bot') || lowerQuery.includes('auto reply') || lowerQuery.includes('chat bot')) {
             return {
                 id: Date.now().toString(),
-                text: "Official WhatsApp Cloud API Automation Bots (₹8,000 – ₹15,000):\n\n• Sub-45s automated buyer qualification\n• Multi-step conversational sales flows\n• Automatic human handoff & CRM webhook sync\n• Auto follow-up triggers for abandoned leads.",
+                text: "Official WhatsApp Cloud API Automation Bots (₹8,000):\n\n• Sub-45s automated buyer qualification\n• Multi-step conversational sales flows\n• Automatic human handoff & CRM webhook sync\n• Auto follow-up triggers for abandoned leads.",
                 sender: 'bot',
                 options: [
                     { label: "Explore WhatsApp Bots", action: "services" },
@@ -268,7 +268,7 @@ export default function ChatWidget() {
         if (lowerQuery.includes('combo') || lowerQuery.includes('bundle') || lowerQuery.includes('package') || lowerQuery.includes('all in one')) {
             return {
                 id: Date.now().toString(),
-                text: "Turnkey Smart Combos ready to deploy:\n\n• Brand Starter: ₹2,999 – ₹3,499 (Logo + Colors + Business Email)\n• Legal Foundation: ₹3,999 – ₹5,999 (GST + MSME + Trademark)\n• Sales Machine: ₹12,999 – ₹14,999 (CRM + WhatsApp Bot)\n• Complete Launchpad: ₹19,999 – ₹24,999 (Website + CRM + Bot + SEO)\n• Revenue Command Center: ₹59,999 – ₹75,000 (Full CRM + Tally Bridge)\n• Enterprise Sovereign Suite: ₹1,49,999+ (Full Stack + VPS + SLA).",
+                text: "Turnkey Smart Combos ready to deploy:\n\n• Brand Starter: ₹2,999 (Logo + Colors + Business Email)\n• Legal Foundation: ₹3,999 (GST + MSME + Trademark)\n• Sales Machine: ₹12,999 (CRM + WhatsApp Bot)\n• Google Presence: ₹16,999 (Website + SEO + GBP)\n• Complete Launchpad: ₹19,999 (Website + CRM + Bot + SEO)\n• Revenue Command Center: ₹59,999 (Full CRM + Tally Bridge)\n• Enterprise Sovereign Suite: ₹1,49,999 (Full Stack + VPS + SLA).",
                 sender: 'bot',
                 options: [
                     { label: "Explore Combos (Track 3)", action: "combos" },
@@ -296,7 +296,7 @@ export default function ChatWidget() {
         if (lowerQuery.includes('founder') || lowerQuery.includes('mukul') || lowerQuery.includes('who are you') || lowerQuery.includes('who made') || lowerQuery.includes('team')) {
             return {
                 id: Date.now().toString(),
-                text: "SAGE DO was founded by Mukul Dhiman, an ex-aerospace engineer based in Chandigarh.\n\nWe build sovereign digital infrastructure for Indian MSMEs: websites, custom CRMs, and ERP bridges that you own outright forever with zero monthly software taxes.",
+                text: "SAGEDO was founded by Mukul Dhiman, an ex-aerospace engineer headquartered at SCO-38, Mohali City Centre (Chandigarh Tricity).\n\nWe build sovereign digital infrastructure for Indian MSMEs: websites, custom CRMs, and ERP bridges that you own outright forever with zero monthly software taxes.",
                 sender: 'bot',
                 options: [
                     { label: "Inspect Wall of Fame", action: "wall_of_fame" },
@@ -309,7 +309,7 @@ export default function ChatWidget() {
         // Default Intelligent Fallback with deep-links
         return {
             id: Date.now().toString(),
-            text: "I can guide you through any SAGE DO system:\n\n1. Fixed-price SMB systems & Enterprise suites\n2. Turnkey Combos (from ₹2,999)\n3. 48-Hour Prototype Guarantee (90% Money-Back SLA)\n\nWhat would you like to explore?",
+            text: "I can guide you through any SAGEDO system:\n\n1. Fixed-price SMB systems & Enterprise suites\n2. Turnkey Combos (from ₹2,999)\n3. 48-Hour Prototype Guarantee (90% Money-Back SLA)\n\nWhat would you like to explore?",
             sender: 'bot',
             options: [
                 { label: "View Services Catalog", action: "services" },
@@ -339,7 +339,7 @@ export default function ChatWidget() {
                     <div className="w-full h-full rounded-full p-2 flex items-center justify-center overflow-hidden">
                         <img
                             src="/sagedo_logo_final_circle.webp"
-                            alt="SAGE DO Bruno"
+                            alt="SAGEDO Bruno"
                             className="w-full h-full object-contain"
                         />
                     </div>
@@ -359,7 +359,7 @@ export default function ChatWidget() {
                     <div className="p-4 bg-gradient-to-r from-neutral-900 via-neutral-950 to-black border-b border-white/10 flex items-center justify-between text-white shadow-md">
                         <div className="flex items-center gap-3">
                             <div className="w-10 h-10 rounded-full overflow-hidden border border-amber-500/50 p-1 bg-black shrink-0 flex items-center justify-center">
-                                <img src="/sagedo_logo_final_circle.webp" alt="SAGE DO Bruno" className="w-full h-full object-contain filter drop-shadow-[0_0_6px_rgba(239,68,68,0.7)]" />
+                                <img src="/sagedo_logo_final_circle.webp" alt="SAGEDO Bruno" className="w-full h-full object-contain filter drop-shadow-[0_0_6px_rgba(239,68,68,0.7)]" />
                             </div>
                             <div>
                                 <h3 className="font-bold text-sm text-white flex items-center gap-1.5">
