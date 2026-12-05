@@ -294,6 +294,31 @@ export const insertTestimonialSchema = createInsertSchema(testimonials).omit({
   status: true,
 });
 
+// B7 Wall of Fame public entries (approved defaults false; RLS + API never auto-approve)
+export const wallOfFameEntries = pgTable("wall_of_fame_entries", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  name: text("name").notNull(),
+  role: text("role"),
+  business: text("business").notNull(),
+  city: text("city").notNull(),
+  rating: integer("rating").notNull(),
+  shortText: text("short_text").notNull(),
+  photoFree: boolean("photo_free").default(true).notNull(),
+  consentPublic: boolean("consent_public").default(false).notNull(),
+  approved: boolean("approved").default(false).notNull(),
+});
+
+export const insertWallOfFameEntrySchema = z.object({
+  name: z.string().trim().min(2, "Name must be at least 2 characters").max(80, "Name must be at most 80 characters"),
+  role: z.string().trim().max(80, "Role must be at most 80 characters").optional().or(z.literal("")),
+  business: z.string().trim().min(2, "Business name must be at least 2 characters").max(100, "Business name must be at most 100 characters"),
+  city: z.string().trim().min(2, "City must be at least 2 characters").max(60, "City must be at most 60 characters"),
+  rating: z.coerce.number().int().min(1, "Rating must be between 1 and 5").max(5, "Rating must be between 1 and 5"),
+  shortText: z.string().trim().min(10, "Review must be at least 10 characters").max(500, "Review must be at most 500 characters"),
+  consent: z.literal(true, { errorMap: () => ({ message: "Explicit public consent is required" }) }),
+});
+
 // Types
 export type UpsertUser = typeof users.$inferInsert;
 export type User = typeof users.$inferSelect;
@@ -328,4 +353,14 @@ export type InsertDemoRequest = z.infer<typeof insertDemoRequestSchema>;
 
 export type Testimonial = typeof testimonials.$inferSelect;
 export type InsertTestimonial = z.infer<typeof insertTestimonialSchema>;
+
+export type WallOfFameEntry = typeof wallOfFameEntries.$inferSelect;
+export type InsertWallOfFameEntry = {
+  name: string;
+  role?: string | null;
+  business: string;
+  city: string;
+  rating: number;
+  shortText: string;
+};
 

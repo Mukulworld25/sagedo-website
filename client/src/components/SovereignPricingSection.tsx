@@ -219,7 +219,7 @@ export default function SovereignPricingSection() {
               className="inline-flex items-center justify-center gap-2 h-13 px-6 rounded-xl border border-white/20 hover:bg-white/10 text-neutral-300 hover:text-white font-mono text-xs cursor-pointer whitespace-nowrap w-full sm:w-auto"
             >
               <Phone className="w-4 h-4 text-emerald-400" />
-              <span>+91 62849 25684</span>
+              <span>+91 6284925684</span>
             </a>
           </div>
         </div>

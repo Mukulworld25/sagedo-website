@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { Loader2, ShieldCheck, CreditCard, Lock, ArrowRight } from "lucide-react";
 import { trackOrderPaid } from "@/hooks/useAnalytics";
+import { SeoHead } from "@/components/SeoHead";
 
 declare global {
   interface Window {
@@ -232,6 +233,12 @@ export default function Pay() {
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-background p-4">
+      <SeoHead
+        path="/pay"
+        title="Secure Checkout Payment | SAGEDO"
+        description="Complete your SAGEDO order payment securely via Razorpay."
+        noindex
+      />
       <Card className="max-w-md w-full p-8 relative overflow-hidden">
         <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-primary via-purple-500 to-pink-500" />
         <div className="text-center mb-8">

@@ -6,6 +6,7 @@ import { setupAuth, registerCustomer, loginUser, isAuthenticated, isAdmin, gener
 import { createPaymentOrder, verifyPaymentSignature, getPublicRazorpayKeyId, getRazorpayKeyMode, isRazorpayProductionEnv, formatRazorpayError } from "./payment.js";
 import { CONTACT } from "../shared/contact.js";
 import { sendOrderConfirmationEmail, sendPaymentSuccessEmail, sendOrderDeliveredEmail, sendAccountDeletionEmail, sendContactEmail, sendWelcomeEmail, sendPasswordResetEmail, sendAdminTelegramAlert, notifyAdmins, escapeHtml } from "./email.js";
+import { registerWallOfFameRoutes } from "./wall-of-fame.js";
 import { BrunoBrain } from "./bruno.js";
 import { insertContactMessageSchema } from "../shared/schema.js";
 import { getPricingPackage, calculateDueToday, normalizePaymentPlan, validateOrderSubmissionPrice } from "../shared/pricing.js";
@@ -2136,4 +2137,7 @@ export async function registerRoutes(app: Express): Promise<void> {
       res.status(500).json({ message: 'Failed to subscribe' });
     }
   });
+
+  // Public Wall of Fame & Feedback routes (B7)
+  registerWallOfFameRoutes(app);
 }

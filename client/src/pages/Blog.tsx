@@ -89,8 +89,15 @@ export default function Blog() {
     return (
         <>
             <Helmet>
-                <title>SAGEDO Blog — AI Execution Tips for Indian Startups & Founders</title>
-                <meta name="description" content="Learn how AI + human execution helps Indian startups grow faster. Case studies, tips, and strategies from SAGEDO — India's first AI hybrid execution team." />
+                <title>SAGEDO Blog | AI, Websites &amp; CRM Guides for India</title>
+                <meta name="description" content="Practical case studies, website pricing breakdowns, Google Maps guides, and custom CRM comparisons built for Indian founders and SMEs." />
+                <link rel="canonical" href="https://sagedo.in/blog" />
+                <meta property="og:title" content="SAGEDO Blog | AI, Websites & CRM Guides for India" />
+                <meta property="og:description" content="Practical case studies, website pricing breakdowns, Google Maps guides, and custom CRM comparisons built for Indian founders and SMEs." />
+                <meta property="og:url" content="https://sagedo.in/blog" />
+                <meta name="twitter:card" content="summary_large_image" />
+                <meta name="twitter:title" content="SAGEDO Blog | AI, Websites & CRM Guides for India" />
+                <meta name="twitter:description" content="Practical case studies, website pricing breakdowns, Google Maps guides, and custom CRM comparisons built for Indian founders and SMEs." />
             </Helmet>
 
             <div className="min-h-screen bg-background py-20 px-4">

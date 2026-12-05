@@ -1,8 +1,21 @@
 import { Card } from "@/components/ui/card";
+import { useLocation } from "wouter";
+import { SeoHead } from "@/components/SeoHead";
 
 export default function RefundPolicy() {
+    const [location] = useLocation();
+    const isShipping = location.startsWith("/shipping-policy");
     return (
         <div className="min-h-screen pt-24 pb-16 px-4 sm:px-6 lg:px-8">
+            <SeoHead
+                path={isShipping ? "/shipping-policy" : "/refund-policy"}
+                title={isShipping ? "Digital Delivery & Shipping | SAGEDO" : "Refund, Cancellation & Delivery | SAGEDO"}
+                description={
+                    isShipping
+                        ? "Understand how SAGEDO delivers digital websites, WhatsApp automation setups, and custom CRM source code across India."
+                        : "SAGEDO refund, cancellation, and delivery policy including our 48-hour prototype guarantee and support process."
+                }
+            />
             <div className="max-w-4xl mx-auto">
                 <h1 className="text-4xl font-black text-foreground mb-8">Refund, Cancellation & Shipping Policy</h1>
 

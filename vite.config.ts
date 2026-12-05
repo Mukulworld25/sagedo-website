@@ -1,12 +1,10 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import path from "path";
-import runtimeErrorOverlay from "@replit/vite-plugin-runtime-error-modal";
 
 export default defineConfig({
   plugins: [
     react(),
-    runtimeErrorOverlay(),
   ],
   resolve: {
     alias: {
@@ -19,13 +17,13 @@ export default defineConfig({
   build: {
     outDir: path.resolve(import.meta.dirname, "dist"),
     emptyOutDir: true,
+    target: "es2020",
+    minify: "esbuild",
     rollupOptions: {
       output: {
         manualChunks: {
-          // Code splitting for better performance (only packages that are
-          // installed and actually imported by client code)
-          vendor: ['react', 'react-dom'],
-          ui: ['lucide-react', 'wouter'],
+          vendor: ["react", "react-dom"],
+          ui: ["lucide-react", "wouter"],
         },
       },
     },

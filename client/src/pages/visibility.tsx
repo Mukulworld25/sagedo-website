@@ -50,7 +50,7 @@ export default function Visibility() {
       <MotionConfig reducedMotion="user">
         <div className="min-h-screen bg-background text-foreground overflow-x-hidden selection:bg-primary/20 selection:text-primary">
           <Helmet>
-            <title>Get Found on Google Maps & AI Search | SAGEDO</title>
+            <title>Get Found on Google Maps &amp; AI Search | SAGEDO</title>
             <meta
               name="description"
               content="Get your shop, workshop or clinic found on Google Maps and AI search. Chat with SAGEDO on WhatsApp for a plan that fits your budget."
@@ -63,11 +63,14 @@ export default function Visibility() {
             />
             <meta property="og:url" content="https://sagedo.in/visibility" />
             <meta property="og:type" content="website" />
+            <meta property="og:image" content="https://sagedo.in/sagedo_logo_pro_clean.png" />
+            <meta name="twitter:card" content="summary_large_image" />
             <meta name="twitter:title" content="Get Found on Google Maps & AI Search | SAGEDO" />
             <meta
               name="twitter:description"
               content="Get your shop, workshop or clinic found on Google Maps and AI search. Chat with SAGEDO on WhatsApp for a plan that fits your budget."
             />
+            <meta name="twitter:image" content="https://sagedo.in/sagedo_logo_pro_clean.png" />
             <script type="application/ld+json">
               {JSON.stringify(serviceJsonLd)}
             </script>

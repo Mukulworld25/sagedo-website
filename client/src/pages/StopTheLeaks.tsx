@@ -8,8 +8,8 @@ export default function StopTheLeaks() {
   return (
     <SectionPageShell
       path="/stop-the-leaks"
-      title="Stop the Leaks: Revenue Leakage Audit, Analytics and AI Readiness | SAGEDO"
-      description="Find out where your business is losing inquiries, staff time, and margin. Interactive Revenue Leakage Calculator, AI Readiness Assessment, visibility audits, and real-time analytics dashboards."
+      title="Stop the Leaks | Leakage & AI Speed Audit | SAGEDO"
+      description="Find where leads and margin slip away using SAGEDO's Revenue Leakage Calculator, 60-second AI Readiness Check, and mobile site speed audits."
       eyebrow="Leaks and Diagnostics"
       heroHeading="Find out where leads, speed, and margin are leaking every week."
       heroSubline={

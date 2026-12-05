@@ -14,8 +14,15 @@ export default function FreelancerAlternative() {
     return (
         <>
             <Helmet>
-                <title>Better Than a Freelancer. Cheaper Than an Agency. This is SAGEDO.</title>
+                <title>SAGEDO vs Freelancers | Reliable Delivery Guarantee</title>
                 <meta name="description" content="Stop gambling on freelancers. SAGEDO delivers agency-quality work at freelancer prices with guaranteed timelines, WhatsApp support, and AI speed." />
+                <link rel="canonical" href="https://sagedo.in/alternatives/freelancer-alternative" />
+                <meta property="og:title" content="SAGEDO vs Freelancers | Reliable Delivery Guarantee" />
+                <meta property="og:description" content="Stop gambling on freelancers. SAGEDO delivers agency-quality work at freelancer prices with guaranteed timelines, WhatsApp support, and AI speed." />
+                <meta property="og:url" content="https://sagedo.in/alternatives/freelancer-alternative" />
+                <meta name="twitter:card" content="summary_large_image" />
+                <meta name="twitter:title" content="SAGEDO vs Freelancers | Reliable Delivery Guarantee" />
+                <meta name="twitter:description" content="Stop gambling on freelancers. SAGEDO delivers agency-quality work at freelancer prices with guaranteed timelines, WhatsApp support, and AI speed." />
             </Helmet>
             <div className="min-h-screen bg-background py-20 px-4">
                 <div className="max-w-4xl mx-auto">

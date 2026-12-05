@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
 import { Link, useLocation } from "wouter";
 import { CheckCircle, XCircle, Eye, EyeOff } from "lucide-react";
+import { SeoHead } from "@/components/SeoHead";
 
 export default function ResetPassword() {
     const [, setLocation] = useLocation();
@@ -125,6 +126,12 @@ export default function ResetPassword() {
 
     return (
         <div className="min-h-screen pt-24 pb-16 px-4 sm:px-6 lg:px-8 flex items-center justify-center">
+            <SeoHead
+                path="/reset-password"
+                title="Reset Password | SAGEDO"
+                description="Set a new password for your SAGEDO client portal account."
+                noindex
+            />
             <Card className="glass p-8 w-full max-w-md">
                 <h1 className="text-3xl font-black text-foreground mb-2">Reset Password</h1>
                 <p className="text-muted-foreground mb-6">

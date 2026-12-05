@@ -1,8 +1,14 @@
 import { Card } from "@/components/ui/card";
+import { SeoHead } from "@/components/SeoHead";
 
 export default function TermsOfService() {
     return (
         <div className="min-h-screen pt-24 pb-16 px-4 sm:px-6 lg:px-8">
+            <SeoHead
+                path="/terms-of-service"
+                title="Terms of Service | SAGEDO"
+                description="Review SAGEDO Terms of Service covering account rules, digital delivery scopes, intellectual property, and payment terms."
+            />
             <div className="max-w-4xl mx-auto">
                 <h1 className="text-4xl font-black text-foreground mb-8">Terms of Service</h1>
 

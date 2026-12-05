@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { CheckCircle2, Home, LayoutDashboard } from "lucide-react";
 import { useEffect } from "react";
 import confetti from "canvas-confetti";
+import { SeoHead } from "@/components/SeoHead";
 
 export default function OrderSuccess() {
     const search = useSearch();
@@ -45,6 +46,12 @@ export default function OrderSuccess() {
 
     return (
         <div className="min-h-screen pt-24 pb-16 px-4 flex items-center justify-center bg-background">
+            <SeoHead
+                path="/order-success"
+                title="Order Confirmed | SAGEDO"
+                description="Your SAGEDO order has been received and queued for kickoff."
+                noindex
+            />
             <div className="max-w-md w-full text-center space-y-8">
 
                 {/* Success Icon */}

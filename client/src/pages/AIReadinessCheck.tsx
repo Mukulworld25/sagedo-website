@@ -180,8 +180,15 @@ export default function AIReadinessCheck() {
     return (
         <>
             <Helmet>
-                <title>Is Your Business Ready for AI? Free 60-Second Assessment | SAGEDO</title>
-                <meta name="description" content="Take SAGEDO's free 60-second AI readiness assessment. Find out if AI can help your business grow faster and get personalized recommendations." />
+                <title>Free 60-Second AI Readiness Assessment | SAGEDO</title>
+                <meta name="description" content="Take the free 60-second AI readiness quiz to uncover where automation can save hours, capture leads faster, and cut costs in your business." />
+                <link rel="canonical" href="https://sagedo.in/tools/ai-readiness-check" />
+                <meta property="og:title" content="Free 60-Second AI Readiness Assessment | SAGEDO" />
+                <meta property="og:description" content="Take the free 60-second AI readiness quiz to uncover where automation can save hours, capture leads faster, and cut costs in your business." />
+                <meta property="og:url" content="https://sagedo.in/tools/ai-readiness-check" />
+                <meta name="twitter:card" content="summary_large_image" />
+                <meta name="twitter:title" content="Free 60-Second AI Readiness Assessment | SAGEDO" />
+                <meta name="twitter:description" content="Take the free 60-second AI readiness quiz to uncover where automation can save hours, capture leads faster, and cut costs in your business." />
             </Helmet>
 
             <div className="min-h-screen bg-background py-20 px-4">

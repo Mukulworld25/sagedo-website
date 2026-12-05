@@ -2,11 +2,13 @@ import { Helmet } from 'react-helmet-async';
 import { Link, useParams } from 'wouter';
 import { ArrowLeft, ArrowRight, Clock, Share2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { SeoHead } from '@/components/SeoHead';
 
-const posts: Record<string, { title: string; meta: string; date: string; readTime: string; content: string }> = {
+const posts: Record<string, { title: string; seoTitle: string; meta: string; date: string; readTime: string; content: string }> = {
     'how-i-built-digital-ecosystem-jute-manufacturer-5-days': {
         title: 'How I Built a Complete Digital Ecosystem for a Jute Manufacturer in 5 Days',
-        meta: 'Case study: How SAGEDO built a complete digital ecosystem — website, branding, social media, and Google Business Profile — for a rural jute manufacturer in just 5 days.',
+        seoTitle: '5-Day Digital Ecosystem Case Study | SAGEDO Blog',
+        meta: 'How SAGEDO built a full digital ecosystem with website, branding, social profiles, and Google Business setup for a rural brand in 5 days.',
         date: 'April 4, 2026',
         readTime: '6 min read',
         content: `This is a real case study. No fluff, no theory — just the exact steps I followed to take a rural jute products business from zero online presence to a fully operational digital brand in 5 days.
@@ -98,7 +100,8 @@ Want the same for your business? Get your free preview at sagedo.in/free-demo �
     },
     'how-much-website-cost-india-2026': {
         title: 'How Much Does a Website Cost in India in 2026? Complete Breakdown',
-        meta: 'Honest breakdown of website development costs in India in 2026. Compare agencies, freelancers, DIY tools, and AI-hybrid teams. Updated pricing table included.',
+        seoTitle: 'Website Cost in India 2026 Guide | SAGEDO Blog',
+        meta: 'Honest 2026 website pricing guide in India comparing agencies, freelancers, DIY builders, and AI-hybrid delivery so founders avoid overpaying.',
         date: 'April 1, 2026',
         readTime: '6 min read',
         content: `If you are a business owner in India looking to build a website, the first question is always: "How much will this cost?" The answer is: it depends — but here is an honest, no-BS breakdown based on real 2026 pricing.
@@ -154,7 +157,8 @@ Want to know exactly what your website will look like? Get your free preview at 
     },
     '5-things-after-gst-registration': {
         title: '5 Things Every Business MUST Do After GST Registration',
-        meta: 'Just got GST registration? Here are the 5 digital assets every new Indian business must set up immediately — Google listing, website, email, logo, and WhatsApp.',
+        seoTitle: '5 Digital Steps After GST Setup | SAGEDO Blog',
+        meta: 'Just got GST registered? Set up these 5 essential assets fast: Google Business listing, fast website, email, logo, and WhatsApp setup.',
         date: 'April 1, 2026',
         readTime: '5 min read',
         content: `Congratulations — you just got your GST registration. Your business is officially legal. But if you think you are done, you are making the same mistake 90% of new Indian businesses make.
@@ -224,7 +228,8 @@ Start the new financial year right. Visit sagedo.in/free-demo for a free preview
     },
     'google-business-profile-setup-guide-india': {
         title: 'Google Business Profile Setup Guide: Step-by-Step for Indian Businesses',
-        meta: 'Complete step-by-step guide to setting up your Google Business Profile in India. Includes tips for service-area businesses, verification methods, and optimization checklist.',
+        seoTitle: 'Google Business Profile Setup India | SAGEDO Blog',
+        meta: 'Step-by-step guide to setting up and verifying Google Business Profile in India, including service-area businesses and local ranking tips.',
         date: 'April 1, 2026',
         readTime: '7 min read',
         content: `If your business does not show up when customers search "near me" on Google, you are losing 30-40 potential customers every single day. The fix is a Google Business Profile — and it is completely free. Here is the complete setup guide for Indian businesses.
@@ -308,7 +313,8 @@ If you want your Google Business Profile set up and optimized by professionals, 
     },
     'best-app-development-company-india-2026': {
         title: 'Best Affordable App Development Companies in India — 2026 Guide',
-        meta: 'Comparing the best affordable app development companies in India for 2026. Real costs, timelines, technology stacks, and what to look for before hiring.',
+        seoTitle: 'App Development Cost in India 2026 | SAGEDO Blog',
+        meta: 'Compare mobile app development costs across India in 2026 from top agencies and freelancers to AI-hybrid teams with fixed-scope timelines.',
         date: 'April 1, 2026',
         readTime: '6 min read',
         content: `Building an app in India used to cost ₹10-50 lakhs and take 6-12 months. In 2026, AI-accelerated development has changed the game completely. Here is an honest guide to finding the right app development partner without wasting time or money.
@@ -375,7 +381,8 @@ Get your free preview at sagedo.in/free-demo — we will send a concept preview 
     },
     'how-i-fixed-sagedo-visibility-google-chatgpt': {
         title: "How I Fixed My Indian Startup's Invisibility on Google and ChatGPT in 24 Hours",
-        meta: 'Over 90% of Indian startups are invisible to AI search engines. SAGEDO founder Mukul Dhiman shares how he fixed visibility on Google, ChatGPT, and Perplexity in 24 hours.',
+        seoTitle: 'Fixing Google & AI Search Visibility 24h | SAGEDO Blog',
+        meta: 'Over 90% of Indian startups remain invisible to AI search engines. Learn how structured schema and llms.txt fix Google and ChatGPT discovery.',
         date: 'March 11, 2026',
         readTime: '5 min read',
         content: `Have you ever searched for your own business on ChatGPT or Google and found nothing? Over 90% of Indian startups are completely invisible to AI search engines — and most founders have no idea why.
@@ -406,6 +413,7 @@ If your Indian startup is invisible, the problem is almost always one of these f
     },
     'why-indian-startup-websites-get-zero-google-traffic': {
         title: 'Why 96% of Indian Startup Websites Get Zero Traffic from Google',
+        seoTitle: 'Why Startup Sites Get Zero Google Traffic | SAGEDO Blog',
         meta: '96% of Indian startup websites have the same 3 problems that guarantee zero Google traffic. Here is the full breakdown and how to fix them.',
         date: 'March 12, 2026',
         readTime: '4 min read',
@@ -429,6 +437,7 @@ SAGEDO's AI + Human Hybrid Execution Team handles all three of these for Indian 
     },
     'fixed-1000-user-app-crash-2-hours': {
         title: 'How I Fixed a 1000-User App Crash in 2 Hours Using AI',
+        seoTitle: 'Fixing a 1000-User App Crash in 2 Hours | SAGEDO Blog',
         meta: 'A startup mobile app crashed for 1000+ users. The dev team struggled for 10 days. SAGEDO founder Mukul Dhiman fixed it in 2 hours using AI.',
         date: 'March 1, 2026',
         readTime: '5 min read',
@@ -474,6 +483,7 @@ That's SAGEDO. We execute what your team is stuck on. AI speed. Human precision.
     },
     'indian-startups-need-ai-human-execution': {
         title: 'Why Indian Startups Need AI + Human Execution (Not Just Freelancers)',
+        seoTitle: 'Why Startups Need AI + Human Execution | SAGEDO Blog',
         meta: 'Why the freelancer model is broken for Indian startups and how AI + human hybrid execution teams deliver better results, faster, and cheaper.',
         date: 'February 28, 2026',
         readTime: '7 min read',
@@ -525,6 +535,7 @@ Indian startups don't need more tools. They need execution partners who move at 
     },
     '5-signs-business-needs-sagedo': {
         title: '5 Signs Your Business Needs SAGEDO Right Now',
+        seoTitle: '5 Signs Your Business Needs SAGEDO Now | SAGEDO Blog',
         meta: 'Is your business stuck? Here are 5 warning signs that your execution is broken and how SAGEDO can fix them in 24-48 hours.',
         date: 'February 25, 2026',
         readTime: '4 min read',
@@ -588,10 +599,12 @@ export default function BlogPost() {
 
     return (
         <>
-            <Helmet>
-                <title>{post.title} — SAGEDO Blog</title>
-                <meta name="description" content={post.meta} />
-            </Helmet>
+            <SeoHead
+                path={`/blog/${slug || ""}`}
+                title={post.seoTitle}
+                description={post.meta}
+                type="article"
+            />
 
             <div className="min-h-screen bg-background py-20 px-4">
                 <article className="max-w-3xl mx-auto">

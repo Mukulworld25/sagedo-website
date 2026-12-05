@@ -4,6 +4,7 @@ import { ChevronDown, ChevronUp, HelpCircle, CreditCard, Clock, Shield, MessageC
 import { WhatsAppIcon } from "@/components/icons/PlatformIcons";
 
 import { faqs } from "@/data/faqs";
+import { SeoHead } from "@/components/SeoHead";
 
 // Helper to get icon based on ID/Category
 const getIcon = (id: string) => {
@@ -22,6 +23,23 @@ export default function FAQ() {
 
     return (
         <div className="min-h-screen pt-24 pb-16 px-4 sm:px-6 lg:px-8">
+            <SeoHead
+                path="/faq"
+                title="Frequently Asked Questions | SAGEDO India FAQ"
+                description="Answers on SAGEDO pricing, 48-hour prototypes, Razorpay billing, custom zero-seat CRMs, code ownership, and 90% refund protection."
+                jsonLd={{
+                    "@context": "https://schema.org",
+                    "@type": "FAQPage",
+                    mainEntity: faqs.slice(0, 8).map((item) => ({
+                        "@type": "Question",
+                        name: item.question,
+                        acceptedAnswer: {
+                            "@type": "Answer",
+                            text: item.answer,
+                        },
+                    })),
+                }}
+            />
             <div className="max-w-3xl mx-auto">
                 {/* Header */}
                 <div className="text-center mb-12">

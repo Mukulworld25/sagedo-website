@@ -1,54 +1,61 @@
-import { Card } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Home, Search, ArrowLeft } from "lucide-react";
 import { Link } from "wouter";
+import { Home, ArrowRight, Compass, Phone } from "lucide-react";
+import { SeoHead } from "@/components/SeoHead";
 
 export default function NotFound() {
   return (
-    <div className="min-h-screen pt-24 pb-16 px-4 sm:px-6 lg:px-8 flex items-center justify-center">
-      <Card className="glass p-8 w-full max-w-2xl">
-        <div className="text-center">
-          <h1 className="text-8xl font-black text-primary mb-4">404</h1>
-          <h2 className="text-3xl font-bold text-foreground mb-3">Page Not Found</h2>
-          <p className="text-muted-foreground mb-8">
-            Oops! The page you're looking for doesn't exist. It might have been moved or deleted.
-          </p>
+    <div className="min-h-screen w-full flex items-center justify-center bg-[#04060A] text-white px-4 pt-24 pb-20">
+      <SeoHead
+        path="/404"
+        title="Page Not Found (404) | SAGEDO"
+        description="The page you requested could not be found. Return to SAGEDO home or browse services."
+        noindex
+      />
+      <div className="max-w-lg w-full rounded-3xl bg-[#0B0F17] border border-white/10 p-8 sm:p-10 text-center shadow-2xl">
+        <p className="text-xs font-mono uppercase tracking-[0.22em] text-amber-400 mb-3">
+          404 Error
+        </p>
+        <h1 className="text-6xl sm:text-7xl font-black text-white tracking-tight mb-4">
+          404
+        </h1>
+        <h2 className="text-xl sm:text-2xl font-bold text-neutral-100 mb-3">
+          Page not found
+        </h2>
+        <p className="text-sm sm:text-base text-neutral-400 leading-relaxed mb-8">
+          The page you are looking for moved or does not exist. Jump back to SAGEDO home, explore packages, or book a quick call.
+        </p>
 
-          <div className="flex flex-col sm:flex-row gap-4 justify-center mb-8">
-            <Link href="/">
-              <Button className="bg-gradient-to-r from-primary to-destructive hover:opacity-90">
-                <Home className="mr-2 h-4 w-4" />
-                Go Home
-              </Button>
-            </Link>
-            <Link href="/services">
-              <Button variant="outline" className="glass">
-                <Search className="mr-2 h-4 w-4" />
-                Browse Services
-              </Button>
-            </Link>
-            <Button variant="outline" className="glass" onClick={() => window.history.back()}>
-              <ArrowLeft className="mr-2 h-4 w-4" />
-              Go Back
-            </Button>
-          </div>
-
-          <div className="border-t border-border/50 pt-6">
-            <p className="text-sm text-muted-foreground mb-3">Popular Pages:</p>
-            <div className="flex flex-wrap gap-3 justify-center">
-              <Link href="/services">
-                <Button variant="ghost" size="sm">Services</Button>
-              </Link>
-              <Link href="/about">
-                <Button variant="ghost" size="sm">About</Button>
-              </Link>
-              <Link href="/orders">
-                <Button variant="ghost" size="sm">Order Now</Button>
-              </Link>
+        <div className="flex flex-col sm:flex-row gap-3 justify-center">
+          <Link href="/">
+            <div className="h-11 px-5 rounded-xl bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-500 hover:to-rose-500 text-white font-bold text-sm flex items-center justify-center gap-2 cursor-pointer transition-all">
+              <Home className="w-4 h-4" />
+              <span>Go to Home</span>
             </div>
-          </div>
+          </Link>
+          <Link href="/services">
+            <div className="h-11 px-5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-white font-semibold text-sm flex items-center justify-center gap-2 cursor-pointer transition-all">
+              <Compass className="w-4 h-4" />
+              <span>View Services</span>
+            </div>
+          </Link>
         </div>
-      </Card>
+
+        <div className="mt-8 pt-6 border-t border-white/10 flex flex-wrap items-center justify-center gap-4 text-xs text-neutral-400">
+          <Link href="/free-demo" className="hover:text-white inline-flex items-center gap-1">
+            <span>Free 24h Preview</span>
+            <ArrowRight className="w-3 h-3" />
+          </Link>
+          <span aria-hidden="true">•</span>
+          <Link href="/orders" className="hover:text-white">
+            Start From Rs 499
+          </Link>
+          <span aria-hidden="true">•</span>
+          <Link href="/book-call" className="hover:text-white inline-flex items-center gap-1">
+            <Phone className="w-3 h-3" />
+            <span>Book a Call</span>
+          </Link>
+        </div>
+      </div>
     </div>
   );
 }

@@ -93,7 +93,7 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
       "The client was hemorrhaging student leads due to a 6-hour inquiry response latency, fragmented Google Sheets data, and escalating per-seat software taxes from commercial SaaS CRM vendors quoting ₹3.6L/year.",
     solution:
       "Architected a custom, zero-seat PostgreSQL CRM with sub-60s WhatsApp cloud webhook intake, 2-way conflict-free Google Sheets sync, and 4-tier Row Level Security (Owner, Counselor, Accounts, Reception).",
-    desktopImage: "/sample-crm-lead-automation.png",
+    desktopImage: "/sample-crm-lead-automation.webp",
     mobileImage: "/sample-crm-lead-automation.webp",
     urlMockup: "crm.internal/admissions/pipeline",
     tags: [
@@ -147,7 +147,7 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
     solution:
       "Rebuilt as a zero-framework semantic HTML5/ES6+ web app with fast-by-design load performance, 1-tap emergency booking bar, and structured MedicalBusiness JSON-LD schema.",
     desktopImage: "/sample_dental_desktop.webp",
-    mobileImage: "/sample_dental_mobile.png",
+    mobileImage: "/sample_dental_mobile.webp",
     urlMockup: "clinic.internal/booking",
     tags: [
       "Semantic HTML5",
@@ -305,8 +305,8 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
       "70%+ of mobile shoppers abandoned cart on Shopify due to multi-step checkout friction and slow mobile load times, while retargeting ads failed to recover lost revenue.",
     solution:
       "Engineered headless React storefront with fast-by-design checkout, server-side Meta Conversions API (CAPI), and automated Meta Cloud WhatsApp abandoned cart recovery at 42 seconds.",
-    desktopImage: "/sample-business-website.png",
-    mobileImage: "/sample-whatsapp-automation.png",
+    desktopImage: "/sample-business-website.webp",
+    mobileImage: "/sample-whatsapp-automation.webp",
     urlMockup: "store.internal/checkout/one-tap",
     tags: [
       "Next.js / Headless React",
@@ -357,7 +357,7 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
       "Businesses relied entirely on expensive Google Ads bidding against aggregators (Practo / JustDial), losing organic local map pack visibility and paying ₹150–₹400 per click.",
     solution:
       "Deployed prerendered geo-targeted landing pages with deep JSON-LD @graph schemas and automated WhatsApp review gating funnel filtering 5-star reviews to Google Maps.",
-    desktopImage: "/sample-seo-google-maps.png",
+    desktopImage: "/sample-seo-google-maps.webp",
     mobileImage: "/portfolio-sagedo-local.webp",
     urlMockup: "sagedo.in/digital-marketing-chandigarh.html",
     tags: [

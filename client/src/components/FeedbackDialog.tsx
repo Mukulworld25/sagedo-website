@@ -8,8 +8,8 @@ import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import { useMutation } from "@tanstack/react-query";
 
-export function FeedbackDialog() {
-    const [open, setOpen] = useState(false);
+export function FeedbackDialog({ defaultOpen = false }: { defaultOpen?: boolean } = {}) {
+    const [open, setOpen] = useState(defaultOpen);
     const [rating, setRating] = useState(5);
     const [message, setMessage] = useState("");
     const { toast } = useToast();

@@ -1,8 +1,14 @@
 import { Card } from "@/components/ui/card";
+import { SeoHead } from "@/components/SeoHead";
 
 export default function PrivacyPolicy() {
     return (
         <div className="min-h-screen pt-24 pb-16 px-4 sm:px-6 lg:px-8">
+            <SeoHead
+                path="/privacy-policy"
+                title="Privacy Policy | SAGEDO"
+                description="Read the SAGEDO Privacy Policy covering data collection, Razorpay billing security, and DPDP Act compliance."
+            />
             <div className="max-w-4xl mx-auto">
                 <h1 className="text-4xl font-black text-foreground mb-8">Privacy Policy</h1>
 

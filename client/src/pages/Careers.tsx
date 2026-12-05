@@ -124,11 +124,18 @@ const Careers = () => {
   return (
     <>
       <Helmet>
-        <title>Careers at SAGEDO — Join India's First AI + Human Execution Team</title>
+        <title>Careers at SAGEDO | AI &amp; Engineering Team</title>
         <meta
           name="description"
-          content="Join SAGEDO and work at the intersection of AI and human execution. Open roles in AI development, video editing, business development, systems engineering, operations, and content strategy. Remote-first, founder-led."
+          content="Join SAGEDO in AI engineering, full-stack development, growth, video editing, and operations. Remote-first, founder-led execution across India."
         />
+        <link rel="canonical" href="https://sagedo.in/careers" />
+        <meta property="og:title" content="Careers at SAGEDO | AI & Engineering Team" />
+        <meta property="og:description" content="Join SAGEDO in AI engineering, full-stack development, growth, video editing, and operations. Remote-first, founder-led execution across India." />
+        <meta property="og:url" content="https://sagedo.in/careers" />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content="Careers at SAGEDO | AI & Engineering Team" />
+        <meta name="twitter:description" content="Join SAGEDO in AI engineering, full-stack development, growth, video editing, and operations. Remote-first, founder-led execution across India." />
       </Helmet>
 
       <main className="min-h-screen bg-[#09090b] text-white pt-24 pb-16">

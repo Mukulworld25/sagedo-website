@@ -8,7 +8,14 @@ export default function AgencyPartner() {
     <>
       <Helmet>
         <title>White-Label Agency Partner Program | SAGEDO</title>
-        <meta name="description" content="Partner with SAGEDO as your white-label AI development arm. We build websites, apps, and AI solutions under your brand. NDA-protected, 48-hour delivery, wholesale pricing." />
+        <meta name="description" content="Partner with SAGEDO as your NDA-backed white-label build arm for client websites, apps, and AI systems with fast delivery and wholesale rates." />
+        <link rel="canonical" href="https://sagedo.in/agency-partner" />
+        <meta property="og:title" content="White-Label Agency Partner Program | SAGEDO" />
+        <meta property="og:description" content="Partner with SAGEDO as your NDA-backed white-label build arm for client websites, apps, and AI systems with fast delivery and wholesale rates." />
+        <meta property="og:url" content="https://sagedo.in/agency-partner" />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content="White-Label Agency Partner Program | SAGEDO" />
+        <meta name="twitter:description" content="Partner with SAGEDO as your NDA-backed white-label build arm for client websites, apps, and AI systems with fast delivery and wholesale rates." />
       </Helmet>
 
       <main className="min-h-screen bg-[#09090b] text-white pt-24 pb-16">

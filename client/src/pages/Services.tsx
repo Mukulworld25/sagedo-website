@@ -122,21 +122,24 @@ export default function Services() {
   return (
     <div className="min-h-screen bg-[#0a0a0a] text-gray-100 selection:bg-amber-500/30">
       <Helmet>
-        <title>Services & Commercial Catalog | SAGEDO — Speed of AI. Precision of Humans.</title>
-        <meta name="description" content="SAGEDO Commercial Catalog: SMB LaunchPad (₹15,000 / ₹35,000 / ₹50,000) and Enterprise Sovereign Suites (₹45,000 / ₹1,50,000 / ₹3,50,000). Backed by 48-Hour Functional Prototype Guarantee." />
+        <title>Services &amp; Pricing Catalog | SAGEDO Business Tech</title>
+        <meta name="description" content="Explore SAGEDO services: Rs 499 to Rs 1,500 micro fixes, LaunchPad packages from Rs 15,000, and Enterprise Sovereign CRMs delivered fast." />
         <meta name="keywords" content="business services India, website design Chandigarh, SEO GEO AEO India, Google Business Profile Chandigarh, WhatsApp bot setup, CRM setup India, GST registration, logo design India, mobile app development, LaunchPad, ScaleOps, SAGEDO, AI business services" />
         <link rel="canonical" href="https://sagedo.in/services" />
-        <meta property="og:title" content="Services & Commercial Catalog | SAGEDO" />
-        <meta property="og:description" content="SMB LaunchPad & Enterprise Sovereign Suites. High-impact websites, sovereign CRM architectures, WhatsApp sales bots, and ERP bridges." />
+        <meta property="og:site_name" content="SAGEDO" />
+        <meta property="og:title" content="Services &amp; Pricing Catalog | SAGEDO Business Tech" />
+        <meta property="og:description" content="Explore SAGEDO services: Rs 499 to Rs 1,500 micro fixes, LaunchPad packages from Rs 15,000, and Enterprise Sovereign CRMs delivered fast." />
         <meta property="og:url" content="https://sagedo.in/services" />
         <meta property="og:type" content="website" />
+        <meta property="og:image" content="https://sagedo.in/sagedo_logo_pro_clean.png" />
         <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:title" content="Services & Commercial Catalog | SAGEDO" />
+        <meta name="twitter:title" content="Services &amp; Pricing Catalog | SAGEDO Business Tech" />
+        <meta name="twitter:image" content="https://sagedo.in/sagedo_logo_pro_clean.png" />
         <meta name="geo.region" content="IN-PB" />
         <meta name="geo.placename" content="Mohali, Punjab, India" />
         <meta name="geo.position" content="30.6558;76.7552" />
         <meta name="ICBM" content="30.6558, 76.7552" />
-        <meta name="twitter:description" content="Institutional digital revenue infrastructure for Indian enterprises. High-conversion web gateways, Sovereign Revenue Engine™, and ERP bridges. From ₹15,000." />
+        <meta name="twitter:description" content="Explore SAGEDO services: Rs 499 to Rs 1,500 micro fixes, LaunchPad packages from Rs 15,000, and Enterprise Sovereign CRMs delivered fast." />
         <script type="application/ld+json">{JSON.stringify({
           "@context": "https://schema.org",
           "@type": "Service",
@@ -146,6 +149,7 @@ export default function Services() {
             "name": "SAGEDO",
             "alternateName": ["SAGE DO", "SageDo"],
             "url": "https://sagedo.in",
+            "telephone": "+91 6284925684",
             "address": {
               "@type": "PostalAddress",
               "streetAddress": "SCO-38, Mohali City Centre, Aerocity",
@@ -157,6 +161,9 @@ export default function Services() {
           },
           "areaServed": "IN",
           "serviceType": [
+            "SEO Fix",
+            "WhatsApp Auto-Reply Setup",
+            "Full Visibility Fix",
             "SMB LaunchPad",
             "Enterprise Sovereign Suites",
             "Digital Presence Engine",
@@ -167,6 +174,9 @@ export default function Services() {
             "B2B Systems Architecture"
           ],
           "offers": [
+            { "@type": "Offer", "name": "SEO Fix", "price": "499", "priceCurrency": "INR" },
+            { "@type": "Offer", "name": "WhatsApp Auto-Reply Setup", "price": "999", "priceCurrency": "INR" },
+            { "@type": "Offer", "name": "Full Visibility Fix", "price": "1500", "priceCurrency": "INR" },
             { "@type": "Offer", "name": "LaunchPad Starter", "price": "15000", "priceCurrency": "INR" },
             { "@type": "Offer", "name": "LaunchPad Growth", "price": "35000", "priceCurrency": "INR" },
             { "@type": "Offer", "name": "LaunchPad Scale", "price": "50000", "priceCurrency": "INR" },

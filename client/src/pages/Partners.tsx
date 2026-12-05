@@ -322,8 +322,8 @@ export default function Partners() {
   return (
     <SectionPageShell
       path="/partners"
-      title="SAGEDO-Verified Partners | Offices, Paperwork, Big Tech & Channel"
-      description="We deliver your digital needs ourselves and connect you to SAGEDO-verified partners for everything else: offices, furniture, signage, CA/legal, insurance, loans, big tech platforms, and channel collaborators."
+      title="Verified Partners | Offices, Legal & Bank | SAGEDO"
+      description="We build your digital stack and connect you to SAGEDO-verified partners for offices, signage, CA and legal paperwork, loans, and banking."
       eyebrow="Partner Network"
       heroHeading="Digital by SAGEDO. Everything else by SAGEDO-verified partners."
       heroSubline="We deliver your digital needs ourselves and connect you to vetted partners for everything else, so one trusted team stands behind your whole business."

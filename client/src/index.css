@@ -1,4 +1,4 @@
-/* Google Fonts (Orbitron & Share Tech Mono) loaded asynchronously in index.html */
+/* Self-hosted subsetted Latin fonts (Inter, Orbitron, Share Tech Mono) with font-display: swap */
 
 @tailwind base;
 @tailwind components;
@@ -84,11 +84,11 @@
 /* Loading bar separator */
 @keyframes hero-loading-bar {
   0% {
-    left: -60px;
+    transform: translateX(-60px);
   }
 
   100% {
-    left: 200px;
+    transform: translateX(200px);
   }
 }
 
@@ -157,6 +157,7 @@
   background: #ef4444;
   box-shadow: 0 0 12px #ef4444;
   border-radius: 2px;
+  will-change: transform;
   animation: hero-loading-bar 2.5s ease-in-out infinite;
 }
 
@@ -328,7 +329,7 @@
   /* #0a0a0a */
   --royal-platinum: 210 40% 96%;
   /* #f1f5f9 */
-  --font-sans: 'Inter', sans-serif;
+  --font-sans: 'Inter', 'Inter Fallback', sans-serif;
   --font-serif: Georgia, serif;
   --font-mono: Menlo, monospace;
   --radius: .5rem;
@@ -781,4 +782,9 @@
   body.has-cookie-banner [data-testid="button-whatsapp-float"] {
     bottom: calc(88px + env(safe-area-inset-bottom, 0px)) !important;
   }
+}
+
+.below-fold-opt {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 600px;
 }

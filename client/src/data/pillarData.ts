@@ -25,8 +25,8 @@ export interface PillarPageData {
 export const pillarPages: Record<string, PillarPageData> = {
   'ai-automation-agency-india': {
     slug: 'ai-automation-agency-india',
-    title: 'AI Automation Agency in India | Custom AI Agents & Workflows — SAGEDO',
-    metaDescription: 'India\'s premier AI automation agency. We build autonomous AI agents, WhatsApp sales bots, CRM integrations, and workflow automation in 14-28 days. Zero per-seat fees.',
+    title: 'AI Automation Agency India | Custom Agents | SAGEDO',
+    metaDescription: 'SAGEDO builds autonomous AI agents, WhatsApp sales bots, and Tally or CRM workflow automation in 14 to 28 days with zero per-seat fees in India.',
     badge: 'AI Automation Agency · India',
     h1: 'AI Automation Agency in India: Autonomous Systems Built for High-Growth MSMEs',
     bluf: 'Indian businesses waste 15–25 hours weekly per employee on manual data entry, follow-ups, and lead qualification. SAGEDO builds custom AI agents, WhatsApp bots, and autonomous pipeline workflows delivered in 14–28 days with zero recurring per-user software taxes.',
@@ -70,8 +70,8 @@ export const pillarPages: Record<string, PillarPageData> = {
 
   'b2b-lead-generation-systems': {
     slug: 'b2b-lead-generation-systems',
-    title: 'B2B Lead Generation Systems India | Automated Inbound & CRM — SAGEDO',
-    metaDescription: 'Modern B2B lead generation systems for Indian founders. Combine fast-by-design web performance, WhatsApp speed-to-lead, and automated CRM tracking to scale your deal pipeline.',
+    title: 'B2B Lead Generation Systems India | CRM | SAGEDO',
+    metaDescription: 'Scale predictable B2B revenue with fast landing pages, sub-60s WhatsApp lead routing, and owned zero-leakage CRM pipelines built in 14-28 days.',
     badge: 'B2B Lead Generation · Systems Architecture',
     h1: 'B2B Lead Generation Systems: Engineering Predictable Revenue Without Agency Retainers',
     bluf: 'Cold email spray-and-pray is dead. Modern B2B lead generation in India requires high-intent programmatic landing pages, sub-60-second WhatsApp response mechanics, and zero-leakage CRM routing that turns anonymous traffic into signed purchase orders.',
@@ -115,8 +115,8 @@ export const pillarPages: Record<string, PillarPageData> = {
 
   'custom-crm-development-chandigarh': {
     slug: 'custom-crm-development-chandigarh',
-    title: 'Custom CRM Development Chandigarh & Mohali | Zero Per-Seat — SAGEDO',
-    metaDescription: 'Leading custom CRM development in Chandigarh & Mohali. Build a zero-per-seat CRM with WhatsApp lead routing, Tally Prime sync, and 28-day delivery. From ₹1,50,000.',
+    title: 'Custom CRM Chandigarh & Mohali | Zero Seat | SAGEDO',
+    metaDescription: 'Custom CRM development in Chandigarh and Mohali with WhatsApp routing, Tally Prime sync, unlimited seats, and 28-day handover starting Rs 1,50,000.',
     badge: 'Tricity Tech Hub · Chandigarh & Mohali',
     h1: 'Custom CRM Development in Chandigarh: Zero-Per-Seat Software for Tricity Businesses',
     bluf: 'Zoho and Salesforce cost ₹12 Lakhs/year at 100 seats. SAGEDO builds custom, unlimited-seat CRMs right here in Chandigarh & Mohali for ₹1,50,000–₹2,50,000 one-time with zero per-user licensing fees and native Tally + WhatsApp integration in 28 days.',
@@ -160,8 +160,8 @@ export const pillarPages: Record<string, PillarPageData> = {
 
   'custom-crm-development-ludhiana': {
     slug: 'custom-crm-development-ludhiana',
-    title: 'Custom CRM Development in Ludhiana | Industrial & Manufacturing — SAGEDO',
-    metaDescription: 'Industrial-grade custom CRM development for Ludhiana manufacturers, textile mills, and exporters. Unlimited seats, Tally Prime sync, 28-day delivery.',
+    title: 'Custom CRM Ludhiana | Factory & Exporters | SAGEDO',
+    metaDescription: 'Industrial custom CRM development for Ludhiana manufacturers, textile mills, and exporters. Unlimited seats, Tally sync, 28-day delivery.',
     badge: 'Industrial Capital · Ludhiana, Punjab',
     h1: 'Custom CRM Development in Ludhiana: Industrial-Grade Software for Manufacturing Hubs',
     bluf: 'Ludhiana\'s bicycle, auto-part, knitwear, and steel manufacturers require specialized quotation tracking, raw material rate indexing, and Tally ledger handoffs that off-the-shelf SaaS cannot handle. SAGEDO builds custom, zero-per-seat CRMs in 28 days from ₹1,50,000.',
@@ -204,8 +204,8 @@ export const pillarPages: Record<string, PillarPageData> = {
 
   'custom-crm-development-panchkula': {
     slug: 'custom-crm-development-panchkula',
-    title: 'Custom CRM Development in Panchkula | Pharma & Healthcare — SAGEDO',
-    metaDescription: 'Custom CRM software for Panchkula pharmaceutical companies, diagnostics, and service businesses. Unlimited seats, compliance-ready, 28-day delivery.',
+    title: 'Custom CRM Panchkula | Pharma & Services | SAGEDO',
+    metaDescription: 'Custom CRM software for Panchkula pharma distributors, diagnostic labs, and service firms with unlimited seats, audit logs, and 28-day delivery.',
     badge: 'Pharma & Corporate Hub · Panchkula, Haryana',
     h1: 'Custom CRM Development in Panchkula: Zero-License Software for Pharma & Services',
     bluf: 'Panchkula\'s pharmaceutical distributors, diagnostic labs, and professional consultancies lose margin paying for multi-seat CRM subscriptions. SAGEDO builds custom, zero-per-seat CRMs with doctor/dealer tracking and GST invoicing in 28 days from ₹1,50,000.',
@@ -248,8 +248,8 @@ export const pillarPages: Record<string, PillarPageData> = {
 
   'ai-automation-agency-zirakpur': {
     slug: 'ai-automation-agency-zirakpur',
-    title: 'AI Automation Agency in Zirakpur | Real Estate & Retail Bots — SAGEDO',
-    metaDescription: 'Zirakpur\'s top AI automation agency. Sub-60s WhatsApp bots, real estate lead capture, and CRM automation for high-velocity local businesses.',
+    title: 'AI Automation Zirakpur | Real Estate Bots | SAGEDO',
+    metaDescription: '24/7 WhatsApp bots, real estate lead capture, and instant site-visit booking built for fast-moving businesses across Zirakpur and VIP Road.',
     badge: 'Growth Corridor · Zirakpur, Punjab',
     h1: 'AI Automation Agency in Zirakpur: 24/7 WhatsApp Lead Engines for High-Velocity Hubs',
     bluf: 'Zirakpur real estate developers, hospitality venues, and retail businesses lose up to 45% of potential buyers who inquire after business hours. SAGEDO builds 24/7 autonomous WhatsApp sales bots and lead routers that engage prospects under 60 seconds from ₹45,000.',

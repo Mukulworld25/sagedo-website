@@ -33,8 +33,15 @@ export default function Refer() {
     return (
         <>
             <Helmet>
-                <title>Refer a Founder — Earn a Referral Reward | SAGEDO</title>
+                <title>Refer a Founder &amp; Earn Rewards | SAGEDO</title>
                 <meta name="description" content="Know a founder who needs SAGEDO? Refer them and earn a referral reward on your next order when they become a client." />
+                <link rel="canonical" href="https://sagedo.in/refer" />
+                <meta property="og:title" content="Refer a Founder & Earn Rewards | SAGEDO" />
+                <meta property="og:description" content="Know a founder who needs SAGEDO? Refer them and earn a referral reward on your next order when they become a client." />
+                <meta property="og:url" content="https://sagedo.in/refer" />
+                <meta name="twitter:card" content="summary_large_image" />
+                <meta name="twitter:title" content="Refer a Founder & Earn Rewards | SAGEDO" />
+                <meta name="twitter:description" content="Know a founder who needs SAGEDO? Refer them and earn a referral reward on your next order when they become a client." />
             </Helmet>
 
             <div className="min-h-screen bg-background py-20 px-4">

@@ -42,7 +42,7 @@ const PROOF_VIEWPORTS: ProofItem[] = [
     title: "Zero-Seat Sales CRM & Automated Pipeline",
     impactTag: "₹3.6L/yr Saved in Rent",
     description: "Eliminated recurring per-user fees to foreign SaaS platforms. WhatsApp and web leads flow directly into an unlimited-seat Kanban dashboard with strict margin verification.",
-    image: "/sample-crm-lead-automation.png",
+    image: "/sample-crm-lead-automation.webp",
     width: 800,
     height: 500
   },

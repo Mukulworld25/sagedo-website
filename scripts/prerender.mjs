@@ -30,8 +30,8 @@ const routes = [
   // ── HOMEPAGE ─────────────────────────────────────────────────────────
   {
     path: '/',
-    title: "SAGEDO | Speed of AI. Precision of Humans. Websites, SEO, WhatsApp & CRMs",
-    description: "We build and run the digital solutions your business grows on, from getting found to getting paid. Start with SEO Fix from Rs 499, WhatsApp Auto-Reply Setup Rs 999, or Full Visibility Fix Rs 1,500.",
+    title: "SAGEDO | AI + Human Business Systems, SEO & CRMs",
+    description: "SAGEDO builds websites, Google visibility, WhatsApp bots, and zero-seat CRMs for Indian businesses. Start from Rs 499.",
     content: `
       <h1>Speed of AI. Precision of Humans.</h1>
       <p>AI-POWERED HUMAN INTELLIGENCE TEAM. We build and run the digital solutions your business grows on, from getting found to getting paid.</p>
@@ -55,8 +55,8 @@ const routes = [
     // ── SERVICES ────────────────────────────────────────────────────────
   {
     path: '/services',
-    title: "Services & Commercial Catalog | SAGEDO — Speed of AI. Precision of Humans.",
-    description: "SAGEDO Commercial Catalog: SMB LaunchPad (₹15,000 / ₹35,000 / ₹50,000) and Enterprise Sovereign Suites (₹45,000 / ₹1,50,000 / ₹3,50,000). Backed by 48-Hour Functional Prototype Guarantee.",
+    title: "Services & Pricing Catalog | SAGEDO Business Tech",
+    description: "Explore SAGEDO services: Rs 499 to Rs 1,500 micro fixes, LaunchPad packages from Rs 15,000, and Enterprise Sovereign CRMs delivered fast.",
     content: `
       <h1>SAGEDO Commercial Catalog &amp; Services — Speed of AI. Precision of Humans.</h1>
       <p>Precision-engineered digital machines for founders and growing businesses. Interactive functional prototype guaranteed in 48 hours.</p>
@@ -95,8 +95,8 @@ const routes = [
   // ── WALL OF FAME ───────────────────────────────────────────────────
   {
     path: '/wall-of-fame',
-    title: "Wall of Fame | SAGEDO — Speed of AI. Precision of Humans. Portfolio & Case Studies",
-    description: "Explore 150+ custom systems delivered across India. Hand-coded fast-by-design web platforms, zero-seat custom CRMs, WhatsApp AI sales gateways, and engineering case studies. Mohali, Chandigarh, India.",
+    title: "Wall of Fame | Verified Client Proof | SAGEDO",
+    description: "Read live verified feedback and outcomes submitted by real business owners working with SAGEDO across India. Updated in real time.",
     content: `
       <h1>SAGEDO Wall of Fame — Sovereign Systems &amp; Engineering Proof</h1>
       <p>Explore real production systems engineered and shipped by SAGEDO. Fast-by-design performance, 100% data sovereignty, and zero per-seat software taxes.</p>
@@ -121,8 +121,8 @@ const routes = [
   // ── ABOUT ───────────────────────────────────────────────────────────
   {
     path: '/about',
-    title: "About SAGEDO — Speed of AI. Precision of Humans.",
-    description: "Learn about SAGEDO, founded by Mukul Dhiman. Delivering hand-coded fast-by-design websites, WhatsApp RAG bots, and custom zero-seat CRMs with 150+ systems delivered across India. Based in Mohali (Chandigarh Tricity).",
+    title: "About SAGEDO | Speed of AI, Precision Humans",
+    description: "Founded by Mukul Dhiman in Mohali, SAGEDO delivers hand-coded websites, WhatsApp AI bots, and custom zero-seat CRMs across India in days.",
     content: `
       <h1>About SAGEDO</h1>
       <p>SAGEDO is a Sovereign AI + Human hybrid execution partner. We combine the speed of artificial intelligence with the precision of senior systems architects to deliver production-grade digital systems.</p>
@@ -149,8 +149,8 @@ const routes = [
   // ── CONTACT ─────────────────────────────────────────────────────────
   {
     path: '/contact',
-    title: "Contact SAGEDO — Get In Touch | WhatsApp, Email, Phone",
-    description: "Contact SAGEDO for AI + Human business services. WhatsApp: +91 6284925684, Email: hello@sagedo.in. Based at SCO-38, Mohali City Centre (Chandigarh Tricity), serving all India. We respond within 24 hours.",
+    title: "Contact SAGEDO | WhatsApp, Phone & Mohali HQ",
+    description: "Reach SAGEDO on WhatsApp at +91 6284925684 or hello@sagedo.in. Visit SCO-38, Mohali City Centre, Punjab 140306. Replies within 24 hours.",
     content: `
       <h1>Contact SAGEDO</h1>
       <p>Have a question or need help? We're here for you. Reach out and we'll get back to you within 24 hours.</p>
@@ -168,8 +168,8 @@ const routes = [
   // ── FAQ ──────────────────────────────────────────────────────────────
   {
     path: '/faq',
-    title: "FAQ — Frequently Asked Questions | SAGEDO",
-    description: "Answers to common questions about SAGEDO services, pricing, delivery, payment, refunds, and support. AI + Human hybrid execution for Indian businesses.",
+    title: "Frequently Asked Questions | SAGEDO India FAQ",
+    description: "Answers on SAGEDO pricing, 48-hour prototypes, Razorpay billing, custom zero-seat CRMs, code ownership, and 90% refund protection.",
     content: `
       <h1>Frequently Asked Questions — SAGEDO</h1>
       <h2>What is SAGEDO?</h2>
@@ -194,8 +194,8 @@ const routes = [
   // ── FREE PREVIEW ────────────────────────────────────────────────────
   {
     path: '/free-demo',
-    title: "Get Your Free Preview | SAGEDO",
-    description: "See your business the way Google and AI will show it. Free preview in 24 hours. Tell us about your business. We'll send a concept homepage, a Google profile draft and a snapshot of how AI could describe you. No payment. No obligation.",
+    title: "Free 24-Hour Business Preview | SAGEDO",
+    description: "Request a free 24-hour preview showing your concept homepage, Google Business draft, and AI search snapshot. Zero payment or obligation.",
     content: `
       <h1>See your business the way Google and AI will show it. Free preview in 24 hours.</h1>
       <p>Tell us about your business. We'll send a concept homepage, a Google profile draft and a snapshot of how AI could describe you. No payment. No obligation.</p>
@@ -212,8 +212,8 @@ const routes = [
   // ── BLOG INDEX ──────────────────────────────────────────────────────
   {
     path: '/blog',
-    title: "SAGEDO Blog — AI Execution Tips for Indian Startups & Founders",
-    description: "Learn how AI + human execution helps Indian startups grow faster. Case studies, pricing guides, SEO tips, and strategies from SAGEDO — Sovereign AI + human execution team.",
+    title: "SAGEDO Blog | AI, Websites & CRM Guides for India",
+    description: "Practical case studies, website pricing breakdowns, Google Maps guides, and custom CRM comparisons built for Indian founders and SMEs.",
     content: `
       <h1>SAGEDO Blog — Insights &amp; Case Studies</h1>
       <p>Real stories from the frontlines of AI execution. No fluff. No theory. Just what works for Indian founders.</p>
@@ -245,162 +245,162 @@ const routes = [
   // ── BLOG POSTS (all 10) ────────────────────────────────────────────
   {
     path: '/blog/how-i-built-digital-ecosystem-jute-manufacturer-5-days',
-    title: "How I Built a Complete Digital Ecosystem for a Jute Manufacturer in 5 Days — SAGEDO",
-    description: "Case study: SAGEDO built a complete digital ecosystem — website, branding, social media, and Google Business Profile — for a rural jute manufacturer in just 5 days.",
+    title: "5-Day Digital Ecosystem Case Study | SAGEDO Blog",
+    description: "How SAGEDO built a full digital ecosystem with website, branding, social profiles, and Google Business setup for a rural brand in 5 days.",
     content: `<article><h1>How I Built a Complete Digital Ecosystem for a Jute Manufacturer in 5 Days</h1><p>By Mukul Dhiman | April 4, 2026 | 6 min read</p><p>A rural jute products business had zero online presence. No website. No social media. No Google listing. I built their website, brand identity, social media, and Google listing from scratch in 5 days flat.</p><h2>Day 1: Brand Identity and Strategy</h2><p>Deep-dive call with the founder. Designed complete brand identity: logo, color palette, typography. Created brand guidelines.</p><h2>Day 2-3: Website Development</h2><p>5-page responsive website. Product catalog. Contact form connected to WhatsApp. SEO foundation: meta tags, schema markup, sitemap. Mobile-first design.</p><h2>Day 4: Social Media and Content</h2><p>Instagram business account with 15 ready-to-post content pieces. Facebook business page. 30-day content calendar. WhatsApp Business with auto-replies.</p><h2>Day 5: Google Business Profile and Launch</h2><p>Created and optimized Google Business Profile. Submitted to Search Console. Set up Analytics. Final QA across devices.</p><h2>Results</h2><p>Full website + 3 social platforms + Google listing. Searchable on Google, Instagram, and WhatsApp. Lead capture via WhatsApp forms + Instagram DMs + Google Maps. Total investment: Under ₹20,000 in 5 days.</p><p>Want the same for your business? Visit sagedo.in/free-demo for a free assessment.</p></article>`,
   },
   {
     path: '/blog/how-much-website-cost-india-2026',
-    title: "Website Design Cost in India (2026 Pricing Guide & Secrets) — SAGEDO",
-    description: "How much does website design cost in India? Read the honest 2026 pricing guide comparing DIY, freelancers, agencies, and how to save up to 80% on development.",
+    title: "Website Cost in India 2026 Guide | SAGEDO Blog",
+    description: "Honest 2026 website pricing guide in India comparing agencies, freelancers, DIY builders, and AI-hybrid delivery so founders avoid overpaying.",
     content: `<article><h1>How Much Does a Website Cost in India in 2026?</h1><p>By Mukul Dhiman | April 1, 2026 | 6 min read</p><h2>Quick Price Comparison</h2><p>DIY (Wix/WordPress): ₹3,000–₹8,000. Freelancer: ₹10,000–₹30,000 (2-4 weeks). Mid-tier Agency: ₹50,000–₹2,00,000 (4-8 weeks). Premium Agency: ₹2,00,000–₹10,00,000+ (2-6 months). AI + Human Hybrid (SAGEDO): ₹15,000–₹35,000 (7-12 days).</p><h2>The SAGEDO Approach</h2><p>Starter Launch (₹15,000): 5-page website + brand identity + SEO basics + domain setup. 7-day delivery. Full Launch (₹35,000): 10+ pages + blog + social + Google Business + CRM + WhatsApp bot. 10-12 days.</p><p>The result is agency-quality work at freelancer prices, delivered in days instead of weeks.</p><p>Get a free quote at sagedo.in/free-demo.</p></article>`,
   },
   {
     path: '/blog/5-things-after-gst-registration',
-    title: "5 Things Every Business MUST Do After GST Registration — SAGEDO Blog",
-    description: "Just got GST? Here are 5 digital assets every new Indian business must set up: Google listing, website, email, logo, WhatsApp Business.",
+    title: "5 Digital Steps After GST Setup | SAGEDO Blog",
+    description: "Just got GST registered? Set up these 5 essential assets fast: Google Business listing, fast website, email, logo, and WhatsApp setup.",
     content: `<article><h1>5 Things Every Business MUST Do After GST Registration</h1><p>By Mukul Dhiman | April 1, 2026 | 5 min read</p><p>1.8 lakh Indians register for GST every month — and most stop there. Here are the 5 essential digital assets:</p><h2>1. Google Business Profile (URGENT)</h2><p>46% of Google searches have local intent. Free to create. Professional setup by SAGEDO: ₹2,999 (or ₹3,999 with SEO/GEO/AEO).</p><h2>2. Professional Website</h2><p>88% of Indian consumers research online before buying. ₹15,000 with SAGEDO Starter Launch (standalone website ₹10,000).</p><h2>3. Business Email</h2><p>Professional email like hello@yourbusiness.com. ₹1,999 setup.</p><h2>4. Brand Identity</h2><p>Logo and brand colors. ₹4,999 standalone (₹2,999 Brand Starter Combo).</p><h2>5. WhatsApp Business</h2><p>Auto-replies and product catalog. Free app. Custom bot by SAGEDO: ₹8,000.</p><p>SAGEDO's Starter Package (₹15,000) covers ALL 5 in 7 days. Visit sagedo.in.</p></article>`,
   },
   {
     path: '/blog/google-business-profile-setup-guide-india',
-    title: "Google Business Profile Setup Guide for Indian Businesses — SAGEDO Blog",
-    description: "Complete step-by-step guide to setting up Google Business Profile in India. Includes service-area businesses, verification methods, and optimization checklist.",
+    title: "Google Business Profile Setup India | SAGEDO Blog",
+    description: "Step-by-step guide to setting up and verifying Google Business Profile in India, including service-area businesses and local ranking tips.",
     content: `<article><h1>Google Business Profile Setup Guide for Indian Businesses</h1><p>By Mukul Dhiman | April 1, 2026 | 7 min read</p><p>If your business doesn't show up on "near me" searches, you're losing 30-40 potential customers daily. Here's the complete setup guide.</p><h2>Steps</h2><p>1. Go to business.google.com. 2. Enter your exact business name. 3. Choose the right category (be specific). 4. Add your location or service area. 5. Add contact information. 6. Verify your business (phone, email, video, or postcard). 7. Optimize your profile.</p><h2>Optimization Tips</h2><p>Write 750-character description. Upload 10+ photos. Set accurate hours. List all services. Post weekly updates. Get 10+ reviews.</p><p>SAGEDO handles the entire process for ₹2,999. Contact us on WhatsApp +91 6284925684.</p></article>`,
   },
   {
     path: '/blog/best-app-development-company-india-2026',
-    title: "Best Affordable App Development Companies in India 2026 — SAGEDO Blog",
-    description: "Compare app development costs in India 2026. Top agencies ₹5L-50L, mid agencies ₹1L-10L, freelancers ₹20K-3L, AI-hybrid (SAGEDO) ₹15K-75K.",
+    title: "App Development Cost in India 2026 | SAGEDO Blog",
+    description: "Compare mobile app development costs across India in 2026 from top agencies and freelancers to AI-hybrid teams with fixed-scope timelines.",
     content: `<article><h1>Best Affordable App Development Companies in India — 2026 Guide</h1><p>By Mukul Dhiman | April 1, 2026 | 6 min read</p><h2>Cost Comparison</h2><p>Top Agency: ₹5L–50L, 4-8 months. Mid Agency: ₹1L–10L, 2-4 months. Freelancer: ₹20K–3L, 1-3 months. SAGEDO: ₹15K–₹75K, 7-45 days.</p><h2>What to Look For</h2><p>React Native for cross-platform. Check live portfolio on Play Store. Real-time communication via WhatsApp. Fixed pricing. Post-launch support included.</p><p>SAGEDO builds apps using React Native, Next.js, Node.js + PostgreSQL. Web app from ₹15,000, full mobile app ₹75,000. Get your free preview at sagedo.in/free-demo.</p></article>`,
   },
   {
     path: '/blog/why-indian-startup-websites-get-zero-google-traffic',
-    title: "Why 96% of Indian Startup Websites Get Zero Traffic from Google — SAGEDO Blog",
-    description: "96% of Indian startup websites have 3 problems guaranteeing zero Google traffic: no technical SEO, no external signals, and wrong content strategy.",
+    title: "Why Startup Sites Get Zero Google Traffic | SAGEDO Blog",
+    description: "96% of Indian startup websites have the same 3 problems that guarantee zero Google traffic. Here is the full breakdown and how to fix them.",
     content: `<article><h1>Why 96% of Indian Startup Websites Get Zero Traffic from Google</h1><p>By Mukul Dhiman | March 12, 2026 | 4 min read</p><h2>Problem 1: No Technical SEO Foundation</h2><p>No Search Console, no sitemap, no meta tags. Google cannot index what it cannot find.</p><h2>Problem 2: No External Signals</h2><p>Zero backlinks, no Crunchbase profile, no Wikidata entry. Google has no reason to trust the domain.</p><h2>Problem 3: Content Nobody Searches For</h2><p>Startups write about features and vision. People search for problems. Write about their problems and you show up.</p><p>SAGEDO fixes all three for Indian startups in 48 hours. Visit sagedo.in.</p></article>`,
   },
   {
     path: '/blog/how-i-fixed-sagedo-visibility-google-chatgpt',
-    title: "How I Fixed My Indian Startup's Invisibility on Google and ChatGPT in 24 Hours — SAGEDO",
-    description: "Over 90% of Indian startups are invisible to AI search engines. SAGEDO founder shares how he fixed visibility on Google, ChatGPT, and Perplexity in 24 hours.",
+    title: "Fixing Google & AI Search Visibility 24h | SAGEDO Blog",
+    description: "Over 90% of Indian startups remain invisible to AI search engines. Learn how structured schema and llms.txt fix Google and ChatGPT discovery.",
     content: `<article><h1>How I Fixed My Indian Startup's Invisibility on Google and ChatGPT in 24 Hours</h1><p>By Mukul Dhiman | March 11, 2026 | 5 min read</p><h2>Fix 1: robots.txt Blocking AI Crawlers</h2><p>Updated to explicitly allow GPTBot, PerplexityBot, Googlebot, and all AI crawlers.</p><h2>Fix 2: Created Crunchbase Profile</h2><p>Created in 23 minutes. Growth Prediction score: 88/100.</p><h2>Fix 3: Created Wikidata Entry</h2><p>Created in 18 minutes. Permanent identity in the world's largest open knowledge database.</p><h2>Fix 4: Set Up Google Search Console</h2><p>Submitted sitemap. Google discovered 10 pages within 48 hours.</p><p>Total time: 3 hours of work. Result: SAGEDO now appears in AI chatbot responses and search results.</p></article>`,
   },
   {
     path: '/blog/fixed-1000-user-app-crash-2-hours',
-    title: "How I Fixed a 1000-User App Crash in 2 Hours Using AI — SAGEDO Blog",
-    description: "A startup app crashed for 1000+ users. Dev team stuck for 10 days. SAGEDO founder fixed it in 2 hours — a stale build file was the root cause.",
+    title: "Fixing a 1000-User App Crash in 2 Hours | SAGEDO Blog",
+    description: "A startup mobile app crashed for 1000+ users. The dev team struggled for 10 days. SAGEDO founder Mukul Dhiman fixed it in 2 hours using AI.",
     content: `<article><h1>How I Fixed a 1000-User App Crash in 2 Hours Using AI</h1><p>By Mukul Dhiman | March 1, 2026 | 5 min read</p><p>A startup's mobile app was showing a blank grey screen to 1,000+ users. Dev team debugging for 10 days. Fixed in 2 hours.</p><h2>The Root Cause</h2><p>A stale index.html and broken JavaScript bundle in /public/app/ was overriding the live React app in the WebView.</p><h2>The Fix</h2><p>Deleted stale files, pushed to Vercel, auto-deployed in 3 minutes. 1,000+ users back online instantly.</p><p>This is what SAGEDO does. We execute what your team is stuck on. AI speed. Human precision. Visit sagedo.in.</p></article>`,
   },
   {
     path: '/blog/indian-startups-need-ai-human-execution',
-    title: "Why Indian Startups Need AI + Human Execution — SAGEDO Blog",
-    description: "Why the freelancer model is broken for Indian startups. AI + human hybrid execution teams deliver better results, faster, and cheaper.",
+    title: "Why Startups Need AI + Human Execution | SAGEDO Blog",
+    description: "Why the freelancer model is broken for Indian startups and how AI + human hybrid execution teams deliver better results, faster, and cheaper.",
     content: `<article><h1>Why Indian Startups Need AI + Human Execution (Not Just Freelancers)</h1><p>By Mukul Dhiman | February 28, 2026 | 7 min read</p><h2>The Freelancer Problem</h2><p>Managing 5 different people, 5 timezones, 5 quality standards. Coordination cost exceeds actual work.</p><h2>The Agency Problem</h2><p>Paying for their overhead. 6-week timelines are a death sentence for startups.</p><h2>The SAGEDO Solution</h2><p>AI speed + Human precision + Indian pricing. Website: 7 days at ₹15K vs agency 6 weeks at ₹50K+. Same quality. WhatsApp support with 5-minute response time.</p></article>`,
   },
   {
     path: '/blog/5-signs-business-needs-sagedo',
-    title: "5 Signs Your Business Needs SAGEDO Right Now — SAGEDO Blog",
-    description: "5 warning signs your business execution is broken: unfinished website, freelancer chaos, dead social media, no analytics, doing everything yourself.",
+    title: "5 Signs Your Business Needs SAGEDO Now | SAGEDO Blog",
+    description: "Is your business stuck? Here are 5 warning signs that your execution is broken and how SAGEDO can fix them in 24-48 hours.",
     content: `<article><h1>5 Signs Your Business Needs SAGEDO Right Now</h1><p>By Mukul Dhiman | February 25, 2026 | 4 min read</p><ol><li>You're still "working on" your website after 2+ weeks</li><li>You're spending more time managing freelancers than building</li><li>Your social media looks like an afterthought</li><li>You don't know where your leads come from</li><li>You're doing everything yourself — CEO, designer, writer, tech support</li></ol><p>SAGEDO fixes all of these. Starter Launch ₹15,000. Brand Starter &amp; LinkedIn from ₹2,999. Get a free audit at sagedo.in/free-demo.</p></article>`,
   },
 
   // ── ALTERNATIVES PAGES ──────────────────────────────────────────────
   {
     path: '/alternatives/agency-alternative',
-    title: "SAGEDO vs Agencies — Why We're the Better Alternative | India",
-    description: "SAGEDO delivers live websites in 7 days (agencies often quote 4 to 6 weeks) at transparent fixed pricing. Compare pricing, timelines, and quality.",
+    title: "SAGEDO vs Digital Agencies in India | Smarter Choice",
+    description: "Why pay Rs 50K to 5L for slow agency work? SAGEDO delivers production websites and systems in days at transparent fixed India pricing.",
     content: `<h1>SAGEDO — The Smarter Agency Alternative</h1><p>Traditional agencies charge ₹50K-₹5L and take 4-8 weeks. SAGEDO delivers fixed-milestone execution — live in 7 days instead of 4 to 6 weeks — with AI speed + Human precision.</p>`,
   },
   {
     path: '/alternatives/freelancer-alternative',
-    title: "SAGEDO vs Freelancers — Reliable Execution Alternative | India",
-    description: "Stop chasing freelancers who ghost you. SAGEDO provides reliable, guaranteed delivery of digital services with WhatsApp-first communication.",
+    title: "SAGEDO vs Freelancers | Reliable Delivery Guarantee",
+    description: "Stop gambling on freelancers. SAGEDO delivers agency-quality work at freelancer prices with guaranteed timelines, WhatsApp support, and AI speed.",
     content: `<h1>SAGEDO — The Reliable Freelancer Alternative</h1><p>Freelancers ghost mid-project, have inconsistent quality, and provide zero post-delivery support. SAGEDO guarantees delivery in 24-48 hours with a dedicated project manager and full support.</p>`,
   },
   {
     path: '/alternatives/diy-ai-alternative',
-    title: "SAGEDO vs DIY AI Tools — Expert-Guided AI Execution | India",
-    description: "Stop spending hours fighting with ChatGPT. SAGEDO's experts use AI tools professionally to deliver polished, business-ready results.",
+    title: "SAGEDO vs DIY AI Tools | Managed Execution India",
+    description: "Stop losing weeks fighting AI prompts. SAGEDO experts build production websites, content, and automations you own without DIY headaches.",
     content: `<h1>SAGEDO — Expert AI Execution (Not DIY)</h1><p>DIY AI tools have a steep learning curve and produce mediocre results without expertise. SAGEDO's team uses AI professionally — we prompt it right, verify the output, and polish it until it's perfect.</p>`,
   },
 
   // ── TOOLS ───────────────────────────────────────────────────────────
   {
     path: '/tools/ai-readiness-check',
-    title: "AI Readiness Check — Is Your Business Ready for AI? | SAGEDO",
-    description: "Free AI Readiness assessment for Indian businesses. Discover how AI can accelerate your operations, marketing, and customer service.",
+    title: "Free 60-Second AI Readiness Assessment | SAGEDO",
+    description: "Take the free 60-second AI readiness quiz to uncover where automation can save hours, capture leads faster, and cut costs in your business.",
     content: `<h1>AI Readiness Check — Is Your Business Ready for AI?</h1><p>Take this quick assessment to discover how AI can accelerate your business operations, marketing, and customer service. Free tool by SAGEDO.</p>`,
   },
 
   // ── REFER & PARTNER ─────────────────────────────────────────────────
   {
     path: '/refer',
-    title: "Refer & Earn — SAGEDO Referral Program",
-    description: "Refer businesses to SAGEDO and earn rewards. Share your referral link and earn when your contacts become SAGEDO clients.",
+    title: "Refer a Founder & Earn Rewards | SAGEDO",
+    description: "Know a founder who needs SAGEDO? Refer them and earn a referral reward on your next order when they become a client.",
     content: `<h1>SAGEDO Referral Program — Refer &amp; Earn</h1><p>Know a business that needs help going digital? Refer them to SAGEDO and earn rewards when they become clients.</p>`,
   },
   {
     path: '/agency-partner',
-    title: "Agency Partner Program — White-Label Services | SAGEDO",
-    description: "Partner with SAGEDO to offer AI + Human execution services under your brand. White-label solutions for agencies and consultants.",
+    title: "White-Label Agency Partner Program | SAGEDO",
+    description: "Partner with SAGEDO as your NDA-backed white-label build arm for client websites, apps, and AI systems with fast delivery and wholesale rates.",
     content: `<h1>SAGEDO Agency Partner Program</h1><p>Offer SAGEDO's AI + Human execution services under your agency brand. White-label solutions for web development, SEO, branding, and automation.</p>`,
   },
 
   // ── ABOUT FOUNDER ───────────────────────────────────────────────────
   {
     path: '/about-founder',
-    title: "Mukul Dhiman — Founder of SAGEDO | Systems Architect & AI Execution Partner",
-    description: "Meet Mukul Dhiman, founder of SAGEDO. Systems architect with 150+ digital systems delivered across India, Operations Leader, Full-stack Developer.",
+    title: "Mukul Dhiman | Founder of SAGEDO Systems Architect",
+    description: "Meet Mukul Dhiman, aerospace engineer turned systems builder and founder of SAGEDO at Mohali City Centre, Chandigarh Tricity, serving all India.",
     content: `<h1>Mukul Dhiman — Founder &amp; CEO, SAGEDO</h1><p>Systems architect and operations leader with deep experience in precision manufacturing and high-tolerance systems. Founded SAGEDO to bring zero-defect execution precision to Indian businesses with fixed milestone pricing and 100% code ownership.</p>`,
   },
 
   // ── LEGAL PAGES ─────────────────────────────────────────────────────
   {
     path: '/privacy-policy',
-    title: "Privacy Policy — SAGEDO",
-    description: "SAGEDO privacy policy. Learn how we collect, use, and protect your personal information.",
+    title: "Privacy Policy | SAGEDO",
+    description: "Read the SAGEDO Privacy Policy covering data collection, Razorpay billing security, and DPDP Act compliance.",
     content: `<h1>Privacy Policy — SAGEDO</h1><p>This privacy policy explains how SAGEDO collects, uses, and protects your personal information when you use our services.</p>`,
   },
   {
     path: '/terms-of-service',
-    title: "Terms of Service — SAGEDO",
-    description: "SAGEDO terms of service. Read our terms and conditions for using SAGEDO services.",
+    title: "Terms of Service | SAGEDO",
+    description: "Review SAGEDO Terms of Service covering account rules, digital delivery scopes, intellectual property, and payment terms.",
     content: `<h1>Terms of Service — SAGEDO</h1><p>These terms govern your use of SAGEDO services. By using our platform, you agree to these terms.</p>`,
   },
   {
     path: '/refund-policy',
-    title: "Refund Policy — SAGEDO",
-    description: "SAGEDO refund and cancellation policy. 48-hour delivery guarantee with full refund if we miss it.",
+    title: "Refund, Cancellation & Delivery | SAGEDO",
+    description: "SAGEDO refund, cancellation, and delivery policy including our 48-hour prototype guarantee and support process.",
     content: `<h1>Refund Policy — SAGEDO</h1><p>Every service has a 48-hour delivery guarantee. If we miss the deadline, you get a full refund. No questions asked.</p>`,
   },
   {
     path: '/grievance-officer',
-    title: "Grievance Officer — SAGEDO",
-    description: "Contact SAGEDO's Grievance Officer for complaints and dispute resolution.",
-    content: `<h1>Grievance Officer — SAGEDO</h1><p>For complaints or grievances, contact our Grievance Officer. Email: hello@sagedo.in. Phone: +91 6284925684.</p>`,
+    title: "Grievance Officer Details | SAGEDO",
+    description: "Contact the SAGEDO Grievance Officer under the DPDP Act 2023 and IT Act 2000 for rapid complaint resolution.",
+    content: `<h1>Grievance Officer | SAGEDO</h1><p>For complaints or grievances, contact our Grievance Officer. Email: hello@sagedo.in. Phone: +91 6284925684.</p>`,
   },
 
   // ── BOOK A CALL ──────────────────────────────────────────────────
   {
     path: '/book-call',
-    title: "Book a Free Strategy Call — SAGEDO | Talk to the Founder",
-    description: "Book a free 30-minute strategy call with Mukul Dhiman, founder of SAGEDO. Discuss your business challenges and get a tailored execution roadmap. No sales pitch.",
+    title: "Book a Founder Strategy Call | SAGEDO Mohali",
+    description: "Talk directly to Mukul Dhiman, founder of SAGEDO. Guaranteed 48-Hour functional prototype with 90% SLA money-back warranty.",
     content: `<h1>Book a Free Strategy Call with the Founder</h1><p>Talk directly to Mukul Dhiman — systems architect and founder of SAGEDO. Get a brutally honest assessment of where your business stands digitally and exactly what to fix first.</p><h2>What You'll Get</h2><ul><li>5-Point Digital Health Check — Website, SEO, Social, Automation, Lead Capture scored honestly</li><li>Custom Execution Roadmap — Exactly what to build first, how long, and what it costs</li><li>Competitor Analysis — Quick scan of your top 3 competitors</li><li>No-BS Pricing — Transparent quote on the spot</li></ul><p>Book your slot now at sagedo.in/book-call or WhatsApp +91 6284925684</p>`,
   },
 
   // ── CAREERS ───────────────────────────────────────────────────────
   {
     path: '/careers',
-    title: "Careers at SAGEDO — Join Our Sovereign AI Execution Team",
-    description: "Join SAGEDO and work at the intersection of AI and human execution. Open roles in systems engineering, architecture, copywriting, SEO, and performance marketing. Remote-first, founder-led.",
+    title: "Careers at SAGEDO | AI & Engineering Team",
+    description: "Join SAGEDO in AI engineering, full-stack development, growth, video editing, and operations. Remote-first, founder-led execution across India.",
     content: `<h1>Careers at SAGEDO — Build the Future of Execution</h1><p>SAGEDO isn't just another agency. We're building a Sovereign AI + Human hybrid execution engine. If you want to ship real work for real businesses — not sit in meetings — this is your place.</p><h2>Open Positions</h2><ul><li>Senior AI Prompt &amp; Systems Engineer — Full-time / Remote</li><li>Full-Stack Systems Architect (React / Node / Python) — Full-time / Remote</li><li>Conversion Copywriter &amp; Brand Strategist — Full-time / Remote</li><li>Technical SEO &amp; Programmatic Growth Specialist — Full-time / Remote</li><li>Growth Operations &amp; Client Delivery Manager — Full-time / Chandigarh</li><li>Performance Marketing Specialist (Google &amp; Meta Ads) — Full-time / Remote</li></ul><h2>Why Join?</h2><ul><li>Founder-led — Work directly with Mukul, no middle management</li><li>Remote-first — Work from anywhere in India</li><li>Real impact — Every project ships, you see your work live within 48 hours</li></ul><p>Apply at sagedo.in/careers or WhatsApp +91 6284925684</p>`,
   },
 
   // ── PILLAR: CUSTOM CRM VS ZOHO (Sept 2026) ──────────────────────────
   {
     path: '/blog/custom-crm-vs-zoho-zero-seat-decision-indian-msmes',
-    title: 'Custom CRM vs. Zoho: The Zero-Per-Seat Decision for Indian MSMEs — SAGEDO',
-    description: 'Zoho costs ₹12 lakh/year at 100 users (₹45 lakh over 5 years). A SAGEDO custom CRM is ₹2.5 lakh one-time plus ₹25,000/month (₹17.5 lakh over 5 years) with zero per-seat cost. Full 5-year TCO table, crossover math, and FAQ for Indian MSMEs.',
+    title: 'Custom CRM vs Zoho for Indian MSMEs | SAGEDO Blog',
+    description: 'Compare 5-year TCO for Zoho per-seat fees vs a custom zero-seat CRM built by SAGEDO for Rs 2.5L one-time plus flat AMC for growing Indian teams.',
     jsonLd: `<script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -444,15 +444,15 @@ const routes = [
 <p><strong>How long does a SAGEDO custom CRM take?</strong> 28 calendar days: discovery (days 1–3), build sprint (days 4–21), handover with training and SLA (days 22–28).</p>
 <p><strong>Do we own our data and code?</strong> Yes — PostgreSQL database and full source code are handed over; Zoho data stays in Zoho's multi-tenant cloud.</p>
 <p><strong>Can it integrate WhatsApp, Tally, and Razorpay?</strong> Yes — as core scope, not paid add-ons.</p>
-    <p>Request the free 72-hour Revenue-Leak Audit at sagedo.in/free-demo or WhatsApp +91-6284925684. Pricing figures are face-value estimates as of September 2026; verify vendor sheets before signing.</p>
+    <p>Request the free 72-hour Revenue-Leak Audit at sagedo.in/free-demo or WhatsApp +91 6284925684. Pricing figures are face-value estimates as of September 2026; verify vendor sheets before signing.</p>
 </article>`,
   },
 
   // ── AEO / GEO PILLAR PAGES (September 2026) ────────────────────────
   {
     path: '/ai-automation-agency-india',
-    title: 'AI Automation Agency in India | Custom AI Agents & Workflows — SAGEDO',
-    description: "India's premier AI automation agency. Autonomous AI agents, WhatsApp sales bots, CRM integrations, and workflow automation in 14-28 days. Zero per-seat fees.",
+    title: 'AI Automation Agency India | Custom Agents | SAGEDO',
+    description: 'SAGEDO builds autonomous AI agents, WhatsApp sales bots, and Tally or CRM workflow automation in 14 to 28 days with zero per-seat fees in India.',
     jsonLd: `<script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -488,14 +488,14 @@ const routes = [
 <p><strong>Will the AI hallucinate?</strong> No. Deterministic schema validation and human review prevent hallucinations.</p>
 <p><strong>How long does implementation take?</strong> 14 to 28 calendar days guaranteed.</p>
 <p><strong>Can the AI integrate with ERP or Tally?</strong> Yes, native bi-directional sync included.</p>
-<p>Claim your free 72-hour Revenue Leak Audit at sagedo.in/free-demo or WhatsApp +91-6284925684.</p>
+<p>Claim your free 72-hour Revenue Leak Audit at sagedo.in/free-demo or WhatsApp +91 6284925684.</p>
 </article>`
   },
 
   {
     path: '/b2b-lead-generation-systems',
-    title: 'B2B Lead Generation Systems India | Automated Inbound & CRM — SAGEDO',
-    description: "Modern B2B lead generation systems for Indian founders. Combine fast-by-design web performance, WhatsApp speed-to-lead, and automated CRM tracking to scale your deal pipeline.",
+    title: 'B2B Lead Generation Systems India | CRM | SAGEDO',
+    description: 'Scale predictable B2B revenue with fast landing pages, sub-60s WhatsApp lead routing, and owned zero-leakage CRM pipelines built in 14-28 days.',
     jsonLd: `<script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -529,14 +529,14 @@ const routes = [
 <p><strong>Why are traditional agencies failing?</strong> They prioritize vanity clicks over speed-to-lead and conversion mechanics.</p>
 <p><strong>How fast can it launch?</strong> 14 to 28 calendar days for full deployment.</p>
 <p><strong>Can we filter spam leads?</strong> Yes, verified phone and company email validation are built-in.</p>
-<p>Request your free 72-hour Revenue Leak Audit at sagedo.in/free-demo or WhatsApp +91-6284925684.</p>
+<p>Request your free 72-hour Revenue Leak Audit at sagedo.in/free-demo or WhatsApp +91 6284925684.</p>
 </article>`
   },
 
   {
     path: '/custom-crm-development-chandigarh',
-    title: 'Custom CRM Development Chandigarh & Mohali | Zero Per-Seat — SAGEDO',
-    description: "Leading custom CRM development in Chandigarh & Mohali. Build a zero-per-seat CRM with WhatsApp lead routing, Tally Prime sync, and 28-day delivery. From ₹1,50,000.",
+    title: 'Custom CRM Chandigarh & Mohali | Zero Seat | SAGEDO',
+    description: 'Custom CRM development in Chandigarh and Mohali with WhatsApp routing, Tally Prime sync, unlimited seats, and 28-day handover starting Rs 1,50,000.',
     jsonLd: `<script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -570,14 +570,14 @@ const routes = [
 <p><strong>Where is SAGEDO located?</strong> SCO-38, Mohali City Centre, Aerocity, serving Chandigarh, Mohali, Panchkula, and Zirakpur.</p>
 <p><strong>How much does it cost?</strong> ₹1,50,000 to ₹2,50,000 one-time (28-day SLA, full source code included).</p>
 <p><strong>Is it cheaper than Zoho?</strong> Yes, once teams grow beyond 15–25 users, saving up to ₹25+ Lakhs over 5 years.</p>
-<p>Visit us at SCO-38 Mohali City Centre or WhatsApp +91-6284925684.</p>
+<p>Visit us at SCO-38 Mohali City Centre or WhatsApp +91 6284925684.</p>
 </article>`
   },
 
   {
     path: '/custom-crm-development-ludhiana',
-    title: 'Custom CRM Development in Ludhiana | Industrial & Manufacturing — SAGEDO',
-    description: "Industrial-grade custom CRM development for Ludhiana manufacturers, textile mills, and exporters. Unlimited seats, Tally Prime sync, 28-day delivery.",
+    title: 'Custom CRM Ludhiana | Factory & Exporters | SAGEDO',
+    description: 'Industrial custom CRM development for Ludhiana manufacturers, textile mills, and exporters. Unlimited seats, Tally sync, 28-day delivery.',
     jsonLd: `<script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -610,14 +610,14 @@ const routes = [
 <p><strong>Can it integrate with our Tally Prime at Focal Point?</strong> Yes, automated bi-directional ledger and dispatch sync.</p>
 <p><strong>What is the delivery timeline?</strong> 28 calendar days guaranteed.</p>
 <p><strong>Do we own the code?</strong> Yes, 100% source code and database ownership transferred.</p>
-<p>Contact Mukul Dhiman via WhatsApp at +91-6284925684 or visit sagedo.in/free-demo.</p>
+<p>Contact Mukul Dhiman via WhatsApp at +91 6284925684 or visit sagedo.in/free-demo.</p>
 </article>`
   },
 
   {
     path: '/custom-crm-development-panchkula',
-    title: 'Custom CRM Development in Panchkula | Pharma & Healthcare — SAGEDO',
-    description: "Custom CRM software for Panchkula pharmaceutical companies, diagnostics, and service businesses. Unlimited seats, compliance-ready, 28-day delivery.",
+    title: 'Custom CRM Panchkula | Pharma & Services | SAGEDO',
+    description: 'Custom CRM software for Panchkula pharma distributors, diagnostic labs, and service firms with unlimited seats, audit logs, and 28-day delivery.',
     jsonLd: `<script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -650,14 +650,14 @@ const routes = [
 <p><strong>Can Medical Reps use this on mobile?</strong> Yes, lightweight mobile PWA works on any Android or iPhone.</p>
 <p><strong>Are doctor visit records secure?</strong> Yes, sovereign database hosted on private VPS.</p>
 <p><strong>How much does it cost?</strong> ₹1,50,000 to ₹2,50,000 one-time build.</p>
-<p>Connect on WhatsApp at +91-6284925684 or request an audit at sagedo.in/free-demo.</p>
+<p>Connect on WhatsApp at +91 6284925684 or request an audit at sagedo.in/free-demo.</p>
 </article>`
   },
 
   {
     path: '/ai-automation-agency-zirakpur',
-    title: 'AI Automation Agency in Zirakpur | Real Estate & Retail Bots — SAGEDO',
-    description: "Zirakpur's top AI automation agency. Sub-60s WhatsApp bots, real estate lead capture, and CRM automation for high-velocity local businesses.",
+    title: 'AI Automation Zirakpur | Real Estate Bots | SAGEDO',
+    description: '24/7 WhatsApp bots, real estate lead capture, and instant site-visit booking built for fast-moving businesses across Zirakpur and VIP Road.',
     jsonLd: `<script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -690,7 +690,7 @@ const routes = [
 <p><strong>Can the bot speak Hindi/Hinglish?</strong> Yes, fluent multilingual understanding.</p>
 <p><strong>How fast can it launch?</strong> 7 to 14 business days for active ad campaigns.</p>
 <p><strong>What is the cost?</strong> Modular setups from ₹15,000 to ₹45,000; complete sales engines ₹1,50,000.</p>
-<p>WhatsApp Mukul Dhiman directly at +91-6284925684 or visit sagedo.in/free-demo.</p>
+<p>WhatsApp Mukul Dhiman directly at +91 6284925684 or visit sagedo.in/free-demo.</p>
 </article>`
   },
 
@@ -698,68 +698,76 @@ const routes = [
 
   {
     path: '/orders',
-    title: 'Checkout | SAGEDO — Secure Payment',
-    description: 'Complete your SAGEDO order securely. Fast checkout for AI business services, automation packages, and digital solutions.',
+    title: 'Order Services & Checkout | SAGEDO India',
+    description: 'Start your SAGEDO order from Rs 499, choose LaunchPad or Enterprise tiers, and pay securely via Razorpay with GST invoicing.',
     content: `<h1>Checkout | SAGEDO</h1><p>Complete your order for AI business services, automation packages, and digital solutions.</p><p>Secure payment processing available.</p>`,
   },
   {
     path: '/login',
-    title: 'Login | SAGEDO',
-    description: 'Log in to your SAGEDO account to access your projects and orders.',
+    noindex: true,
+    title: 'Client Portal Login | SAGEDO',
+    description: 'Sign in or create your SAGEDO account to place orders, track milestones, and download deliverables.',
     content: `<h1>Login | SAGEDO</h1><p>Log in to access your account, projects, and order history.</p>`,
   },
   {
     path: '/forgot-password',
+    noindex: true,
     title: 'Forgot Password | SAGEDO',
-    description: 'Enter your email to reset your password and regain access to your account.',
+    description: 'Reset your SAGEDO account password securely via email verification.',
     content: `<h1>Forgot Password | SAGEDO</h1><p>Enter your email address to receive a password reset link.</p>`,
   },
   {
     path: '/reset-password',
+    noindex: true,
     title: 'Reset Password | SAGEDO',
-    description: 'Set a new password for your SAGEDO account.',
+    description: 'Set a new password for your SAGEDO client portal account.',
     content: `<h1>Reset Password | SAGEDO</h1><p>Set a new password for your SAGEDO account.</p>`,
   },
   {
     path: '/dashboard',
-    title: 'Dashboard | SAGEDO',
-    description: 'Your SAGEDO dashboard — view projects, orders, and analytics.',
+    noindex: true,
+    title: 'Client Dashboard | SAGEDO',
+    description: 'View active projects, download deliverables, and track SAGEDO order milestones.',
     content: `<h1>Dashboard | SAGEDO</h1><p>View your projects, orders, and analytics dashboard.</p>`,
   },
   {
     path: '/verify-email',
-    title: 'Verify Email | SAGEDO',
-    description: 'Verify your email address to complete your SAGEDO account setup.',
+    noindex: true,
+    title: 'Verify Email Address | SAGEDO',
+    description: 'Confirm your email address to activate full SAGEDO dashboard access.',
     content: `<h1>Verify Email | SAGEDO</h1><p>Click the verification link sent to your email to complete your account setup.</p>`,
   },
   {
     path: '/settings',
-    title: 'Settings | SAGEDO',
-    description: 'Update your account settings and profile information.',
+    noindex: true,
+    title: 'Account Settings | SAGEDO',
+    description: 'Manage your SAGEDO profile preferences, theme, and notifications.',
     content: `<h1>Settings | SAGEDO</h1><p>Update your account settings and profile information.</p>`,
   },
   {
     path: '/order-success',
-    title: 'Order Successful | SAGEDO',
-    description: 'Your order has been completed successfully. Thank you for your purchase!',
+    noindex: true,
+    title: 'Order Confirmed | SAGEDO',
+    description: 'Your SAGEDO order has been received and queued for kickoff.',
     content: `<h1>Order Successful | SAGEDO</h1><p>Thank you for your purchase! Your order has been completed successfully.</p>`,
   },
   {
     path: '/pay',
-    title: 'Payment | SAGEDO',
-    description: 'Payment page for SAGEDO services.',
+    noindex: true,
+    title: 'Secure Checkout Payment | SAGEDO',
+    description: 'Complete your SAGEDO order payment securely via Razorpay.',
     content: `<h1>Payment | SAGEDO</h1><p>Complete payment for SAGEDO services.</p>`,
   },
   {
     path: '/shipping-policy',
-    title: 'Shipping Policy | SAGEDO',
-    description: 'SAGEDO shipping policy and delivery information.',
-    content: `<h1>Shipping Policy | SAGEDO</h1><p>SAGEDO ships digital deliverables (source code, credentials, design assets) electronically. Physical goods, where applicable, are dispatched within 3-5 business days via standard courier with tracking. For delivery questions contact hello@sagedo.in or WhatsApp +91-6284925684.</p>`,
+    title: 'Digital Delivery & Shipping | SAGEDO',
+    description: 'Understand how SAGEDO delivers digital websites, WhatsApp automation setups, and custom CRM source code across India.',
+    content: `<h1>Digital Delivery & Shipping | SAGEDO</h1><p>SAGEDO ships digital deliverables (source code, credentials, design assets) electronically. Physical goods, where applicable, are dispatched within 3-5 business days via standard courier with tracking. For delivery questions contact hello@sagedo.in or WhatsApp +91 6284925684.</p>`,
   },
   {
     path: '/locations',
-    title: 'Regional Service Locations & Hubs | SAGEDO',
-    description: "Explore SAGEDO's regional hubs, local SEO landing pages, and specialized AI automation infrastructure across Bangalore, Chandigarh, Delhi NCR, Mumbai, and nationwide.",
+    title: 'Service Locations & City Hubs | SAGEDO',
+    description: 'Explore SAGEDO service hubs across Chandigarh, Mohali, Panchkula, Zirakpur, Ludhiana, Delhi NCR, Mumbai, Bangalore, Hyderabad, and Pune.',
     content: `<h1>Regional Service Locations &amp; Hubs | SAGEDO</h1><p>Headquartered at Mohali City Centre, SAGEDO deploys sovereign revenue engines, AI agent workflows, and digital infrastructure for businesses across every major Indian metro.</p><h2>Major Metro Hubs</h2><ul><li><a href="/digital-marketing-bangalore.html">Bangalore</a></li><li><a href="/digital-marketing-chandigarh.html">Chandigarh Tri-City</a></li><li><a href="/digital-marketing-delhi.html">Delhi NCR</a></li><li><a href="/digital-marketing-hyderabad.html">Hyderabad</a></li><li><a href="/digital-marketing-mumbai.html">Mumbai</a></li><li><a href="/digital-marketing-pune.html">Pune</a></li></ul><h2>Regional Tri-City &amp; Industrial Pillars</h2><ul><li><a href="/custom-crm-development-chandigarh">Custom CRM Development Chandigarh</a></li><li><a href="/custom-crm-development-ludhiana">Custom CRM Development Ludhiana</a></li><li><a href="/custom-crm-development-panchkula">Custom CRM Development Panchkula</a></li><li><a href="/ai-automation-agency-zirakpur">AI Automation Agency Zirakpur</a></li></ul><h2>Nationwide Digital Solutions</h2><ul><li><a href="/website-development-india.html">Website Development India</a></li><li><a href="/app-development-india.html">Mobile App Development India</a></li><li><a href="/google-business-profile-setup.html">Google Business Profile Setup</a></li><li><a href="/new-business-setup-india.html">New Business Setup India</a></li><li><a href="/ai-automation-agency-india">AI Automation Agency India</a></li><li><a href="/b2b-lead-generation-systems">B2B Lead Generation Systems</a></li></ul>`,
   },
   {
@@ -823,7 +831,7 @@ const routes = [
   {
     path: '/get-found',
     title: "Get Found on Google, Maps and AI Assistants | SAGEDO",
-    description: "Get found by nearby customers and AI assistants. SEO fix from Rs 499, Full Visibility Fix (SEO + AEO + GEO), Google Business Profile, fast websites, mobile apps, logos, and banners.",
+    description: "Get found by nearby buyers and AI assistants with Rs 499 SEO fixes, Google Business setup, Full Visibility Fix, fast websites, and local SEO.",
     jsonLd: `<script type="application/ld+json">${JSON.stringify({
       "@context": "https://schema.org",
       "@type": "FAQPage",
@@ -834,6 +842,7 @@ const routes = [
     })}</script>`,
     content: `
       <h1>Make it easy for buyers and AI tools to find your business.</h1>
+      <p>When someone searches nearby on Google Maps or asks ChatGPT and Gemini who to trust, your website and profile should show up clearly with accurate details. We handle SEO, AEO, GEO, websites, apps, logos, and launch visuals with human verification.</p>
       <p>SEO Fix (Rs 499), Full Visibility Fix (Rs 1,500), Google Business Profile, fast websites, mobile apps, logos, and banners plus our mobile speed estimator.</p>
       <p>Need something physical? Visit <a href="/partners">SAGEDO-Verified Partners</a>.</p>
     `,
@@ -841,7 +850,7 @@ const routes = [
   {
     path: '/get-customers',
     title: "Get Customers on WhatsApp, Ads and Referrals | SAGEDO",
-    description: "Turn clicks and phone inquiries into paying customers. WhatsApp Auto-Reply Setup Rs 999, Missed-Call Text-Back, lead generation, ads management, social branding, and referral systems.",
+    description: "Convert clicks into buyers with WhatsApp Auto-Reply at Rs 999, missed-call text-back, Meta & Google Ads management, and referral engines.",
     jsonLd: `<script type="application/ld+json">${JSON.stringify({
       "@context": "https://schema.org",
       "@type": "FAQPage",
@@ -858,8 +867,8 @@ const routes = [
   },
   {
     path: '/run-smoothly',
-    title: "Run Smoothly with Zero-Seat CRM, Automations and AI Agents | SAGEDO",
-    description: "Own your CRM and operations software forever with zero per-seat fees. Explore custom CRMs, workflow automation, AI agents, order tracking, and our Sovereign Engine architecture.",
+    title: "Run Smoothly | Zero-Seat CRM & AI Bots | SAGEDO",
+    description: "Own your custom CRM and workflows with zero per-seat fees. Explore WhatsApp sales bots, Tally sync, AI agents, and order tracking at SAGEDO.",
     jsonLd: `<script type="application/ld+json">${JSON.stringify({
       "@context": "https://schema.org",
       "@type": "FAQPage",
@@ -876,8 +885,8 @@ const routes = [
   },
   {
     path: '/be-remembered',
-    title: "Be Remembered: Brand Quality, Release Certificate and Refund Guarantee | SAGEDO",
-    description: "Stand behind every customer promise. Studio Release Certificate, multi-gate QA checklist, 90% refund guarantee, review automation, and verified public proof.",
+    title: "Be Remembered | Brand QA & Release Standards | SAGEDO",
+    description: "Stand behind every promise with our Studio Release Certificate, multi-gate QA checklist, 90% refund guarantee, and verified client proof.",
     jsonLd: `<script type="application/ld+json">${JSON.stringify({
       "@context": "https://schema.org",
       "@type": "FAQPage",
@@ -894,8 +903,8 @@ const routes = [
   },
   {
     path: '/stop-the-leaks',
-    title: "Stop the Leaks: Revenue Leakage Audit, Analytics and AI Readiness | SAGEDO",
-    description: "Find out where your business is losing inquiries, staff time, and margin. Interactive Revenue Leakage Calculator, AI Readiness Assessment, visibility audits, and real-time analytics dashboards.",
+    title: "Stop the Leaks | Leakage & AI Speed Audit | SAGEDO",
+    description: "Find where leads and margin slip away using SAGEDO's Revenue Leakage Calculator, 60-second AI Readiness Check, and mobile site speed audits.",
     jsonLd: `<script type="application/ld+json">${JSON.stringify({
       "@context": "https://schema.org",
       "@type": "FAQPage",
@@ -912,8 +921,8 @@ const routes = [
   },
   {
     path: '/partners',
-    title: "SAGEDO-Verified Partners | Offices, Paperwork, Big Tech & Channel",
-    description: "We deliver your digital needs ourselves and connect you to SAGEDO-verified partners for everything else: offices, furniture, signage, CA/legal, insurance, loans, big tech platforms, and channel collaborators.",
+    title: "Verified Partners | Offices, Legal & Bank | SAGEDO",
+    description: "We build your digital stack and connect you to SAGEDO-verified partners for offices, signage, CA and legal paperwork, loans, and banking.",
     jsonLd: `<script type="application/ld+json">${JSON.stringify({
       "@context": "https://schema.org",
       "@type": "FAQPage",
@@ -927,6 +936,46 @@ const routes = [
       <p>We deliver your digital needs ourselves and connect you to vetted partners for everything else, so one trusted team stands behind your whole business.</p>
       <p>Partner categories: business support (offices, furniture, signage and printing, equipment, CA, legal and paperwork, insurance, loans), platform and big tech, and channel (agencies, designers, consultants, resellers). SAGEDO may earn a referral fee.</p>
     `,
+  },
+  {
+    path: '/feedback',
+    title: "Share Client Feedback | SAGEDO Reviews",
+    description: "Worked with SAGEDO? Share a quick public review of your experience with our team. Published after review with your permission.",
+    content: `<h1>Share Your Feedback</h1><p>Tell us how your project with SAGEDO went. Approved reviews appear on the SAGEDO Wall of Fame.</p>`,
+  },
+  {
+    path: '/share-your-experience',
+    title: "20-Second Feedback Hub | SAGEDO",
+    description: "Share your verified experience or tell us why you didn't buy. Help SAGEDO engineer better digital systems for Indian MSMEs.",
+    content: `<h1>20-Second Feedback Hub</h1><p>Help SAGEDO engineer better websites, automations, and support for Indian founders.</p>`,
+  },
+  {
+    path: '/partnerships',
+    title: "Empaneled Partner Network | CAs & Agencies | SAGEDO",
+    description: "Partner with SAGEDO for CAs, lawyers, HR firms, and agencies offering verified websites, GST digital setups, and CRM infrastructure to clients.",
+    content: `<h1>Empaneled Partner Network</h1><p>Partner with SAGEDO to offer fast websites, Google visibility, and custom CRMs for your business clients.</p>`,
+  },
+  {
+    path: '/free-demo/thanks',
+    noindex: true,
+    title: "Preview Request Received | SAGEDO",
+    description: "We received your free 24-hour preview request and will share drafts on WhatsApp.",
+    content: `<h1>Preview Request Received</h1><p>Our team will reach out on WhatsApp within 24 hours with your custom preview.</p>`,
+  },
+  {
+    path: '/admin',
+    noindex: true,
+    title: "Admin Command Center | SAGEDO",
+    description: "Internal SAGEDO operations workspace for managing client orders and updates.",
+    content: `<h1>Admin Command Center</h1><p>Sign in with administrator credentials to manage orders and requests.</p>`,
+  },
+  {
+    path: '/partner',
+    noindex: true,
+    canonicalPath: '/agency-partner',
+    title: "Partner Program Portal | SAGEDO",
+    description: "Partner with SAGEDO as your NDA-backed white-label build arm for client websites, apps, and AI systems.",
+    content: `<h1>Agency Partner Program</h1><p>Visit <a href="/agency-partner">White-Label Agency Partner Program</a> to apply.</p>`,
   }
 ];
 
@@ -965,14 +1014,15 @@ function prerender() {
       `<title>${escapeHtml(route.title)}</title>`
     );
 
-    // 2. Replace first meta description
+    // 2. Replace first meta description and inject robots meta
     html = html.replace(
       /<meta name="description"[\s\S]*?\/>/,
-      `<meta name="description" content="${escapeHtml(route.description)}" />`
+      `<meta name="description" content="${escapeHtml(route.description)}" />\n  <meta name="robots" content="${route.noindex ? 'noindex, nofollow' : 'index, follow'}" />`
     );
 
     // 3. Replace canonical
-    const canonicalUrl = `https://sagedo.in${route.path === '/' ? '' : route.path}`;
+    const targetPath = route.canonicalPath || route.path;
+    const canonicalUrl = `https://sagedo.in${targetPath === '/' ? '/' : targetPath}`;
     html = html.replace(
       /<link rel="canonical".*?\/>/,
       `<link rel="canonical" href="${canonicalUrl}" />`
@@ -1017,7 +1067,7 @@ function prerender() {
     // 5. Inject Article JSON-LD schema for blog posts
     //    This gives Google rich snippet data (author, date, reading time)
     if (route.path.startsWith('/blog/') && route.path !== '/blog') {
-      const articleTitle = route.title.split(' — ')[0] || route.title;
+      const articleTitle = route.title.split(' | ')[0] || route.title;
       const articleSchemaObj = {
         "@context": "https://schema.org",
         "@type": "Article",
@@ -1056,23 +1106,57 @@ function prerender() {
       html = html.replace('</head>', `${route.jsonLd}\n</head>`);
     }
 
-    // 6. Replace the existing noscript block with route-specific content
-    //    The noscript block is VISIBLE to crawlers that don't execute JS
-    //    Real users with JS enabled see the React app instead
-    const seoBlock = `<!-- Pre-rendered SEO content for: ${route.path} -->
+    // 5c. Make Vite main stylesheet non-render-blocking (paired with inline critical hero CSS & main.tsx ready wait)
+    html = html.replace(
+      /<link\s+rel="stylesheet"\s+crossorigin\s+href="(\/assets\/[^"]+\.css)"\s*>/i,
+      `<link rel="preload" as="style" crossorigin href="$1" data-sagedo-main-css="true" onload="this.onload=null;this.rel='stylesheet'">\n  <noscript><link rel="stylesheet" crossorigin href="$1"></noscript>`
+    );
+
+    // 6. Replace static SSR initial shell inside #root for every non-home route so FCP/LCP paints without blocking
+    //    on full CSS/JS while preserving a single <h1> per document.
+    if (route.path !== '/') {
+      const h1Match = route.content.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i);
+      const firstPMatch = route.content.match(/<p[^>]*>([\s\S]*?)<\/p>/i);
+      const h1Text = h1Match ? h1Match[1] : escapeHtml(route.title.split('|')[0].trim());
+      const subText = firstPMatch ? firstPMatch[1] : escapeHtml(route.description);
+
+      const ssrHeroShell =
+        route.path === '/orders'
+          ? `<nav class="sagedo-ssr-nav" aria-label="Primary Navigation"><a href="/" class="sagedo-ssr-brand">SAGEDO</a></nav>
+    <div class="sagedo-ssr-shell" style="background:#08080a">
+      <section style="padding:32px 16px 48px;max-width:80rem;margin:0 auto">
+        <div style="max-width:36rem;margin-bottom:24px">
+          <h1 class="sagedo-ssr-h1" style="margin-bottom:12px">Place Your Order</h1>
+          <p class="sagedo-ssr-sec-sub" style="margin-top:0;color:#a1a1aa">Tell us what you need. Our AI + Human execution team delivers within 24–48 hours.</p>
+        </div>
+      </section>
+    </div>`
+          : `<nav class="sagedo-ssr-nav" aria-label="Primary Navigation"><a href="/" class="sagedo-ssr-brand">SAGEDO</a></nav>
+    <div class="sagedo-ssr-shell">
+      <section class="sagedo-ssr-sec">
+        <div class="sagedo-ssr-wrap">
+          <h1 class="sagedo-ssr-h1">${h1Text}</h1>
+          <p class="sagedo-ssr-sec-sub">${subText}</p>
+        </div>
+      </section>
+    </div>`;
+
+      // Convert any h1 inside route.content to h2 inside <noscript> so there is strictly 1 <h1> in the document
+      const noscriptSafeContent = route.content
+        .replace(/<h1(\b[^>]*)>/gi, '<h2$1>')
+        .replace(/<\/h1>/gi, '</h2>');
+
+      const seoBlock = `<!-- Pre-rendered SEO content for: ${route.path} -->
     <noscript>
-      <div style="max-width:800px;margin:40px auto;padding:20px;font-family:system-ui,sans-serif;color:#333;line-height:1.6">
-        ${route.content}
+      <div style="max-width:800px;margin:24px auto;padding:20px;font-family:system-ui,sans-serif;color:#d4d4d4;line-height:1.6">
+        ${noscriptSafeContent}
       </div>
     </noscript>`;
 
-    // Try to replace existing noscript block
-    const noscriptRegex = /<noscript>[\s\S]*?<\/noscript>/;
-    if (noscriptRegex.test(html)) {
-      html = html.replace(noscriptRegex, seoBlock);
-    } else {
-      // Fallback: inject before </div></body> or </body>
-      html = html.replace('</body>', `${seoBlock}\n</body>`);
+      html = html.replace(
+        /<div id="root">[\s\S]*?<\/div>\s*<script>\s*\/\/ Route-specific SEO/,
+        `<div id="root">\n    ${ssrHeroShell}\n    ${seoBlock}\n  </div>\n  <script>\n  // Route-specific SEO`
+      );
     }
 
     // Write file
@@ -1080,7 +1164,34 @@ function prerender() {
     successCount++;
     console.log(`  ✓ ${route.path}`);
   }
-  console.log(`\n✅ Pre-rendered ${successCount}/${routes.length} routes in dist/`);
+
+  // Generate real dist/404.html served with HTTP 404 by Vercel
+  let notFoundHtml = indexHtml;
+  const nfTitle = 'Page Not Found (404) | SAGEDO';
+  const nfDesc = 'The page you requested could not be found. Return to SAGEDO home or browse services.';
+  notFoundHtml = notFoundHtml.replace(/<title>.*?<\/title>/, `<title>${nfTitle}</title>`);
+  notFoundHtml = notFoundHtml.replace(
+    /<meta name="description"[\s\S]*?\/>/,
+    `<meta name="description" content="${nfDesc}" />\n  <meta name="robots" content="noindex, nofollow" />`
+  );
+  notFoundHtml = notFoundHtml.replace(/<link rel="canonical".*?\/>/, `<link rel="canonical" href="https://sagedo.in/404" />`);
+  notFoundHtml = notFoundHtml.replace(/<meta property="og:title".*?\/>/, `<meta property="og:title" content="${nfTitle}" />`);
+  notFoundHtml = notFoundHtml.replace(/<meta property="og:description"[\s\S]*?\/>/, `<meta property="og:description" content="${nfDesc}" />`);
+  notFoundHtml = notFoundHtml.replace(/<meta property="og:url".*?\/>/, `<meta property="og:url" content="https://sagedo.in/404" />`);
+  notFoundHtml = notFoundHtml.replace(/<meta name="twitter:title".*?\/>/, `<meta name="twitter:title" content="${nfTitle}" />`);
+  notFoundHtml = notFoundHtml.replace(/<meta name="twitter:description"[\s\S]*?\/>/, `<meta name="twitter:description" content="${nfDesc}" />`);
+  notFoundHtml = notFoundHtml.replace(
+    /<link\s+rel="stylesheet"\s+crossorigin\s+href="(\/assets\/[^"]+\.css)"\s*>/i,
+    `<link rel="preload" as="style" crossorigin href="$1" data-sagedo-main-css="true" onload="this.onload=null;this.rel='stylesheet'">\n  <noscript><link rel="stylesheet" crossorigin href="$1"></noscript>`
+  );
+  notFoundHtml = notFoundHtml.replace(
+    /<div id="root">[\s\S]*?<\/div>\s*<script>\s*\/\/ Route-specific SEO/,
+    `<div id="root">\n    <nav class="sagedo-ssr-nav" aria-label="Primary Navigation"><a href="/" class="sagedo-ssr-brand">SAGEDO</a></nav>\n    <div class="sagedo-ssr-shell"><section class="sagedo-ssr-sec"><div class="sagedo-ssr-wrap"><h1 class="sagedo-ssr-h1">404 - Page Not Found</h1><p class="sagedo-ssr-sec-sub">${nfDesc}</p><p style="margin-top:20px"><a href="/" style="color:#f59e0b;font-weight:700">Return Home</a> | <a href="/services" style="color:#e5e5e5">Browse Services</a></p></div></section></div>\n  </div>\n  <script>\n  // Route-specific SEO`
+  );
+  fs.writeFileSync(path.join(DIST_DIR, '404.html'), notFoundHtml, 'utf-8');
+  console.log('  ✓ /404.html');
+
+  console.log(`\n✅ Pre-rendered ${successCount}/${routes.length} routes + 404.html in dist/`);
   console.log('   Each page now has unique title, meta, canonical, OG tags, and body content.');
 }
 

@@ -18,6 +18,8 @@ import {
     type InsertContactMessage,
     type OrderActivity,
     type InsertOrderActivity,
+    type WallOfFameEntry,
+    type InsertWallOfFameEntry,
 } from "../shared/schema.js";
 import { IStorage } from "./storage.js";
 import bcrypt from 'bcrypt';
@@ -33,6 +35,7 @@ export class MemStorage implements IStorage {
     private feedbacks: Feedback[] = [];
     private contactMessages: ContactMessage[] = [];
     private orderActivities: Map<string, OrderActivity[]> = new Map();
+    private wallOfFameEntries: WallOfFameEntry[] = [];
     private usedEmails: Set<string> = new Set();
 
     constructor() {
@@ -283,4 +286,36 @@ export class MemStorage implements IStorage {
     async checkReferral(userId: string, email: string): Promise<boolean> { return false; }
     async addReferral(userId: string, email: string): Promise<void> { }
     async getLastTokenTransactionByType(userId: string, type: string): Promise<TokenTransaction | undefined> { return undefined; }
+
+    async getApprovedWallOfFameEntries(): Promise<WallOfFameEntry[]> {
+        return this.wallOfFameEntries
+            .filter((entry) => entry.approved === true)
+            .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+    }
+
+    async createWallOfFameEntry(entry: InsertWallOfFameEntry): Promise<WallOfFameEntry> {
+        const record: WallOfFameEntry = {
+            id: uuidv4(),
+            createdAt: new Date(),
+            name: entry.name.trim(),
+            role: entry.role?.trim() ? entry.role.trim() : null,
+            business: entry.business.trim(),
+            city: entry.city.trim(),
+            rating: entry.rating,
+            shortText: entry.shortText.trim(),
+            photoFree: true,
+            consentPublic: true,
+            approved: false,
+        };
+        this.wallOfFameEntries.push(record);
+        return record;
+    }
+
+    /** Test helper to simulate DB approval in unit tests */
+    approveWallOfFameEntryForTest(id: string): boolean {
+        const entry = this.wallOfFameEntries.find((item) => item.id === id);
+        if (!entry) return false;
+        entry.approved = true;
+        return true;
+    }
 }

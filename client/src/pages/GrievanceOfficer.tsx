@@ -1,9 +1,15 @@
 import { Card } from "@/components/ui/card";
 import { CONTACT } from "@shared/contact";
+import { SeoHead } from "@/components/SeoHead";
 
 export default function GrievanceOfficer() {
     return (
         <div className="min-h-screen pt-24 pb-16 px-4 sm:px-6 lg:px-8">
+            <SeoHead
+                path="/grievance-officer"
+                title="Grievance Officer Details | SAGEDO"
+                description="Contact the SAGEDO Grievance Officer under the DPDP Act 2023 and IT Act 2000 for rapid complaint resolution."
+            />
             <div className="max-w-4xl mx-auto">
                 <h1 className="text-4xl font-black text-foreground mb-8">Grievance Officer</h1>
 

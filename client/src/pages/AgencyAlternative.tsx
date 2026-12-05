@@ -16,8 +16,15 @@ export default function AgencyAlternative() {
     return (
         <>
             <Helmet>
-                <title>SAGEDO — The Smarter Alternative to Expensive Digital Agencies in India</title>
-                <meta name="description" content="Why pay ₹50K-₹5L for slow agency work? SAGEDO delivers the same quality at freelancer prices using AI + human execution. 24-48 hour delivery." />
+                <title>SAGEDO vs Digital Agencies in India | Smarter Choice</title>
+                <meta name="description" content="Why pay Rs 50K to 5L for slow agency work? SAGEDO delivers production websites and systems in days at transparent fixed India pricing." />
+                <link rel="canonical" href="https://sagedo.in/alternatives/agency-alternative" />
+                <meta property="og:title" content="SAGEDO vs Digital Agencies in India | Smarter Choice" />
+                <meta property="og:description" content="Why pay Rs 50K to 5L for slow agency work? SAGEDO delivers production websites and systems in days at transparent fixed India pricing." />
+                <meta property="og:url" content="https://sagedo.in/alternatives/agency-alternative" />
+                <meta name="twitter:card" content="summary_large_image" />
+                <meta name="twitter:title" content="SAGEDO vs Digital Agencies in India | Smarter Choice" />
+                <meta name="twitter:description" content="Why pay Rs 50K to 5L for slow agency work? SAGEDO delivers production websites and systems in days at transparent fixed India pricing." />
             </Helmet>
             <div className="min-h-screen bg-background py-20 px-4">
                 <div className="max-w-4xl mx-auto">

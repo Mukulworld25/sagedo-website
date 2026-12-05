@@ -17,39 +17,78 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUserState] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
-  // Load user from localStorage first, then sync with server on mount
+  // Load user from localStorage first, then sync with server on mount (deferred on public landing pages)
   useEffect(() => {
+    let cancelled = false;
+    let timerId: number | undefined;
+
     const initAuth = async () => {
       try {
         // 1. Quick load from localStorage for instant UI
         const stored = localStorage.getItem(AUTH_STORAGE_KEY);
-        if (stored) {
+        if (stored && !cancelled) {
           const parsedUser = JSON.parse(stored);
           setUserState(parsedUser);
         }
 
-        // 2. Fetch fresh user data from server to sync isOnboardingCompleted etc.
-        const response = await fetch('/api/auth/user', { credentials: 'include' });
-        if (response.ok) {
-          const freshUser = await response.json();
-          if (freshUser) {
-            setUserState(freshUser);
-            localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(freshUser));
+        const syncFromServer = async () => {
+          try {
+            const response = await fetch('/api/auth/user', { credentials: 'include' });
+            if (!cancelled && response.ok) {
+              const freshUser = await response.json();
+              if (freshUser) {
+                setUserState(freshUser);
+                localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(freshUser));
+              } else {
+                setUserState(null);
+                localStorage.removeItem(AUTH_STORAGE_KEY);
+              }
+            }
+          } catch (e) {
+            console.warn('Auth sync error:', e);
+          } finally {
+            if (!cancelled) setIsLoading(false);
+          }
+        };
+
+        const p = typeof window !== 'undefined' ? window.location.pathname : '/';
+        const needsImmediateAuth =
+          Boolean(stored) ||
+          p.startsWith('/dashboard') ||
+          p.startsWith('/admin') ||
+          p.startsWith('/login') ||
+          p.startsWith('/settings') ||
+          p.startsWith('/orders') ||
+          p.startsWith('/order-success') ||
+          p.startsWith('/pay') ||
+          p.startsWith('/verify-email');
+
+        if (needsImmediateAuth) {
+          await syncFromServer();
+        } else {
+          if (!cancelled) setIsLoading(false);
+          const schedule = () => {
+            timerId = window.setTimeout(() => {
+              if (!cancelled) syncFromServer();
+            }, 2500);
+          };
+          if (document.readyState === 'complete') {
+            schedule();
           } else {
-            // Server says no user - clear localStorage
-            setUserState(null);
-            localStorage.removeItem(AUTH_STORAGE_KEY);
+            window.addEventListener('load', schedule, { once: true });
           }
         }
       } catch (e) {
         console.warn('Auth sync error:', e);
-        // Keep localStorage data as fallback
-      } finally {
-        setIsLoading(false);
+        if (!cancelled) setIsLoading(false);
       }
     };
 
     initAuth();
+    return () => {
+      cancelled = true;
+      if (timerId !== undefined) window.clearTimeout(timerId);
+    };
   }, []);
 
   const setUser = (newUser: User | null) => {

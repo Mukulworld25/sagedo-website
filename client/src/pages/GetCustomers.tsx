@@ -7,7 +7,7 @@ export default function GetCustomers() {
     <SectionPageShell
       path="/get-customers"
       title="Get Customers on WhatsApp, Ads and Referrals | SAGEDO"
-      description="Turn clicks and phone inquiries into paying customers. WhatsApp Auto-Reply Setup Rs 999, Missed-Call Text-Back, lead generation, ads management, social branding, and referral systems."
+      description="Convert clicks into buyers with WhatsApp Auto-Reply at Rs 999, missed-call text-back, Meta & Google Ads management, and referral engines."
       eyebrow="Selling and Conversion"
       heroHeading="Reply in seconds and turn inquiries into paying buyers."
       heroSubline={

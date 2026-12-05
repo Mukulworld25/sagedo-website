@@ -131,11 +131,18 @@ export default function Partnerships() {
   return (
     <div className="min-h-screen bg-[#030303] text-white">
       <Helmet>
-        <title>Partnerships · SAGEDO | Empaneled Partner Network</title>
-        <meta 
-          name="description" 
-          content="Partner with SAGEDO. For CAs, Lawyers, HR firms, and Agencies looking to offer verified digital infrastructure to their clients under compliant partner rates." 
+        <title>Empaneled Partner Network | CAs &amp; Agencies | SAGEDO</title>
+        <meta
+          name="description"
+          content="Partner with SAGEDO for CAs, lawyers, HR firms, and agencies offering verified websites, GST digital setups, and CRM infrastructure to clients."
         />
+        <link rel="canonical" href="https://sagedo.in/partnerships" />
+        <meta property="og:title" content="Empaneled Partner Network | CAs & Agencies | SAGEDO" />
+        <meta property="og:description" content="Partner with SAGEDO for CAs, lawyers, HR firms, and agencies offering verified websites, GST digital setups, and CRM infrastructure to clients." />
+        <meta property="og:url" content="https://sagedo.in/partnerships" />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content="Empaneled Partner Network | CAs & Agencies | SAGEDO" />
+        <meta name="twitter:description" content="Partner with SAGEDO for CAs, lawyers, HR firms, and agencies offering verified websites, GST digital setups, and CRM infrastructure to clients." />
       </Helmet>
 
       {/* HEADER SECTION */}
