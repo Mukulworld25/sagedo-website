@@ -8,7 +8,7 @@ import { CONTACT } from "../shared/contact.js";
 import { sendOrderConfirmationEmail, sendPaymentSuccessEmail, sendOrderDeliveredEmail, sendAccountDeletionEmail, sendContactEmail, sendWelcomeEmail, sendPasswordResetEmail, sendAdminTelegramAlert, notifyAdmins, escapeHtml } from "./email.js";
 import { BrunoBrain } from "./bruno.js";
 import { insertContactMessageSchema } from "../shared/schema.js";
-import { getPricingPackage, calculateDueToday, normalizePaymentPlan } from "../shared/pricing.js";
+import { getPricingPackage, calculateDueToday, normalizePaymentPlan, validateOrderSubmissionPrice } from "../shared/pricing.js";
 import passport from 'passport';
 import PDFDocument from 'pdfkit';
 import multer from "multer";
@@ -673,8 +673,18 @@ export async function registerRoutes(app: Express): Promise<void> {
         }
       }
 
-      const normalizedPlan = secureIsFree ? 'full' : normalizePaymentPlan(officialPrice, paymentPlan);
-      const dueToday = secureIsFree ? 0 : calculateDueToday(officialPrice, normalizedPlan);
+      const priceValidation = !secureIsFree && canonicalPkg
+        ? validateOrderSubmissionPrice(canonicalPkg, req.body)
+        : null;
+      if (priceValidation && !priceValidation.valid) {
+        return res.status(400).json({ message: priceValidation.message || "Invalid order amount or payment plan" });
+      }
+      const normalizedPlan = secureIsFree
+        ? 'full'
+        : (priceValidation?.normalizedPlan ?? normalizePaymentPlan(officialPrice, paymentPlan));
+      const dueToday = secureIsFree
+        ? 0
+        : (priceValidation?.dueToday ?? calculateDueToday(officialPrice, normalizedPlan));
 
       const order = await storage.createOrder({
         userId,
