@@ -101,6 +101,20 @@ test("POST /api/orders creates exact-price orders for all 3 micro SKUs and rejec
       });
       assert.equal(res.status, 400, `Expected 400 rejection for ${JSON.stringify(tampered)}, got ${res.status}`);
     }
+
+    const partnerRes = await fetch(`${baseUrl}/api/contact`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        name: "Partner Test",
+        email: "partner@example.com",
+        subject: "Partner application: business support",
+        message: "Partner Type: business support\nCity: Mohali",
+      }),
+    });
+    const partnerJson: any = await partnerRes.json();
+    assert.equal(partnerRes.status, 200);
+    assert.equal(partnerJson.subject, "Partner application: business support");
   } finally {
     server.close();
   }

@@ -83,19 +83,19 @@ export default function Navigation() {
         {/* Subtle accent highlight line at top */}
         <div className="absolute top-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-primary/40 to-transparent" />
 
-        <div className="max-w-[1440px] mx-auto px-3 sm:px-5 h-full">
-          <div className="flex items-center justify-between gap-2 h-16">
+        <div className="max-w-[1440px] mx-auto px-2.5 sm:px-4 h-full">
+          <div className="flex items-center justify-between gap-1.5 h-16">
             {/* Logo */}
             <Link href="/" className="flex items-center gap-1.5 group min-h-[44px] py-1 shrink-0">
               <div className="relative">
-                <span className="text-xl lg:text-2xl font-black tracking-tight">
+                <span className="text-xl font-black tracking-tight">
                   <span className="bg-gradient-to-r from-neutral-100 via-primary to-neutral-200 bg-clip-text text-transparent bg-[length:200%_auto] animate-shimmer">
                     SAGE
                   </span>
                   <span className="text-foreground">DO</span>
                 </span>
               </div>
-              <span className="text-[10px] text-muted-foreground font-semibold tracking-wider hidden sm:inline-block opacity-80 px-1.5 py-0.5 rounded bg-neutral-900 border border-neutral-800">
+              <span className="text-[10px] text-muted-foreground font-semibold tracking-wider hidden 2xl:inline-block opacity-80 px-1.5 py-0.5 rounded bg-neutral-900 border border-neutral-800">
                 AI
               </span>
             </Link>
@@ -108,7 +108,7 @@ export default function Navigation() {
                   <Link key={link.href} href={link.href}>
                     <div
                       data-testid={`nav-${link.label.toLowerCase().replace(/\s+/g, '-')}`}
-                      className={`group relative text-[11px] font-medium px-2 py-1.5 rounded-lg transition-colors duration-200 cursor-pointer select-none whitespace-nowrap ${
+                      className={`group relative text-[11px] font-medium px-1.5 2xl:px-2.5 py-1.5 rounded-lg transition-colors duration-200 cursor-pointer select-none whitespace-nowrap ${
                         isActive
                           ? "text-white bg-neutral-800/90 border border-neutral-700/60 font-semibold"
                           : "text-neutral-300 hover:text-white hover:bg-white/[0.06]"
@@ -127,15 +127,15 @@ export default function Navigation() {
             </div>
 
             {/* Desktop Right-Side Actions & Primary CTA */}
-            <div className="hidden xl:flex items-center gap-2 shrink-0">
+            <div className="hidden xl:flex items-center gap-1.5 shrink-0">
               <Link href="/share-your-experience">
                 <button
                   type="button"
                   data-testid="button-nav-feedback"
                   title="Share your review or tell us why you didn't buy"
-                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-neutral-900/90 border border-neutral-800 hover:border-amber-500/40 text-neutral-300 hover:text-amber-400 text-[11px] font-semibold transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1 px-2 py-1.5 rounded-full bg-neutral-900/90 border border-neutral-800 hover:border-amber-500/40 text-neutral-300 hover:text-amber-400 text-[11px] font-semibold transition-colors cursor-pointer whitespace-nowrap"
                 >
-                  <MessageSquare className="w-3.5 h-3.5 text-amber-500" />
+                  <MessageSquare className="w-3.5 h-3.5 text-amber-500 shrink-0" />
                   <span>Feedback</span>
                 </button>
               </Link>
@@ -151,9 +151,9 @@ export default function Navigation() {
                   size="sm"
                   variant="whatsapp"
                   data-testid="button-signup"
-                  className="rounded-full px-3 py-1 h-8 bg-[#25D366] hover:bg-[#20ba5a] text-white font-semibold text-[11px] border border-[#25D366]/40 cursor-pointer"
+                  className="rounded-full px-2.5 py-1 h-8 bg-[#25D366] hover:bg-[#20ba5a] text-white font-semibold text-[11px] border border-[#25D366]/40 cursor-pointer whitespace-nowrap"
                 >
-                  <WhatsAppIcon className="w-3.5 h-3.5 mr-1" />
+                  <WhatsAppIcon className="w-3.5 h-3.5 mr-1 shrink-0" />
                   <span>WhatsApp</span>
                 </Button>
               </a>
@@ -162,10 +162,10 @@ export default function Navigation() {
                 <Button
                   size="sm"
                   data-testid="nav-primary-cta"
-                  className="rounded-full px-3.5 py-1 h-8 bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-500 hover:to-rose-500 text-white font-bold text-[11px] whitespace-nowrap cursor-pointer"
+                  className="rounded-full px-2.5 2xl:px-3.5 py-1 h-8 bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-500 hover:to-rose-500 text-white font-bold text-[11px] whitespace-nowrap cursor-pointer"
                 >
                   <span>Fix my SEO, from Rs 499</span>
-                  <ArrowRight className="w-3 h-3 ml-1" />
+                  <ArrowRight className="w-3 h-3 ml-1 hidden 2xl:inline-block" />
                 </Button>
               </Link>
 

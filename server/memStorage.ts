@@ -247,7 +247,16 @@ export class MemStorage implements IStorage {
     async incrementServiceClick(serviceId: string): Promise<void> { }
     async createFeedback(feedback: InsertFeedback): Promise<Feedback> { throw new Error('Not impl'); }
     async getAllFeedbacks(): Promise<Feedback[]> { return []; }
-    async createContactMessage(message: InsertContactMessage): Promise<ContactMessage> { throw new Error('Not impl'); }
+    async createContactMessage(message: InsertContactMessage): Promise<ContactMessage> {
+        const record: ContactMessage = {
+            ...message,
+            id: uuidv4(),
+            status: 'new',
+            createdAt: new Date(),
+        };
+        this.contactMessages.push(record);
+        return record;
+    }
 
     // Order Activity
     async createOrderActivity(activity: InsertOrderActivity): Promise<OrderActivity> {
