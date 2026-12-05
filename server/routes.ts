@@ -1691,11 +1691,6 @@ export async function registerRoutes(app: Express): Promise<void> {
   // =======================
   // BRUNO AI CHAT
   // =======================
-  app.get('/api/bruno-health', async (_req, res) => {
-    const health = await BrunoBrain.probeHealth();
-    res.status(200).json(health);
-  });
-
   const handleBrunoPost = async (req: any, res: any) => {
     try {
       const { message, personality } = req.body || {};
