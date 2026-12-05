@@ -64,6 +64,39 @@ const ChatWidget = React.lazy(() => import("@/components/ChatWidget"));
 const OnboardingSurvey = React.lazy(() => import("@/components/OnboardingSurvey"));
 const ExitIntentPopup = React.lazy(() => import("@/components/ExitIntentPopup"));
 
+function DeferredBrunoMount() {
+  const [shouldLoad, setShouldLoad] = React.useState(false);
+
+  React.useEffect(() => {
+    try {
+      if (sessionStorage.getItem("sagedo_bruno_popup_dismissed") === "1") {
+        return;
+      }
+    } catch {}
+
+    const enable = () => setShouldLoad(true);
+    window.addEventListener("scroll", enable, { passive: true, once: true });
+    window.addEventListener("pointerdown", enable, { passive: true, once: true });
+    window.addEventListener("keydown", enable, { passive: true, once: true });
+    const timer = window.setTimeout(enable, 4500);
+
+    return () => {
+      window.removeEventListener("scroll", enable);
+      window.removeEventListener("pointerdown", enable);
+      window.removeEventListener("keydown", enable);
+      window.clearTimeout(timer);
+    };
+  }, []);
+
+  if (!shouldLoad) return null;
+
+  return (
+    <Suspense fallback={null}>
+      <ChatWidget />
+    </Suspense>
+  );
+}
+
 import Navigation from "@/components/Navigation";
 import Footer from "@/components/Footer";
 import CookieConsent from "@/components/CookieConsent";
@@ -164,9 +197,9 @@ function Router() {
         </div>
       </Suspense>
       <CookieConsent />
+      <DeferredBrunoMount />
       <Suspense fallback={null}>
         <OnboardingSurvey />
-        <ChatWidget />
         <ExitIntentPopup />
       </Suspense>
     </>

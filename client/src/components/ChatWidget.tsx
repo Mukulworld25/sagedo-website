@@ -1,460 +1,601 @@
-import { useState, useRef, useEffect } from "react";
-import { MessageCircle, X, Send, Bot, User, ArrowRight, MessageSquare, ExternalLink } from "lucide-react";
+import React, { useState, useRef, useEffect } from "react";
+import { X, Send, CheckCircle2, ShieldCheck, Loader2 } from "lucide-react";
 import { WhatsAppIcon } from "@/components/icons/PlatformIcons";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
+import { CONTACT } from "@shared/contact";
 import { Link } from "wouter";
-import { faqs } from "@/data/faqs";
 
-interface Message {
-    id: string;
-    text: string;
-    sender: 'bot' | 'user';
-    options?: { label: string; action: string }[];
+const DISMISSED_KEY = "sagedo_bruno_popup_dismissed";
+const SHOWN_KEY = "sagedo_bruno_popup_shown";
+
+const INITIAL_QUICK_BUTTONS = [
+  "Get found on Google",
+  "Get more customers",
+  "Automate my replies",
+  "Something else",
+];
+
+interface ChatMessage {
+  id: string;
+  sender: "bot" | "user";
+  text: string;
+  options?: string[];
+}
+
+interface LeadDraft {
+  name: string;
+  businessType: string;
+  city: string;
+  contact: string;
+  founderStage: "" | "First-time founder" | "Experienced founder";
+}
+
+function BrunoAvatar({ className = "w-10 h-10" }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 64 64"
+      className={className}
+      role="img"
+      aria-label="Bruno illustrated avatar"
+      fill="none"
+    >
+      <circle cx="32" cy="32" r="31" fill="#0F172A" stroke="#F59E0B" strokeWidth="2" />
+      <circle cx="32" cy="58" r="18" fill="#1E293B" />
+      <path d="M18 55c2-8 8-12 14-12s12 4 14 12" fill="#EF4444" opacity="0.9" />
+      <circle cx="32" cy="29" r="13" fill="#F4C7A1" />
+      <path d="M19 27c0-9 6-14 13-14s13 5 13 14c-2-5-7-7-13-7s-11 2-13 7z" fill="#1F2937" />
+      <rect x="22" y="25" width="8" height="6" rx="2.5" stroke="#0F172A" strokeWidth="1.8" fill="#FFF" fillOpacity="0.2" />
+      <rect x="34" y="25" width="8" height="6" rx="2.5" stroke="#0F172A" strokeWidth="1.8" fill="#FFF" fillOpacity="0.2" />
+      <line x1="30" y1="28" x2="34" y2="28" stroke="#0F172A" strokeWidth="1.8" />
+      <circle cx="26" cy="28" r="1.4" fill="#0F172A" />
+      <circle cx="38" cy="28" r="1.4" fill="#0F172A" />
+      <path d="M27 35c2 2 8 2 10 0" stroke="#7C2D12" strokeWidth="1.8" strokeLinecap="round" />
+      <path d="M18 29v5a3 3 0 0 0 3 3h1" stroke="#F59E0B" strokeWidth="2" strokeLinecap="round" />
+      <circle cx="52" cy="14" r="5" fill="#10B981" stroke="#0F172A" strokeWidth="2" />
+    </svg>
+  );
+}
+
+function extractLeadClues(text: string, prev: LeadDraft): LeadDraft {
+  const next = { ...prev };
+  const emailMatch = text.match(/[^\s@]+@[^\s@]+\.[^\s@]+/);
+  const urlMatch = text.match(/(?:https?:\/\/)?(?:www\.)?[a-z0-9-]+\.(?:in|com|co|org|io|net|ai)(?:\/\S*)?/i);
+  const phoneMatch = text.match(/(?:\+?91[\s-]?)?[6-9]\d{9}\b/);
+
+  if (!next.contact && (phoneMatch || emailMatch || urlMatch)) {
+    next.contact = (phoneMatch?.[0] || emailMatch?.[0] || urlMatch?.[0] || "").trim();
+  }
+
+  const nameMatch = text.match(/(?:my name is|i am|this is)\s+([a-zA-Z][a-zA-Z\s]{1,35})/i);
+  if (nameMatch && !next.name) {
+    next.name = nameMatch[1].trim().replace(/[.,!?]+$/, "");
+  }
+
+  const cityMatch = text.match(/(?:from|in|city is|based in)\s+([a-zA-Z][a-zA-Z\s]{1,28})/i);
+  if (cityMatch && !next.city) {
+    next.city = cityMatch[1].trim().replace(/[.,!?]+$/, "");
+  }
+
+  if (/first[\s-]*time|new founder|just starting/i.test(text)) {
+    next.founderStage = "First-time founder";
+  } else if (/experienced|years|already run|running/i.test(text)) {
+    next.founderStage = "Experienced founder";
+  }
+
+  const bizMatch = text.match(/(?:i run a|we are a|our business is|clinic|shop|factory|restaurant|agency|store|institute|salon|studio|consultant|exporter|wholesaler)[a-z\s]{0,25}/i);
+  if (bizMatch && !next.businessType) {
+    next.businessType = bizMatch[0].trim();
+  }
+
+  return next;
 }
 
 export default function ChatWidget() {
-    const [isOpen, setIsOpen] = useState(false);
-    const [inputText, setInputText] = useState("");
-    const [fallbackCount, setFallbackCount] = useState(0);
-    const [messages, setMessages] = useState<Message[]>([
-        {
-            id: 'welcome',
-            text: "Namaste! I'm Bruno, Chief of Staff at SAGEDO. How can I assist your business systems today?",
-            sender: 'bot',
-            options: [
-                { label: "Check Pricing", action: "pricing" },
-                { label: "Turnkey Combos", action: "combos" },
-                { label: "Book a Call", action: "book_call" },
-                { label: "Talk to Mukul", action: "human" }
-            ]
+  const [isDismissed, setIsDismissed] = useState<boolean>(() => {
+    try {
+      return sessionStorage.getItem(DISMISSED_KEY) === "1";
+    } catch {
+      return false;
+    }
+  });
+  const [isOpen, setIsOpen] = useState(false);
+  const [inputText, setInputText] = useState("");
+  const [isTyping, setIsTyping] = useState(false);
+  const [showLeadForm, setShowLeadForm] = useState(false);
+  const [leadConsent, setLeadConsent] = useState(false);
+  const [leadSubmitting, setLeadSubmitting] = useState(false);
+  const [leadSaved, setLeadSaved] = useState(false);
+  const [leadError, setLeadError] = useState("");
+  const [selectedTopic, setSelectedTopic] = useState("General inquiry");
+  const [leadDraft, setLeadDraft] = useState<LeadDraft>({
+    name: "",
+    businessType: "",
+    city: "",
+    contact: "",
+    founderStage: "",
+  });
+
+  const [messages, setMessages] = useState<ChatMessage[]>([
+    {
+      id: "welcome",
+      sender: "bot",
+      text: "Hi! I am Bruno from SAGEDO. Tell me what you want to work on first, and I will give you clear steps in plain English.",
+      options: INITIAL_QUICK_BUTTONS,
+    },
+  ]);
+
+  const messagesEndRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  // Pop up smoothly once per session when visitor scrolls past hero
+  useEffect(() => {
+    if (isDismissed) return;
+
+    const triggerAfterHero = () => {
+      try {
+        if (sessionStorage.getItem(DISMISSED_KEY) === "1") {
+          setIsDismissed(true);
+          return;
         }
-    ]);
-    const messagesEndRef = useRef<HTMLDivElement>(null);
-    const inputRef = useRef<HTMLInputElement>(null);
+        if (sessionStorage.getItem(SHOWN_KEY) === "1") return;
+      } catch {}
 
-    useEffect(() => {
-        if (messagesEndRef.current) {
-            messagesEndRef.current.scrollIntoView({ behavior: "smooth" });
-        }
-    }, [messages]);
+      const hero = document.querySelector("section");
+      const heroBottom = hero ? hero.getBoundingClientRect().bottom : 9999;
+      const scrolledPast =
+        window.scrollY >= Math.max(420, Math.round(window.innerHeight * 0.6)) ||
+        (window.scrollY > 150 && heroBottom <= 140);
 
-    useEffect(() => {
-        if (isOpen && inputRef.current) {
-            inputRef.current.focus();
-        }
-    }, [isOpen]);
-
-    const [isTyping, setIsTyping] = useState(false);
-
-    const handleSendMessage = async () => {
-        if (!inputText.trim() || isTyping) return;
-
-        // Add user message
-        const userMsg: Message = {
-            id: Date.now().toString(),
-            text: inputText,
-            sender: 'user'
-        };
-
-        setMessages(prev => [...prev, userMsg]);
-        setInputText("");
-        setIsTyping(true);
-
+      if (scrolledPast) {
         try {
-            // Call Bruno AI API
-            const response = await fetch('/api/bruno/chat', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ message: userMsg.text }),
-                credentials: 'include'
-            });
-
-            const data = await response.json();
-
-            const botResponse: Message = {
-                id: (Date.now() + 1).toString(),
-                text: data.text || "I'm having trouble thinking right now! 🙈",
-                sender: 'bot',
-                options: data.options?.map((opt: string) => ({ label: opt, action: opt.toLowerCase().replace(/\s+/g, '_') }))
-            };
-
-            setMessages(prev => [...prev, botResponse]);
-        } catch (error) {
-            console.error('Bruno API error:', error);
-            // Fallback to local logic if API fails
-            const fallbackResponse = findAnswer(userMsg.text);
-            setMessages(prev => [...prev, fallbackResponse]);
-        } finally {
-            setIsTyping(false);
-        }
+          sessionStorage.setItem(SHOWN_KEY, "1");
+        } catch {}
+        setIsOpen(true);
+      }
     };
 
-    const handleOptionClick = (action: string) => {
-        // Add user selection as message
-        const label = messages[messages.length - 1].options?.find(o => o.action === action)?.label || action;
-        const userMsg: Message = {
-            id: Date.now().toString(),
-            text: label,
-            sender: 'user'
-        };
-        setMessages(prev => [...prev, userMsg]);
+    window.addEventListener("scroll", triggerAfterHero, { passive: true });
+    triggerAfterHero();
+    return () => window.removeEventListener("scroll", triggerAfterHero);
+  }, [isDismissed]);
 
-        setTimeout(() => {
-            let response: Message;
+  useEffect(() => {
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [messages, showLeadForm, leadSaved]);
 
-            if (action === 'human') {
-                window.open("https://wa.me/916284925684", "_blank");
-                response = {
-                    id: Date.now().toString(),
-                    text: "I've opened WhatsApp for you! Use it to chat directly with our human team. We usually reply within 2 hours.",
-                    sender: 'bot'
-                };
-                setFallbackCount(0); // Reset on success
-            } else {
-                // Search by ID/Category matching the action
-                const faq = faqs.find(f => f.id === action || f.category === action);
+  useEffect(() => {
+    if (isOpen && !showLeadForm) {
+      inputRef.current?.focus();
+    }
+  }, [isOpen, showLeadForm]);
 
-                if (faq) {
-                    response = {
-                        id: Date.now().toString(),
-                        text: faq.answer,
-                        sender: 'bot',
-                        options: [
-                            { label: "Ask another question", action: "reset" },
-                            { label: "Place Order", action: "start_order" } // New CTA
-                        ]
-                    };
-                    setFallbackCount(0); // Reset on success
-                } else if (action === 'start_order') {
-                    // Simple redirection for now, or instructions
-                    window.location.href = '/orders'; // Direct navigation
-                    response = {
-                        id: Date.now().toString(),
-                        text: "Great! Taking you to the order page now...",
-                        sender: 'bot'
-                    };
-                } else if (action === 'book_call') {
-                    window.location.href = '/book-call';
-                    response = {
-                        id: Date.now().toString(),
-                        text: "Opening our Founder Intake Terminal for you to schedule your scoping call...",
-                        sender: 'bot'
-                    };
-                } else if (action === 'combos') {
-                    window.location.href = '/services';
-                    response = {
-                        id: Date.now().toString(),
-                        text: "Opening our Modular Services, Combos & Partner Rails catalog...",
-                        sender: 'bot'
-                    };
-                } else if (action === 'wall_of_fame') {
-                    window.location.href = '/wall-of-fame';
-                    response = {
-                        id: Date.now().toString(),
-                        text: "Opening the Wall of Fame for you to inspect authentic receipts, case studies, and voice notes...",
-                        sender: 'bot'
-                    };
-                } else if (action === 'services') {
-                    window.location.href = '/services';
-                    response = {
-                        id: Date.now().toString(),
-                        text: "Opening our Services page for you...",
-                        sender: 'bot'
-                    };
-                } else if (action === 'trending') {
-                    // Specific handling for trending to ensure it looks good
-                    const trendingFaq = faqs.find(f => f.id === 'trending');
-                    response = {
-                        id: Date.now().toString(),
-                        text: trendingFaq ? trendingFaq.answer : "Check out our top services on the Services page!",
-                        sender: 'bot',
-                        options: [
-                            { label: "Pricing?", action: "pricing" },
-                            { label: "Start an Order", action: "start_order" }
-                        ]
-                    };
-                    setFallbackCount(0);
-                } else {
-                    // Try to find by keyword from the action name itself
-                    response = findAnswer(translateActionToKeyword(action));
-                }
-            }
-            setMessages(prev => [...prev, response]);
-        }, 550);
-    };
+  const handleDismissNotNow = () => {
+    try {
+      sessionStorage.setItem(DISMISSED_KEY, "1");
+    } catch {}
+    setIsOpen(false);
+    setIsDismissed(true);
+  };
 
-    const translateActionToKeyword = (action: string) => {
-        if (action === 'services') return 'services';
-        if (action === 'pricing') return 'price';
-        return action;
+  const buildFollowUpChips = (draft: LeadDraft): string[] => {
+    const chips: string[] = [];
+    if (!draft.founderStage) {
+      chips.push("First-time founder", "Experienced founder");
+    }
+    chips.push("Save details for human reply");
+    return chips;
+  };
+
+  const sendMessageToBruno = async (rawText: string) => {
+    const trimmed = rawText.trim();
+    if (!trimmed || isTyping) return;
+
+    if (trimmed === "Save details for human reply") {
+      setShowLeadForm(true);
+      return;
     }
 
-    const findAnswer = (query: string): Message => {
-        const lowerQuery = query.toLowerCase();
+    if (INITIAL_QUICK_BUTTONS.includes(trimmed)) {
+      setSelectedTopic(trimmed);
+    }
 
-        // 1. Pricing / Cost Queries
-        if (lowerQuery.includes('price') || lowerQuery.includes('pricing') || lowerQuery.includes('cost') || lowerQuery.includes('rate') || lowerQuery.includes('fee') || lowerQuery.includes('how much')) {
-            return {
-                id: Date.now().toString(),
-                text: "Here is our verified commercial pricing:\n\n• Websites: From ₹10,000 (SMB LaunchPad ₹15,000 / ₹35,000 / ₹50,000)\n• Custom CRM: From ₹30,000 (Sovereign Revenue Engine™ ₹1,50,000+)\n• Local SEO & GEO: ₹3,999 (Standalone GBP ₹2,999)\n• WhatsApp Automation Bot: ₹8,000\n• Smart Combos: From ₹2,999\n\nAll backed by our 48-Hour Functional Prototype Guarantee (90% Money-Back SLA).",
-                sender: 'bot',
-                options: [
-                    { label: "View Services Catalog", action: "services" },
-                    { label: "Book Scoping Call", action: "book_call" },
-                    { label: "Chat on WhatsApp", action: "human" }
-                ]
-            };
-        }
+    const updatedDraft = extractLeadClues(trimmed, leadDraft);
+    setLeadDraft(updatedDraft);
 
-        // 2. Website Queries
-        if (lowerQuery.includes('website') || lowerQuery.includes('web design') || lowerQuery.includes('landing page')) {
-            return {
-                id: Date.now().toString(),
-                text: "We engineer high-converting websites on React/TypeScript that are fast by design:\n\n• Standalone Website: ₹10,000 (5-page lead capture & WhatsApp API)\n• SMB LaunchPad Starter: ₹15,000 | Growth: ₹35,000 | Scale: ₹50,000\n• Enterprise Presence Engine: ₹45,000 (Full bespoke stack, quoter & CMS)\n\nZero WordPress bloat. Zero monthly plugin fees. Functional prototype in 48 hours.",
-                sender: 'bot',
-                options: [
-                    { label: "View Website Details", action: "services" },
-                    { label: "Book Scoping Call", action: "book_call" },
-                    { label: "Ask on WhatsApp", action: "human" }
-                ]
-            };
-        }
-
-        // 3. CRM Queries
-        if (lowerQuery.includes('crm') || lowerQuery.includes('pipeline') || lowerQuery.includes('lead') || lowerQuery.includes('sales system')) {
-            return {
-                id: Date.now().toString(),
-                text: "Our Custom CRMs replace expensive SaaS licenses:\n\n• Standalone Custom CRM: ₹30,000 (Lead capture, kanban pipeline, zero per-seat tax)\n• SMB LaunchPad Scale: ₹50,000 (Sales Dashboard + Mini CRM + 3mo SEO/Support)\n• Sovereign Revenue Engine™: ₹1,50,000 (Multi-branch RBAC, WhatsApp routing & Tally Bridge)\n\nZero per-seat software tax. Unlimited users forever. You own the code.",
-                sender: 'bot',
-                options: [
-                    { label: "Explore CRM Systems", action: "services" },
-                    { label: "Book Scoping Call", action: "book_call" },
-                    { label: "Ask on WhatsApp", action: "human" }
-                ]
-            };
-        }
-
-        // 4. Local SEO / GEO / Google Maps
-        if (lowerQuery.includes('seo') || lowerQuery.includes('maps') || lowerQuery.includes('geo') || lowerQuery.includes('ranking') || lowerQuery.includes('google business')) {
-            return {
-                id: Date.now().toString(),
-                text: "Google Business Profile & SEO / GEO / AEO (₹3,999 | Standalone GBP ₹2,999):\n\n• 100% Google Business Profile setup & verification\n• Google Maps 3-Pack local ranking optimization\n• robots.txt, sitemap, Search Console & Schema markup\n• llms.txt AI crawler indexing for ChatGPT & Perplexity discovery.",
-                sender: 'bot',
-                options: [
-                    { label: "Explore SEO Solutions", action: "services" },
-                    { label: "Book Scoping Call", action: "book_call" },
-                    { label: "Ask on WhatsApp", action: "human" }
-                ]
-            };
-        }
-
-        // 5. WhatsApp Automation Bot
-        if (lowerQuery.includes('whatsapp') || lowerQuery.includes('bot') || lowerQuery.includes('auto reply') || lowerQuery.includes('chat bot')) {
-            return {
-                id: Date.now().toString(),
-                text: "Official WhatsApp Cloud API Automation Bots (₹8,000):\n\n• Sub-45s automated buyer qualification\n• Multi-step conversational sales flows\n• Automatic human handoff & CRM webhook sync\n• Auto follow-up triggers for abandoned leads.",
-                sender: 'bot',
-                options: [
-                    { label: "Explore WhatsApp Bots", action: "services" },
-                    { label: "Book Scoping Call", action: "book_call" },
-                    { label: "Chat with Mukul", action: "human" }
-                ]
-            };
-        }
-
-        // 6. Turnkey Combos
-        if (lowerQuery.includes('combo') || lowerQuery.includes('bundle') || lowerQuery.includes('package') || lowerQuery.includes('all in one')) {
-            return {
-                id: Date.now().toString(),
-                text: "Turnkey Smart Combos ready to deploy:\n\n• Brand Starter: ₹2,999 (Logo + Colors + Business Email)\n• Legal Foundation: ₹3,999 (GST + MSME + Trademark)\n• Sales Machine: ₹12,999 (CRM + WhatsApp Bot)\n• Google Presence: ₹16,999 (Website + SEO + GBP)\n• Complete Launchpad: ₹19,999 (Website + CRM + Bot + SEO)\n• Revenue Command Center: ₹59,999 (Full CRM + Tally Bridge)\n• Enterprise Sovereign Suite: ₹1,49,999 (Full Stack + VPS + SLA).",
-                sender: 'bot',
-                options: [
-                    { label: "Explore Combos (Track 3)", action: "combos" },
-                    { label: "Book Scoping Call", action: "book_call" },
-                    { label: "Ask on WhatsApp", action: "human" }
-                ]
-            };
-        }
-
-        // 7. Guarantee / SLA / Money Back
-        if (lowerQuery.includes('guarantee') || lowerQuery.includes('sla') || lowerQuery.includes('refund') || lowerQuery.includes('trust') || lowerQuery.includes('money back')) {
-            return {
-                id: Date.now().toString(),
-                text: "Our 90% Money-Back SLA Guarantee:\n\nEvery build includes an agreed 48-Hour Functional Prototype milestone. If we fail to deliver a live working prototype on your schedule, 90% of your advance fee is refunded immediately.\n\nZero excuses. Zero lock-in. 10% covers raw third-party Cloud API costs.",
-                sender: 'bot',
-                options: [
-                    { label: "View Wall of Fame", action: "wall_of_fame" },
-                    { label: "Book Scoping Call", action: "book_call" },
-                    { label: "Chat with Mukul", action: "human" }
-                ]
-            };
-        }
-
-        // 8. Founder / Mukul / Team
-        if (lowerQuery.includes('founder') || lowerQuery.includes('mukul') || lowerQuery.includes('who are you') || lowerQuery.includes('who made') || lowerQuery.includes('team')) {
-            return {
-                id: Date.now().toString(),
-                text: "SAGEDO was founded by Mukul Dhiman, an ex-aerospace engineer headquartered at SCO-38, Mohali City Centre (Chandigarh Tricity).\n\nWe build sovereign digital infrastructure for Indian MSMEs: websites, custom CRMs, and ERP bridges that you own outright forever with zero monthly software taxes.",
-                sender: 'bot',
-                options: [
-                    { label: "Inspect Wall of Fame", action: "wall_of_fame" },
-                    { label: "Book Scoping Call", action: "book_call" },
-                    { label: "Direct WhatsApp", action: "human" }
-                ]
-            };
-        }
-
-        // Default Intelligent Fallback with deep-links
-        return {
-            id: Date.now().toString(),
-            text: "I can guide you through any SAGEDO system:\n\n1. Fixed-price SMB systems & Enterprise suites\n2. Turnkey Combos (from ₹2,999)\n3. 48-Hour Prototype Guarantee (90% Money-Back SLA)\n\nWhat would you like to explore?",
-            sender: 'bot',
-            options: [
-                { label: "View Services Catalog", action: "services" },
-                { label: "Turnkey Combos", action: "combos" },
-                { label: "Book Scoping Call", action: "book_call" },
-                { label: "Chat on WhatsApp", action: "human" }
-            ]
-        };
+    const userMsg: ChatMessage = {
+      id: `${Date.now()}_u`,
+      sender: "user",
+      text: trimmed,
     };
+    setMessages((prev) => [...prev, userMsg]);
+    setInputText("");
+    setIsTyping(true);
 
-    return (
-        <>
-            {/* Toggle Button with Official Circular Brand Logo */}
-            <button
-                data-testid="chat-widget-fab"
-                onClick={() => setIsOpen(!isOpen)}
-                aria-label="Open Bruno Chat Assistant"
-                className={`fixed bottom-6 right-6 z-50 flex items-center justify-center w-14 h-14 rounded-full transition-all duration-300 hover:scale-105 active:scale-95 cursor-pointer shadow-[0_10px_30px_rgba(0,0,0,0.8)] ${
-                    isOpen 
-                        ? "bg-neutral-900 border border-white/20 rotate-90" 
-                        : "bg-neutral-950 border border-amber-500/50 hover:border-amber-400"
-                }`}
-            >
-                {isOpen ? (
-                    <X className="w-6 h-6 text-white" />
-                ) : (
-                    <div className="w-full h-full rounded-full p-2 flex items-center justify-center overflow-hidden">
-                        <img
-                            src="/sagedo_logo_final_circle.webp"
-                            alt="SAGEDO Bruno"
-                            className="w-full h-full object-contain"
-                        />
-                    </div>
+    try {
+      const response = await fetch("/api/bruno", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message: trimmed }),
+        credentials: "include",
+      });
+      const data = await response.json().catch(() => ({}));
+      let replyText: string =
+        typeof data?.text === "string" && data.text.trim()
+          ? data.text.replace(/\u2014/g, "-").trim()
+          : "I can help with getting found on Google, capturing customers, or setting up quick replies.";
+
+      if (!/what else do you need\??/i.test(replyText)) {
+        const missingHint = !updatedDraft.businessType
+          ? "What kind of business do you run, and what else do you need?"
+          : !updatedDraft.city
+            ? "Which city are you in, and what else do you need?"
+            : !updatedDraft.contact
+              ? "Feel free to share your website or email if you want tailored notes. What else do you need?"
+              : !updatedDraft.founderStage
+                ? "Are you a first-time founder or experienced business owner, and what else do you need?"
+                : "What else do you need?";
+        replyText = `${replyText}\n\n${missingHint}`;
+      }
+
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: `${Date.now()}_b`,
+          sender: "bot",
+          text: replyText,
+          options: buildFollowUpChips(updatedDraft),
+        },
+      ]);
+    } catch {
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: `${Date.now()}_b`,
+          sender: "bot",
+          text: `We help with Google visibility (from Rs 499), WhatsApp auto-replies (Rs 999), and full visibility fixes (Rs 1,500). A real person is also ready on WhatsApp at ${CONTACT.phone}. What else do you need?`,
+          options: buildFollowUpChips(updatedDraft),
+        },
+      ]);
+    } finally {
+      setIsTyping(false);
+    }
+  };
+
+  const handleLeadSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLeadError("");
+
+    if (!leadConsent) {
+      setLeadError("Please tick the consent box before sending your details.");
+      return;
+    }
+
+    const contactVal = leadDraft.contact.trim();
+    if (!leadDraft.name.trim() || !leadDraft.businessType.trim() || !leadDraft.city.trim() || !contactVal) {
+      setLeadError("Please fill in your name, business type, city, and email, website, or WhatsApp number.");
+      return;
+    }
+
+    const transcript = messages
+      .map((m) => `${m.sender === "user" ? "Visitor" : "Bruno"}: ${m.text}`)
+      .join("\n");
+
+    const isEmail = /\S+@\S+\.\S+/.test(contactVal);
+    const isPhone = /^[+]?[0-9\s-]{10,15}$/.test(contactVal);
+    const websiteVal = !isEmail && !isPhone ? contactVal : undefined;
+
+    setLeadSubmitting(true);
+    try {
+      const res = await fetch("/api/free-demo", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: leadDraft.name.trim(),
+          business_name: leadDraft.businessType.trim(),
+          city: leadDraft.city.trim(),
+          whatsapp: isPhone ? contactVal : "",
+          email: isEmail ? contactVal : undefined,
+          website: websiteVal,
+          interests: [
+            selectedTopic,
+            leadDraft.founderStage || "Founder stage unspecified",
+          ],
+          note: `Bruno Chat Lead\nFounder Stage: ${leadDraft.founderStage || "Unspecified"}\n\n${transcript}`,
+          consent: true,
+          utm_source: "bruno_popup",
+          referrer: typeof window !== "undefined" ? window.location.pathname : "/",
+        }),
+      });
+
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(body.message || "Could not save your inquiry right now.");
+      }
+
+      setLeadSaved(true);
+      setShowLeadForm(false);
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: `${Date.now()}_saved`,
+          sender: "bot",
+          text: `Saved cleanly. Our team now has your summary, and a real person will reply on WhatsApp at ${CONTACT.phone}. What else do you need?`,
+          options: INITIAL_QUICK_BUTTONS.slice(0, 3),
+        },
+      ]);
+    } catch (err: any) {
+      setLeadError(err?.message || "Failed to send details. Please try again.");
+    } finally {
+      setLeadSubmitting(false);
+    }
+  };
+
+  if (isDismissed) {
+    return null;
+  }
+
+  return (
+    <div className="fixed bottom-4 right-3 left-3 sm:left-auto sm:bottom-5 sm:right-5 z-50 pointer-events-none flex justify-end">
+      {!isOpen ? (
+        <button
+          type="button"
+          data-testid="chat-widget-fab"
+          onClick={() => setIsOpen(true)}
+          aria-label="Chat with Bruno"
+          className="pointer-events-auto flex items-center gap-2.5 pl-2 pr-4 py-2 min-h-[48px] rounded-full bg-neutral-950/95 border border-amber-500/50 hover:border-amber-400 text-white shadow-[0_10px_30px_rgba(0,0,0,0.75)] transition-transform duration-200 hover:scale-[1.03] cursor-pointer"
+        >
+          <BrunoAvatar className="w-8 h-8 shrink-0" />
+          <span className="text-xs font-bold tracking-wide">Ask Bruno</span>
+        </button>
+      ) : (
+        <Card
+          data-testid="bruno-popup"
+          className="pointer-events-auto w-full sm:w-[390px] max-h-[82vh] flex flex-col bg-[#0B0F17] text-white border border-amber-500/35 shadow-2xl rounded-2xl overflow-hidden animate-in fade-in slide-in-from-bottom-4 duration-300"
+        >
+          {/* Header */}
+          <div className="p-3.5 bg-neutral-950 border-b border-white/10 flex items-center justify-between gap-2 shrink-0">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <BrunoAvatar className="w-10 h-10 shrink-0" />
+              <div className="min-w-0">
+                <p className="font-bold text-sm text-white truncate">Bruno</p>
+                <p className="text-[11px] text-emerald-400 font-medium truncate">
+                  A real person will reply on WhatsApp
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-1 shrink-0">
+              <button
+                type="button"
+                data-testid="bruno-dismiss-not-now"
+                onClick={handleDismissNotNow}
+                className="px-2.5 py-1.5 min-h-[36px] rounded-lg text-xs font-semibold text-neutral-300 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+              >
+                Not now
+              </button>
+              <button
+                type="button"
+                aria-label="Minimize chat"
+                onClick={() => setIsOpen(false)}
+                className="p-1.5 min-w-[36px] min-h-[36px] flex items-center justify-center rounded-lg text-neutral-400 hover:text-white hover:bg-white/10 cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+          </div>
+
+          {/* Messages */}
+          <div className="flex-1 overflow-y-auto p-3.5 space-y-3 bg-[#080B12] min-h-[220px]">
+            {messages.map((msg) => (
+              <div
+                key={msg.id}
+                className={`flex flex-col ${msg.sender === "user" ? "items-end" : "items-start"}`}
+              >
+                <div
+                  className={`max-w-[88%] px-3.5 py-2.5 rounded-2xl text-xs sm:text-sm leading-relaxed whitespace-pre-line ${
+                    msg.sender === "user"
+                      ? "bg-red-600 text-white rounded-br-sm"
+                      : "bg-neutral-900 border border-white/10 text-neutral-100 rounded-bl-sm"
+                  }`}
+                >
+                  {msg.text}
+                </div>
+
+                {msg.sender === "bot" && msg.options && msg.options.length > 0 && (
+                  <div className="flex flex-wrap gap-1.5 mt-2 max-w-[95%]">
+                    {msg.options.map((opt) => (
+                      <button
+                        key={opt}
+                        type="button"
+                        onClick={() => void sendMessageToBruno(opt)}
+                        className="text-xs px-3 py-1.5 min-h-[36px] rounded-full bg-white/5 hover:bg-amber-500/20 border border-white/15 hover:border-amber-400/50 text-neutral-100 transition-colors cursor-pointer"
+                      >
+                        {opt}
+                      </button>
+                    ))}
+                  </div>
                 )}
-                {!isOpen && (
-                    <span className="absolute -top-1 -right-1 flex h-4 w-4">
-                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                        <span className="relative inline-flex rounded-full h-4 w-4 bg-emerald-500 text-[10px] text-white font-bold items-center justify-center shadow-sm">1</span>
-                    </span>
-                )}
-            </button>
+              </div>
+            ))}
 
-            {/* Chat Window */}
-            {isOpen && (
-                <Card className="fixed bottom-24 right-6 z-50 w-[calc(100vw-3rem)] sm:w-[380px] h-[500px] flex flex-col glass border-primary/20 shadow-2xl animate-in slide-in-from-bottom-10 fade-in duration-300 overflow-hidden rounded-2xl">
-                    {/* Header */}
-                    <div className="p-4 bg-gradient-to-r from-neutral-900 via-neutral-950 to-black border-b border-white/10 flex items-center justify-between text-white shadow-md">
-                        <div className="flex items-center gap-3">
-                            <div className="w-10 h-10 rounded-full overflow-hidden border border-amber-500/50 p-1 bg-black shrink-0 flex items-center justify-center">
-                                <img src="/sagedo_logo_final_circle.webp" alt="SAGEDO Bruno" className="w-full h-full object-contain filter drop-shadow-[0_0_6px_rgba(239,68,68,0.7)]" />
-                            </div>
-                            <div>
-                                <h3 className="font-bold text-sm text-white flex items-center gap-1.5">
-                                    <span>Bruno</span>
-                                    <span className="text-[10px] font-mono px-1.5 py-0.2 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30">Chief of Staff</span>
-                                </h3>
-                                <p className="text-[11px] text-neutral-400 flex items-center gap-1">
-                                    <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                                    Active · Sub-60s Answers
-                                </p>
-                            </div>
-                        </div>
-                        <button onClick={() => setIsOpen(false)} className="text-neutral-400 hover:text-white p-1 rounded-lg">
-                            <X className="w-4 h-4" />
-                        </button>
-                    </div>
-
-                    {/* Messages Area */}
-                    <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-background/50">
-                        {messages.map((msg) => (
-                            <div
-                                key={msg.id}
-                                className={`flex flex-col ${msg.sender === 'user' ? 'items-end' : 'items-start'}`}
-                            >
-                                <div
-                                    className={`max-w-[85%] p-3 rounded-2xl text-sm leading-relaxed ${msg.sender === 'user'
-                                        ? 'bg-primary text-primary-foreground rounded-br-none'
-                                        : 'bg-muted/80 backdrop-blur-md border border-white/10 text-foreground rounded-bl-none shadow-sm'
-                                        }`}
-                                >
-                                    {msg.text}
-                                </div>
-
-                                {/* Options Buttons */}
-                                {msg.sender === 'bot' && msg.options && (
-                                    <div className="flex flex-wrap gap-2 mt-2 max-w-[90%]">
-                                        {msg.options.map((opt) => (
-                                            <button
-                                                key={opt.action}
-                                                onClick={() => handleOptionClick(opt.action)}
-                                                className="text-xs bg-background/80 hover:bg-primary/10 border border-primary/20 hover:border-primary/50 text-foreground px-3 py-1.5 rounded-full transition-all duration-200"
-                                            >
-                                                {opt.label}
-                                            </button>
-                                        ))}
-                                    </div>
-                                )}
-                            </div>
-                        ))}
-                        {/* Typing Indicator */}
-                        {isTyping && (
-                            <div className="flex items-start">
-                                <div className="max-w-[85%] p-3 rounded-2xl text-sm bg-muted/80 backdrop-blur-md border border-white/10 rounded-bl-none">
-                                    <div className="flex gap-1">
-                                        <span className="w-2 h-2 bg-primary rounded-full animate-bounce" style={{ animationDelay: '0ms' }} />
-                                        <span className="w-2 h-2 bg-primary rounded-full animate-bounce" style={{ animationDelay: '150ms' }} />
-                                        <span className="w-2 h-2 bg-primary rounded-full animate-bounce" style={{ animationDelay: '300ms' }} />
-                                    </div>
-                                </div>
-                            </div>
-                        )}
-                        <div ref={messagesEndRef} />
-                    </div>
-
-                    {/* Input Area */}
-                    <div className="p-3 bg-background/80 backdrop-blur-lg border-t border-border/50">
-                        <div className="flex gap-2">
-                            <Input
-                                ref={inputRef}
-                                value={inputText}
-                                onChange={(e) => setInputText(e.target.value)}
-                                onKeyDown={(e) => e.key === "Enter" && handleSendMessage()}
-                                placeholder="Type a question..."
-                                className="glass-input bg-background/50 border-input/50 focus:border-primary/50"
-                            />
-                            <Button
-                                onClick={handleSendMessage}
-                                size="icon"
-                                className="bg-primary hover:bg-primary/90 shrink-0"
-                            >
-                                <Send className="w-4 h-4" />
-                            </Button>
-                        </div>
-                        <div className="mt-2 flex justify-center">
-                            <button
-                                onClick={() => handleOptionClick('human')}
-                                className="text-[10px] text-muted-foreground hover:text-[#25D366] flex items-center gap-1.5 transition-colors font-medium"
-                            >
-                                <MessageSquare className="w-3 h-3" />
-                                Talk to Human via WhatsApp
-                            </button>
-                        </div>
-                    </div>
-                </Card>
+            {isTyping && (
+              <div className="flex items-start">
+                <div className="px-3.5 py-2.5 rounded-2xl bg-neutral-900 border border-white/10 text-xs text-neutral-300">
+                  Bruno is writing...
+                </div>
+              </div>
             )}
-        </>
-    );
+
+            {/* Consent-first Lead Capture Form */}
+            {showLeadForm && !leadSaved && (
+              <form
+                onSubmit={handleLeadSubmit}
+                data-testid="bruno-lead-form"
+                className="p-3.5 rounded-xl bg-neutral-900/95 border border-amber-500/35 space-y-2.5 text-xs"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <p className="font-bold text-amber-300 flex items-center gap-1.5">
+                    <ShieldCheck className="w-4 h-4 shrink-0" />
+                    <span>Send details to SAGEDO team</span>
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setShowLeadForm(false)}
+                    className="text-neutral-400 hover:text-white text-[11px]"
+                  >
+                    Close
+                  </button>
+                </div>
+
+                <Input
+                  placeholder="Your name *"
+                  value={leadDraft.name}
+                  onChange={(e) => setLeadDraft((d) => ({ ...d, name: e.target.value }))}
+                  required
+                  data-testid="bruno-lead-name"
+                  className="h-9 bg-neutral-950 border-white/15 text-xs text-white"
+                />
+                <Input
+                  placeholder="Business type (e.g. dental clinic, shop, factory) *"
+                  value={leadDraft.businessType}
+                  onChange={(e) => setLeadDraft((d) => ({ ...d, businessType: e.target.value }))}
+                  required
+                  data-testid="bruno-lead-business"
+                  className="h-9 bg-neutral-950 border-white/15 text-xs text-white"
+                />
+                <div className="grid grid-cols-2 gap-2">
+                  <Input
+                    placeholder="City *"
+                    value={leadDraft.city}
+                    onChange={(e) => setLeadDraft((d) => ({ ...d, city: e.target.value }))}
+                    required
+                    data-testid="bruno-lead-city"
+                    className="h-9 bg-neutral-950 border-white/15 text-xs text-white"
+                  />
+                  <select
+                    value={leadDraft.founderStage}
+                    onChange={(e) =>
+                      setLeadDraft((d) => ({ ...d, founderStage: e.target.value as LeadDraft["founderStage"] }))
+                    }
+                    data-testid="bruno-lead-stage"
+                    aria-label="Founder experience"
+                    className="h-9 rounded-md border border-white/15 bg-neutral-950 px-2 text-xs text-white"
+                  >
+                    <option value="">Founder stage</option>
+                    <option value="First-time founder">First-time founder</option>
+                    <option value="Experienced founder">Experienced founder</option>
+                  </select>
+                </div>
+                <Input
+                  placeholder="Email, website URL, or WhatsApp *"
+                  value={leadDraft.contact}
+                  onChange={(e) => setLeadDraft((d) => ({ ...d, contact: e.target.value }))}
+                  required
+                  data-testid="bruno-lead-contact"
+                  className="h-9 bg-neutral-950 border-white/15 text-xs text-white"
+                />
+
+                <label className="flex items-start gap-2 cursor-pointer text-[11px] text-neutral-300 leading-snug pt-1">
+                  <input
+                    type="checkbox"
+                    checked={leadConsent}
+                    onChange={(e) => setLeadConsent(e.target.checked)}
+                    data-testid="bruno-lead-consent"
+                    className="mt-0.5 w-4 h-4 accent-emerald-500 shrink-0"
+                  />
+                  <span>
+                    I consent to saving my details and sending this chat summary to the SAGEDO team so a human can reply.{" "}
+                    <Link href="/privacy-policy" className="underline text-amber-300">
+                      Privacy
+                    </Link>
+                  </span>
+                </label>
+
+                {leadError && <p className="text-[11px] text-red-400">{leadError}</p>}
+
+                <Button
+                  type="submit"
+                  size="sm"
+                  disabled={leadSubmitting}
+                  data-testid="bruno-lead-submit"
+                  className="w-full h-9 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs"
+                >
+                  {leadSubmitting ? (
+                    <>
+                      <Loader2 className="w-3.5 h-3.5 mr-1.5 animate-spin" />
+                      Sending...
+                    </>
+                  ) : (
+                    "Confirm & Send to Team"
+                  )}
+                </Button>
+              </form>
+            )}
+
+            {leadSaved && (
+              <div
+                data-testid="bruno-lead-saved"
+                className="p-3 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-xs text-emerald-300 flex items-center gap-2"
+              >
+                <CheckCircle2 className="w-4 h-4 shrink-0" />
+                <span>Saved! A real person will reply on WhatsApp soon.</span>
+              </div>
+            )}
+
+            <div ref={messagesEndRef} />
+          </div>
+
+          {/* Input + Direct WhatsApp Bar */}
+          <div className="p-3 bg-neutral-950 border-t border-white/10 space-y-2 shrink-0">
+            <div className="flex gap-2">
+              <Input
+                ref={inputRef}
+                value={inputText}
+                onChange={(e) => setInputText(e.target.value)}
+                onKeyDown={(e) => e.key === "Enter" && void sendMessageToBruno(inputText)}
+                placeholder="Ask Bruno anything..."
+                data-testid="bruno-input"
+                className="h-10 bg-neutral-900 border-white/15 text-sm text-white placeholder:text-neutral-500"
+              />
+              <Button
+                type="button"
+                size="icon"
+                onClick={() => void sendMessageToBruno(inputText)}
+                disabled={isTyping || !inputText.trim()}
+                data-testid="bruno-send"
+                aria-label="Send message"
+                className="h-10 w-10 bg-red-600 hover:bg-red-500 text-white shrink-0 cursor-pointer"
+              >
+                <Send className="w-4 h-4" />
+              </Button>
+            </div>
+
+            <div className="flex items-center justify-between gap-2 pt-0.5 text-[11px]">
+              <button
+                type="button"
+                onClick={() => setShowLeadForm((prev) => !prev)}
+                data-testid="bruno-open-lead-form"
+                className="text-amber-300 hover:text-amber-200 underline font-medium cursor-pointer"
+              >
+                {showLeadForm ? "Hide form" : "Send to team"}
+              </button>
+
+              <a
+                href={CONTACT.whatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-testid="bruno-whatsapp-btn"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#25D366] hover:bg-[#20ba5a] text-white font-bold text-[11px] whitespace-nowrap"
+              >
+                <WhatsAppIcon className="w-3.5 h-3.5 shrink-0" />
+                <span>WhatsApp {CONTACT.phone}</span>
+              </a>
+            </div>
+          </div>
+        </Card>
+      )}
+    </div>
+  );
 }
