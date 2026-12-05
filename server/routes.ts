@@ -1824,21 +1824,36 @@ export async function registerRoutes(app: Express): Promise<void> {
         return res.json({ success: true, message: 'Preview request received' });
       }
 
-      // Server-side validation
+      // Server-side validation (allow email/website as contact channel when lead comes from consented Bruno popup)
+      const isBrunoPopupLead = utm_source === 'bruno_popup';
       if (!name || typeof name !== 'string' || !name.trim()) {
         return res.status(400).json({ message: 'Name is required' });
       }
-      if (!business_name || typeof business_name !== 'string' || !business_name.trim()) {
+      const normalizedBizName = (typeof business_name === 'string' && business_name.trim())
+        ? business_name.trim()
+        : (isBrunoPopupLead ? 'General Business Inquiry' : '');
+      if (!normalizedBizName) {
         return res.status(400).json({ message: 'Business name is required' });
       }
-      if (!city || typeof city !== 'string' || !city.trim()) {
+      const normalizedCity = (typeof city === 'string' && city.trim())
+        ? city.trim()
+        : (isBrunoPopupLead ? 'Not specified' : '');
+      if (!normalizedCity) {
         return res.status(400).json({ message: 'City is required' });
       }
       const phoneRegex = /^[+]?[0-9\s-]{10,15}$/;
       const cleanedPhone = (whatsapp || '').replace(/[\s-]/g, '');
-      if (!whatsapp || typeof whatsapp !== 'string' || !phoneRegex.test(whatsapp.trim()) || cleanedPhone.replace(/\+/g, '').length < 10) {
+      const hasValidPhone = typeof whatsapp === 'string' && phoneRegex.test(whatsapp.trim()) && cleanedPhone.replace(/\+/g, '').length >= 10;
+      const hasEmailOrSite = isBrunoPopupLead && (
+        (typeof email === 'string' && /\S+@\S+\.\S+/.test(email.trim())) ||
+        (typeof website === 'string' && website.trim().length >= 3)
+      );
+      if (!hasValidPhone && !hasEmailOrSite) {
         return res.status(400).json({ message: 'Valid WhatsApp phone number (minimum 10 digits) is required' });
       }
+      const contactIdentifier = hasValidPhone
+        ? String(whatsapp).trim()
+        : (typeof email === 'string' && email.trim()) || (typeof website === 'string' && website.trim()) || 'bruno-popup';
       if (!consent) {
         return res.status(400).json({ message: 'WhatsApp contact consent is required' });
       }
@@ -1853,9 +1868,9 @@ export async function registerRoutes(app: Express): Promise<void> {
           .from('demo_requests')
           .insert([{
             name: name.trim(),
-            business_name: business_name.trim(),
-            city: city.trim(),
-            whatsapp: whatsapp.trim(),
+            business_name: normalizedBizName,
+            city: normalizedCity,
+            whatsapp: contactIdentifier,
             website: website ? website.trim() : null,
             interests: Array.isArray(interests) ? interests : [],
             note: enrichedNote,
@@ -1886,9 +1901,9 @@ export async function registerRoutes(app: Express): Promise<void> {
         ? interests.join(', ')
         : 'None specified';
       const safeName = escapeHtml(name);
-      const safeBusiness = escapeHtml(business_name);
-      const safeCity = escapeHtml(city);
-      const safeWhatsapp = escapeHtml(whatsapp);
+      const safeBusiness = escapeHtml(normalizedBizName);
+      const safeCity = escapeHtml(normalizedCity);
+      const safeWhatsapp = escapeHtml(contactIdentifier);
       const safeEmail = escapeHtml(email || 'Not provided');
       const safeWebsite = escapeHtml(website || 'Not provided');
       const safeInterests = escapeHtml(interestList);
@@ -1900,18 +1915,18 @@ export async function registerRoutes(app: Express): Promise<void> {
       const leadAlertPayload = {
         name: name.trim(),
         email: (email || body.email || '').trim() || null,
-        phone: whatsapp.trim(),
-        whatsapp: whatsapp.trim(),
-        businessName: business_name.trim(),
-        business_name: business_name.trim(),
-        city: city.trim(),
+        phone: contactIdentifier,
+        whatsapp: contactIdentifier,
+        businessName: normalizedBizName,
+        business_name: normalizedBizName,
+        city: normalizedCity,
         website: website ? website.trim() : null,
-        timeline: '24-hour Free Preview',
+        timeline: isBrunoPopupLead ? 'Bruno Chat Inquiry' : '24-hour Free Preview',
         notes: note ? note.trim() : null,
         interests: Array.isArray(interests) ? interests : [],
         utm: { utm_source, utm_medium, utm_campaign, referrer },
         submittedAt: new Date().toISOString(),
-        source: 'sagedo.in/free-demo'
+        source: isBrunoPopupLead ? 'sagedo.in/bruno-popup' : 'sagedo.in/free-demo'
       };
 
       const backgroundNotifications = Promise.allSettled([
@@ -1919,14 +1934,14 @@ export async function registerRoutes(app: Express): Promise<void> {
           freeDemoNotificationDeps.sendContactEmail(
             safeName,
             safeWhatsapp,
-            `🔥 FREE PREVIEW REQUEST: ${safeBusiness} (${safeCity})`,
-            `Name: ${safeName}\nBusiness: ${safeBusiness}\nCity: ${safeCity}\nWhatsApp: ${safeWhatsapp}\nEmail: ${safeEmail}\nWebsite: ${safeWebsite}\nInterests: ${safeInterests}\nNote: ${safeNote}\nReferrer: ${safeReferrer}\nUTM: ${safeUtm}`
+            `🔥 ${isBrunoPopupLead ? 'BRUNO LEAD' : 'FREE PREVIEW REQUEST'}: ${safeBusiness} (${safeCity})`,
+            `Name: ${safeName}\nBusiness: ${safeBusiness}\nCity: ${safeCity}\nContact: ${safeWhatsapp}\nEmail: ${safeEmail}\nWebsite: ${safeWebsite}\nInterests: ${safeInterests}\nTranscript / Note: ${safeNote}\nReferrer: ${safeReferrer}\nUTM: ${safeUtm}`
           ),
           stepTimeout
         ),
         runBoundedStep(requestId, 'telegram', () =>
           freeDemoNotificationDeps.sendAdminTelegramAlert(
-            `🔥 FREE PREVIEW REQUEST: ${business_name.trim()} (${city.trim()})\nName: ${name.trim()}\nWhatsApp: ${whatsapp.trim()}\nEmail: ${email || 'Not provided'}\nInterests: ${interestList}`
+            `🔥 ${isBrunoPopupLead ? 'BRUNO CHAT LEAD' : 'FREE PREVIEW REQUEST'}: ${normalizedBizName} (${normalizedCity})\nName: ${name.trim()}\nContact: ${contactIdentifier}\nEmail: ${email || 'Not provided'}\nWebsite: ${website || 'Not provided'}\nInterests: ${interestList}${note ? `\n\nTranscript:\n${note.trim().slice(0, 1800)}` : ''}`
           ),
           stepTimeout
         ),

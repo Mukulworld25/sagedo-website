@@ -137,3 +137,53 @@ test("Vercel handler handles pre-parsed string JSON body with readableEnded=true
   assert.equal(statusCode, 400);
   assert.match(rawBody, /Name is required/);
 });
+
+test("POST /api/free-demo accepts bruno_popup lead with email and forwards transcript to Telegram", async () => {
+  const originalDeps = { ...freeDemoNotificationDeps };
+  const waitUntilPromises: Promise<unknown>[] = [];
+  let telegramText = "";
+
+  freeDemoNotificationDeps.timeoutMs = 500;
+  freeDemoNotificationDeps.sendContactEmail = async () => ({ success: true } as any);
+  freeDemoNotificationDeps.sendAdminTelegramAlert = async (text: string) => {
+    telegramText = text;
+  };
+  freeDemoNotificationDeps.waitUntilFn = ((p: Promise<unknown>) => {
+    waitUntilPromises.push(p);
+  }) as any;
+
+  const server = http.createServer((req, res) => {
+    void vercelHandler(req, res);
+  });
+  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+  const addr = server.address() as { port: number };
+
+  try {
+    const res = await fetch(`http://127.0.0.1:${addr.port}/api/free-demo`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        name: "TEST BRUNO4",
+        business_name: "Dental Clinic",
+        city: "Mohali",
+        whatsapp: "",
+        email: "test-bruno4@example.com",
+        interests: ["Get found on Google", "First-time founder"],
+        note: "Visitor: Get found on Google\nBruno: SEO Fix costs Rs 499.",
+        consent: true,
+        utm_source: "bruno_popup",
+      }),
+    });
+    const json: any = await res.json();
+    assert.equal(res.status, 200);
+    assert.equal(json.success, true);
+
+    await Promise.allSettled(waitUntilPromises);
+    assert.ok(telegramText.includes("BRUNO CHAT LEAD"));
+    assert.ok(telegramText.includes("test-bruno4@example.com"));
+    assert.ok(telegramText.includes("Transcript:"));
+  } finally {
+    Object.assign(freeDemoNotificationDeps, originalDeps);
+    server.close();
+  }
+});
