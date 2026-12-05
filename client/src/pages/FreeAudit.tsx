@@ -80,8 +80,16 @@ const FreeAudit = () => {
     return (
         <>
             <Helmet>
-                <title>Free SAGEDO Audit | 24-Hour Delivery</title>
+                <title>Free 5-Point Business AI Audit | SAGEDO</title>
                 <meta name="description" content="Get a 5-point AI Audit for your business delivered via WhatsApp in 24 hours. Uncover visibility, automation, and revenue gaps." />
+                <meta name="robots" content="noindex, follow" />
+                <link rel="canonical" href="https://sagedo.in/free-demo" />
+                <meta property="og:title" content="Free 5-Point Business AI Audit | SAGEDO" />
+                <meta property="og:description" content="Get a 5-point AI Audit for your business delivered via WhatsApp in 24 hours. Uncover visibility, automation, and revenue gaps." />
+                <meta property="og:url" content="https://sagedo.in/free-demo" />
+                <meta name="twitter:card" content="summary_large_image" />
+                <meta name="twitter:title" content="Free 5-Point Business AI Audit | SAGEDO" />
+                <meta name="twitter:description" content="Get a 5-point AI Audit for your business delivered via WhatsApp in 24 hours. Uncover visibility, automation, and revenue gaps." />
             </Helmet>
 
             <main className="min-h-screen bg-[#09090b] text-white pt-24 pb-16">

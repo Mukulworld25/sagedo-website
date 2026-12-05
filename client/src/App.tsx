@@ -3,9 +3,7 @@ import { Switch, Route, Redirect, useLocation } from "wouter";
 import { HelmetProvider } from 'react-helmet-async';
 import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
-import { Toaster } from "@/components/ui/toaster";
-import { TooltipProvider } from "@/components/ui/tooltip";
-import { AuthProvider } from "@/contexts/AuthContext";
+import { AuthProvider, useAuth } from "@/contexts/AuthContext";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { LanguageProvider } from "@/components/LanguageProvider";
 import { CurrencyProvider } from "@/contexts/CurrencyContext";
@@ -34,6 +32,7 @@ const Pay = React.lazy(() => import("@/pages/Pay"));
 const FreeDemo = React.lazy(() => import("@/pages/FreeDemo"));
 const FreeDemoThanks = React.lazy(() => import("@/pages/FreeDemoThanks"));
 const ShareYourExperience = React.lazy(() => import("@/pages/ShareYourExperience"));
+const Feedback = React.lazy(() => import("@/pages/Feedback"));
 
 const AboutFounder = React.lazy(() => import("@/pages/AboutFounder"));
 const Blog = React.lazy(() => import("@/pages/Blog"));
@@ -63,6 +62,44 @@ const MobileAppEntry = React.lazy(() => import("./MobileAppEntry"));
 const ChatWidget = React.lazy(() => import("@/components/ChatWidget"));
 const OnboardingSurvey = React.lazy(() => import("@/components/OnboardingSurvey"));
 const ExitIntentPopup = React.lazy(() => import("@/components/ExitIntentPopup"));
+const Toaster = React.lazy(() =>
+  import("@/components/ui/toaster").then((m) => ({ default: m.Toaster }))
+);
+
+function DeferredChrome() {
+  const { user } = useAuth();
+  const [loadExitPopup, setLoadExitPopup] = React.useState(false);
+  const [loadToaster, setLoadToaster] = React.useState(false);
+
+  React.useEffect(() => {
+    const tToaster = window.setTimeout(() => setLoadToaster(true), 1200);
+    const tExit = window.setTimeout(() => setLoadExitPopup(true), 15000);
+    return () => {
+      window.clearTimeout(tToaster);
+      window.clearTimeout(tExit);
+    };
+  }, []);
+
+  return (
+    <>
+      {loadToaster && (
+        <Suspense fallback={null}>
+          <Toaster />
+        </Suspense>
+      )}
+      {user && !user.isOnboardingCompleted && (
+        <Suspense fallback={null}>
+          <OnboardingSurvey />
+        </Suspense>
+      )}
+      {loadExitPopup && (
+        <Suspense fallback={null}>
+          <ExitIntentPopup />
+        </Suspense>
+      )}
+    </>
+  );
+}
 
 function DeferredBrunoMount() {
   const [shouldLoad, setShouldLoad] = React.useState(false);
@@ -77,12 +114,14 @@ function DeferredBrunoMount() {
     const enable = () => setShouldLoad(true);
     window.addEventListener("scroll", enable, { passive: true, once: true });
     window.addEventListener("pointerdown", enable, { passive: true, once: true });
+    window.addEventListener("touchstart", enable, { passive: true, once: true });
     window.addEventListener("keydown", enable, { passive: true, once: true });
-    const timer = window.setTimeout(enable, 4500);
+    const timer = window.setTimeout(enable, 9000);
 
     return () => {
       window.removeEventListener("scroll", enable);
       window.removeEventListener("pointerdown", enable);
+      window.removeEventListener("touchstart", enable);
       window.removeEventListener("keydown", enable);
       window.clearTimeout(timer);
     };
@@ -98,11 +137,12 @@ function DeferredBrunoMount() {
 }
 
 import Navigation from "@/components/Navigation";
-import Footer from "@/components/Footer";
 import CookieConsent from "@/components/CookieConsent";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import ScrollToTop from "@/components/ScrollToTop";
 import { useAnalytics } from "@/hooks/useAnalytics";
+import LazyBelowFold from "@/components/LazyBelowFold";
+const Footer = React.lazy(() => import("@/components/Footer"));
 
 function LoadingFallback() {
   return (
@@ -158,6 +198,7 @@ function Router() {
               <Route path="/pay" component={Pay} />
               <Route path="/free-demo" component={FreeDemo} />
               <Route path="/free-demo/thanks" component={FreeDemoThanks} />
+              <Route path="/feedback" component={Feedback} />
               <Route path="/share-your-experience" component={ShareYourExperience} />
               <Route path="/free-audit"><Redirect to="/free-demo" /></Route>
               <Route path="/about-founder" component={AboutFounder} />
@@ -193,15 +234,14 @@ function Router() {
               <Route component={NotFound} />
             </Switch>
           </div>
-          <Footer />
+          <LazyBelowFold minHeight={480} rootMargin="600px">
+            <Footer />
+          </LazyBelowFold>
         </div>
       </Suspense>
       <CookieConsent />
       <DeferredBrunoMount />
-      <Suspense fallback={null}>
-        <OnboardingSurvey />
-        <ExitIntentPopup />
-      </Suspense>
+      <DeferredChrome />
     </>
   );
 }
@@ -215,9 +255,7 @@ export default function App() {
             <CurrencyProvider>
               <ErrorBoundary>
                 <AuthProvider>
-                  <TooltipProvider>
-                    <Router /><Toaster />
-                  </TooltipProvider>
+                  <Router />
                 </AuthProvider>
               </ErrorBoundary>
             </CurrencyProvider>

@@ -1,5 +1,6 @@
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { SeoHead } from "@/components/SeoHead";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
@@ -68,6 +69,11 @@ export default function Contact() {
 
   return (
     <div className="min-h-screen py-20 px-4">
+      <SeoHead
+        path="/contact"
+        title="Contact SAGEDO | WhatsApp, Phone & Mohali HQ"
+        description="Reach SAGEDO on WhatsApp at +91 6284925684 or hello@sagedo.in. Visit SCO-38, Mohali City Centre, Punjab 140306. Replies within 24 hours."
+      />
       <div className="max-w-6xl mx-auto">
         {/* Header */}
         <div className="text-center mb-12">

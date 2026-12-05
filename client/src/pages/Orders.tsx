@@ -1,4 +1,5 @@
 import { Card } from "@/components/ui/card";
+import { SeoHead } from "@/components/SeoHead";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -174,25 +175,43 @@ export default function Orders() {
     }
   }, [searchString]);
 
-  // Load Razorpay SDK
-  useEffect(() => {
+  // Lazy-load Razorpay SDK only when needed (interaction or payment initiation) so initial page load is fast
+  const ensureRazorpayLoaded = (): Promise<boolean> => {
+    if (typeof window === 'undefined') return Promise.resolve(false);
     if ((window as any).Razorpay) {
-      setIsRazorpayLoaded(true);
-      return;
+      if (!isRazorpayLoaded) setIsRazorpayLoaded(true);
+      return Promise.resolve(true);
     }
-    if (document.querySelector('script[src="https://checkout.razorpay.com/v1/checkout.js"]')) {
-      return;
-    }
-    const script = document.createElement('script');
-    script.src = 'https://checkout.razorpay.com/v1/checkout.js';
-    script.async = true;
-    script.onload = () => setIsRazorpayLoaded(true);
-    script.onerror = () => {
-      console.warn("Razorpay SDK could not be loaded initially.");
-      setIsRazorpayLoaded(false);
-    };
-    document.body.appendChild(script);
-  }, []);
+    return new Promise((resolve) => {
+      const existing = document.querySelector<HTMLScriptElement>('script[src="https://checkout.razorpay.com/v1/checkout.js"]');
+      if (existing) {
+        if ((window as any).Razorpay) {
+          setIsRazorpayLoaded(true);
+          resolve(true);
+          return;
+        }
+        existing.addEventListener('load', () => {
+          setIsRazorpayLoaded(true);
+          resolve(true);
+        }, { once: true });
+        existing.addEventListener('error', () => resolve(false), { once: true });
+        return;
+      }
+      const script = document.createElement('script');
+      script.src = 'https://checkout.razorpay.com/v1/checkout.js';
+      script.async = true;
+      script.onload = () => {
+        setIsRazorpayLoaded(true);
+        resolve(true);
+      };
+      script.onerror = () => {
+        console.warn("Razorpay SDK could not be loaded.");
+        setIsRazorpayLoaded(false);
+        resolve(false);
+      };
+      document.body.appendChild(script);
+    });
+  };
 
   const uploadMutation = useMutation({
     mutationFn: async (data: FormData) => {
@@ -215,11 +234,12 @@ export default function Orders() {
     customerEmail: string,
     serviceDescription: string
   ) => {
+    const loaded = await ensureRazorpayLoaded();
     const RazorpayCtor = (window as any).Razorpay;
-    if (!isRazorpayLoaded && !RazorpayCtor) {
+    if (!loaded && !RazorpayCtor) {
       toast({
         title: "Payment Gateway Loading",
-        description: "Razorpay checkout is still loading. Please try again in a moment.",
+        description: "Razorpay checkout could not load. Please check your connection and try again.",
         variant: "destructive",
       });
       return;
@@ -527,6 +547,11 @@ export default function Orders() {
 
   return (
     <div className="min-h-screen pt-24 pb-16 px-4 sm:px-6 lg:px-8 relative overflow-hidden" style={{ backgroundColor: '#08080a' }}>
+      <SeoHead
+        path="/orders"
+        title="Order Services & Checkout | SAGEDO India"
+        description="Start your SAGEDO order from Rs 499, choose LaunchPad or Enterprise tiers, and pay securely via Razorpay with GST invoicing."
+      />
       {/* Task W: Visible Atmospheric Hero Background (Crimson Radial Glow + Tech Grid) */}
       <div className="absolute inset-0 pointer-events-none overflow-hidden" aria-hidden="true" data-testid="orders-atmospheric-bg">
         {/* 1. Tech Grid Matrix with radial fade mask */}
@@ -576,46 +601,38 @@ export default function Orders() {
 
             {/* Results Wall — Real Outcomes from Case Studies */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mb-6">
-              <RevealOnScroll delay={0}>
-                <div className="p-3 rounded-xl bg-card/60 border border-border/40 flex flex-col h-full">
-                  <div className="flex items-center gap-1.5 text-primary text-xs font-semibold mb-1">
-                    <TrendingUp className="w-3.5 h-3.5" />
-                    <span>Genesis</span>
-                  </div>
-                  <span className="text-lg sm:text-xl font-black text-foreground">1,400+</span>
-                  <span className="text-[11px] text-muted-foreground leading-tight">Waitlist Signups</span>
+              <div className="p-3 rounded-xl bg-card/60 border border-border/40 flex flex-col h-full">
+                <div className="flex items-center gap-1.5 text-primary text-xs font-semibold mb-1">
+                  <TrendingUp className="w-3.5 h-3.5" />
+                  <span>Genesis</span>
                 </div>
-              </RevealOnScroll>
-              <RevealOnScroll delay={60}>
-                <div className="p-3 rounded-xl bg-card/60 border border-border/40 flex flex-col h-full">
-                  <div className="flex items-center gap-1.5 text-emerald-400 text-xs font-semibold mb-1">
-                    <Zap className="w-3.5 h-3.5" />
-                    <span>Elevate</span>
-                  </div>
-                  <span className="text-lg sm:text-xl font-black text-emerald-400">+400%</span>
-                  <span className="text-[11px] text-muted-foreground leading-tight">Booking Surge</span>
+                <span className="text-lg sm:text-xl font-black text-foreground">1,400+</span>
+                <span className="text-[11px] text-muted-foreground leading-tight">Waitlist Signups</span>
+              </div>
+              <div className="p-3 rounded-xl bg-card/60 border border-border/40 flex flex-col h-full">
+                <div className="flex items-center gap-1.5 text-emerald-400 text-xs font-semibold mb-1">
+                  <Zap className="w-3.5 h-3.5" />
+                  <span>Elevate</span>
                 </div>
-              </RevealOnScroll>
-              <RevealOnScroll delay={120}>
-                <div className="p-3 rounded-xl bg-card/60 border border-border/40 flex flex-col h-full">
-                  <div className="flex items-center gap-1.5 text-blue-400 text-xs font-semibold mb-1">
-                    <Clock className="w-3.5 h-3.5" />
-                    <span>Speed</span>
-                  </div>
-                  <span className="text-lg sm:text-xl font-black text-blue-400">24–48h</span>
-                  <span className="text-[11px] text-muted-foreground leading-tight">First Prototype</span>
+                <span className="text-lg sm:text-xl font-black text-emerald-400">+400%</span>
+                <span className="text-[11px] text-muted-foreground leading-tight">Booking Surge</span>
+              </div>
+              <div className="p-3 rounded-xl bg-card/60 border border-border/40 flex flex-col h-full">
+                <div className="flex items-center gap-1.5 text-blue-400 text-xs font-semibold mb-1">
+                  <Clock className="w-3.5 h-3.5" />
+                  <span>Speed</span>
                 </div>
-              </RevealOnScroll>
-              <RevealOnScroll delay={180}>
-                <div className="p-3 rounded-xl bg-card/60 border border-border/40 flex flex-col h-full">
-                  <div className="flex items-center gap-1.5 text-amber-400 text-xs font-semibold mb-1">
-                    <ShieldCheck className="w-3.5 h-3.5" />
-                    <span>Quality</span>
-                  </div>
-                  <span className="text-lg sm:text-xl font-black text-amber-400">100%</span>
-                  <span className="text-[11px] text-muted-foreground leading-tight">Human-Reviewed</span>
+                <span className="text-lg sm:text-xl font-black text-blue-400">24–48h</span>
+                <span className="text-[11px] text-muted-foreground leading-tight">First Prototype</span>
+              </div>
+              <div className="p-3 rounded-xl bg-card/60 border border-border/40 flex flex-col h-full">
+                <div className="flex items-center gap-1.5 text-amber-400 text-xs font-semibold mb-1">
+                  <ShieldCheck className="w-3.5 h-3.5" />
+                  <span>Quality</span>
                 </div>
-              </RevealOnScroll>
+                <span className="text-lg sm:text-xl font-black text-amber-400">100%</span>
+                <span className="text-[11px] text-muted-foreground leading-tight">Human-Reviewed</span>
+              </div>
             </div>
 
             {/* Cart / Selected Services Banner */}

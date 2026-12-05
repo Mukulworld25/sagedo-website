@@ -80,7 +80,7 @@ export default function SovereignHero() {
         <h1
           className="font-black uppercase leading-tight"
           style={{
-            fontFamily: "'Orbitron', sans-serif",
+            fontFamily: "'Orbitron', 'Orbitron Fallback', sans-serif",
             fontSize: 'clamp(2.25rem, 6.2vw, 5.75rem)',
             letterSpacing: '0.04em',
             lineHeight: 1.02,

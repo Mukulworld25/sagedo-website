@@ -11,6 +11,7 @@ import { Coins, Gift, TrendingUp, FileText, Download, Trash2, AlertTriangle, Cam
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import OrderActivityFeed from "@/components/OrderActivityFeed";
 import MiniGame from "@/components/MiniGame";
+import { SeoHead } from "@/components/SeoHead";
 import {
   Dialog,
   DialogContent,
@@ -151,6 +152,12 @@ export default function Dashboard() {
 
   return (
     <div className="min-h-screen pt-24 pb-16 px-4 sm:px-6 lg:px-8">
+      <SeoHead
+        path="/dashboard"
+        title="Client Dashboard | SAGEDO"
+        description="View active projects, download deliverables, and track SAGEDO order milestones."
+        noindex
+      />
       <div className="max-w-7xl mx-auto">
         <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-4">

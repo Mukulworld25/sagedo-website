@@ -7,6 +7,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/useAuth";
 import { Link, useLocation, useSearch } from "wouter";
 import { Eye, EyeOff, ArrowRight, Sparkles, Loader2, Github } from "lucide-react";
+import { SeoHead } from "@/components/SeoHead";
 
 export default function Login() {
     const [isRegister, setIsRegister] = useState(false);
@@ -91,6 +92,12 @@ export default function Login() {
 
     return (
         <div className="min-h-screen flex">
+            <SeoHead
+                path="/login"
+                title="Client Portal Login | SAGEDO"
+                description="Sign in or create your SAGEDO account to place orders, track milestones, and download deliverables."
+                noindex
+            />
             {/* Left Side - Form */}
             <div className="w-full lg:w-1/2 flex flex-col justify-center px-8 sm:px-16 lg:px-24 py-12 bg-background">
                 {/* Logo */}

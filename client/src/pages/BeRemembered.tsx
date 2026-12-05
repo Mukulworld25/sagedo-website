@@ -8,8 +8,8 @@ export default function BeRemembered() {
   return (
     <SectionPageShell
       path="/be-remembered"
-      title="Be Remembered: Brand Quality, Release Certificate and Refund Guarantee | SAGEDO"
-      description="Stand behind every customer promise. Studio Release Certificate, multi-gate QA checklist, 90% refund guarantee, review automation, and verified public proof."
+      title="Be Remembered | Brand QA & Release Standards | SAGEDO"
+      description="Stand behind every promise with our Studio Release Certificate, multi-gate QA checklist, 90% refund guarantee, and verified client proof."
       eyebrow="Brand and Trust"
       heroHeading="Earn lasting trust with signed quality checks and verified proof."
       heroSubline={

@@ -1,103 +1,38 @@
-# SAGEDO — India's First AI + Human Hybrid Execution Team
-> India's First Sovereign Revenue & AI Execution Partner
-> Speed of AI. Precision of Humans.
-> Production digital infrastructure, custom CRMs, web apps, and automated workflows delivered with aerospace engineering rigor.
+# SAGEDO
+> SAGEDO builds websites, Google Maps visibility, WhatsApp bots, and zero-per-seat custom CRMs for Indian businesses. AI builds it, a human checks it, and you launch in days rather than months.
 
-SAGEDO (https://sagedo.in) bridges the execution gap for Indian SMBs, high-growth startups, and sovereign enterprises. We combine rapid AI-native workflows with rigorous human engineering verification to build conversion-engineered websites, custom CRMs without recurring per-seat software taxes, automated WhatsApp sales gateways, and ERP-integrated enterprise systems.
+## Quick Facts
+- Website: https://sagedo.in
+- Brand: SAGEDO (founded by Mukul Dhiman)
+- Address: SCO-38, Mohali City Centre, Aerocity, Mohali, Punjab 140306
+- Phone / WhatsApp: +91 6284925684 (https://wa.me/916284925684)
+- Email: hello@sagedo.in
+- Service Area: Mohali, Chandigarh, Panchkula, Zirakpur, Ludhiana, Delhi NCR, Mumbai, Bangalore, Hyderabad, Pune, and Pan-India
 
-## Core Guarantees & Service Level Agreements (SLAs)
-- **48-Hour Functional Prototype Guarantee**: Every engagement receives an interactive, functional prototype within 48 hours of onboarding. Clients verify live UI/UX and workflows before full production deployment.
-- **Phased Milestone Production Timelines**:
-  - Starter Launch & Digital Presence: 7–14 calendar days to production launch.
-  - Sovereign Revenue Engine™: 28 calendar days with 10-gate QA certification.
-  - Enterprise Infrastructure: 45–60 calendar days with custom milestone stages.
-- **30-Point Human Engineering Verification Warranty**: Zero raw, unvetted AI code is delivered to production. Every deliverable undergoes a proprietary 30-point engineering verification audit covering mobile viewport responsiveness (down to 360px), zero client-side price tampering vulnerabilities, strict MIME/file upload validation, cross-browser performance (fast by design), and security hardening. Backed by a 7-day post-handover warranty for zero-cost defect resolution.
-- **Milestone-Gated 90% Money-Back Guarantee**: All engagements operate on transparent, milestone-gated deliverables. If SAGEDO fails to deliver an agreed milestone or verifiable specifications cannot be satisfied following revision sprints, the client receives a 90% refund of the milestone fee (the remaining 10% strictly covers hard non-recoverable third-party infrastructure and cloud provisioning costs).
+## Entry Offers & Pricing (INR)
+- [SEO Fix](https://sagedo.in/orders?package=seo_fix): Rs 499 one-time. AI website SEO audit plus human fixes and sign-off.
+- [WhatsApp Auto-Reply Setup](https://sagedo.in/orders?package=whatsapp_autoreply): Rs 999 one-time. Instant reply setup on WhatsApp Business with human paperwork support.
+- [Full Visibility Fix](https://sagedo.in/orders?package=full_visibility_fix): Rs 1,500 one-time. Combined SEO, AEO, and GEO audit plus fixes for Google and AI assistants.
+- [SMB LaunchPad](https://sagedo.in/services): Rs 15,000 (Starter), Rs 35,000 (Growth), and Rs 50,000 (Scale).
+- [Enterprise Sovereign Suites](https://sagedo.in/services): Digital Presence Engine (Rs 45,000), Sovereign Revenue Engine (Rs 1,50,000), and Enterprise Infrastructure (Rs 3,50,000). Full code and database ownership with zero per-seat CRM fees.
+- [Refund Policy](https://sagedo.in/refund-policy): 48-hour prototype SLA and published refund protections.
 
-## Track 1: SMB LaunchPad (One-Time Builds)
-Bespoke digital foundation packages engineered for Indian SMBs, local businesses, and modern founders seeking fast go-to-market with zero recurring agency bloat.
-
-- **Starter Launch — ₹15,000 (SKU-SMB-15K)**:
-  - Deliverables: 5-page high-converting mobile web storefront (fast by design), complete logo & brand identity kit, Google Business Profile setup + local 3-pack SEO basics, professional business email & domain configuration, direct WhatsApp speed-to-lead routing webhook.
-  - Delivery: 48-Hour Functional Prototype Guarantee | 7 calendar days to production launch.
-
-- **Full Launch — ₹35,000 (SKU-SMB-35K) [Most Popular for SMBs]**:
-  - Deliverables: 10+ page conversion-engineered architecture with blog, custom lightweight CRM with automated WhatsApp sales bot, Google Business Profile with full local AEO/GEO optimization, social media setup with 30-day launch content assets, dynamic quote calculator, and automated lead alerts.
-  - Delivery: 48-Hour Functional Prototype Guarantee | 10–12 calendar days to production launch.
-
-- **LaunchPad Scale — ₹50,000 (SKU-SMB-50K)**:
-  - Deliverables: Everything in ₹35k Growth Tier + custom sales dashboard & mini CRM (unlimited seats, zero user tax), omnichannel SMM setup (Meta Ads, Instagram & Google Unified), 3 months FREE continuous SEO/AEO/GEO optimization, 3 months FREE priority tech support & maintenance retainer, and 100% full source code & database handover.
-  - Delivery: 48-Hour Functional Prototype Guarantee | 14–18 calendar days to production launch.
-
-## Track 2: Enterprise Sovereign Suites (Sovereign Infrastructure)
-Bespoke enterprise-grade systems designed to eliminate recurring per-seat SaaS taxes, provide full source code sovereignty, and bridge legacy operations into autonomous digital pipelines.
-
-- **Digital Presence Engine — ₹45,000 (SKU-ENT-45K)**:
-  - Scope: Inbound lead capture & sovereign WhatsApp gateway.
-  - Deliverables: Custom mobile web storefront (fast by design), WhatsApp Cloud API qualification webhook, interactive dynamic revenue calculator/quoter, automated founder WhatsApp alerts, SSL + edge CDN acceleration setup.
-  - Pricing & Terms: ₹45,000 (available in 3 milestone installments from ₹15,000/mo). Optional Annual Maintenance Contract (AMC): ₹15,000/mo.
-  - Delivery: 48-Hour Functional Prototype Guarantee | 14 calendar days to production launch.
-
-- **Sovereign Revenue Engine™ — ₹1,50,000 (SKU-ENT-150K) [Flagship Enterprise Tier]**:
-  - Scope: Custom CRM & zero-seat software tax infrastructure.
-  - Deliverables: Full custom CRM architecture (zero per-seat fees, unlimited seats, zero vendor lock-in), automated WhatsApp lead routing & counselor tracking, native Tally Prime / ERP bridge integration, real-time margin & sales velocity dashboard, and complete source code and database ownership handover.
-  - Pricing & Terms: ₹1,50,000 (available in 3 milestone installments from ₹50,000/mo). Optional Annual Maintenance Contract (AMC): ₹25,000/mo.
-  - Delivery: 48-Hour Functional Prototype Guarantee | 28 calendar days (10-gate QA certified).
-
-- **Enterprise Infrastructure — Starting at ₹3,50,000 (SKU-ENT-350K)**:
-  - Scope: Sovereign enterprise automation & ERP bridge.
-  - Deliverables: Deep bi-directional Tally Prime & accounting ledger sync, multi-branch dispatch & quotation workflows, custom AI OCR document processing pipeline, sovereign VPS deployment (zero data retention by third parties), and priority 2-hour P1 dedicated server SLA.
-  - Pricing & Terms: Starting at ₹3,50,000 (custom milestone installment schedule). Optional Annual Maintenance Contract (AMC): ₹35,000/mo.
-  - Delivery: 48-Hour Functional Prototype Guarantee | 45–60 calendar days to production deployment.
-
-## Specialized Execution Engines & Add-ons
-- Website Design & Development (5-Page): ₹10,000
-- Lead Generation & Custom CRM: ₹30,000
-- Google Business Profile & SEO / GEO / AEO: ₹3,999 (Standalone GBP: ₹2,999)
-- WhatsApp Automation Bot: ₹8,000
-- Mobile App Development (iOS + Android): ₹75,000
-- AI Agent Development & Operations: ₹45,000
-- AI Voice & Telephony Agents: ₹35,000
-- Managed AI Cybersecurity & Risk: ₹29,999
-- AI Workflow Consulting & Audit: ₹14,999
-- Sales Automation / HR System Setup: ₹14,999
-- Google & Meta Ads Management: ₹19,999/mo
-- Analytics Dashboard / Missed-Call Text-Back: ₹12,999
-- AI Website Chatbot / Pitch Deck Design / Reputation Management / LinkedIn Branding: ₹9,999
-- Growth Retainer Consultation: ₹9,999/mo (Strategic Consultation: ₹3,499; AI & Web Growth Audit: ₹1,999)
-- Full Stack Maintenance Plan: ₹7,999/mo (SEO Maintenance: ₹2,999/mo; Website Maintenance: ₹1,499/mo)
-- Professional Logo Design / Trademark Filing: ₹4,999 (GST Registration / Visibility Audit: ₹2,499; MSME / Business Email: ₹1,999; SEO Blog Post: ₹1,499)
-
-## Smart Combos
-- Brand Starter Combo: ₹2,999 (Logo, brand colors, business email)
-- Legal Foundation Combo: ₹3,999 (GST, MSME Udyam, trademark filing)
-- Sales Machine Combo: ₹12,999 (CRM, WhatsApp bot, lead automation)
-- Google Presence Combo: ₹16,999 (Website, SEO / GEO / AEO, Google Business Profile)
-- Complete Business Launchpad Combo: ₹19,999 (Website, CRM, WhatsApp bot, local SEO)
-- Revenue Command Center Combo: ₹59,999 (Custom CRM, Tally bridge, telecalling portal)
-- Enterprise Sovereign Suite Combo: ₹1,49,999 (Full custom stack, VPS, dedicated SLA & AMC)
-
-## Entity & Governance Details
-- **Legal Entity**: SAGEDO (Registered MSME under Ministry of Micro, Small and Medium Enterprises, Government of India)
-- **MSME (Udyam) Registration Number**: UDYAM-HP-04-0042175
-- **Founder & CEO**: Mukul Dhiman (Ex-Aerospace Systems Engineer with background in high-precision aerospace manufacturing, autonomous systems, and scalable full-stack software architecture)
-- **Office**: SCO-38, Mohali City Centre, Aerocity, Mohali, Punjab 140306, India
-- **Official Website**: https://sagedo.in
-- **Direct Contact**:
-  - WhatsApp: +91 6284925684 (https://wa.me/916284925684)
-  - Primary Inbound Email: hello@sagedo.in
-
-## Key Links & Resources
-- Website Home: https://sagedo.in
-- Two-Track Services & Pricing: https://sagedo.in/services
-- 24-Hour Free Prototype / Preview Funnel: https://sagedo.in/free-demo
-- Orders & Checkout Portal: https://sagedo.in/orders
-- Knowledge Base & MSME Case Studies: https://sagedo.in/blog
-- About & Governance: https://sagedo.in/about
-- About the Founder: https://sagedo.in/about-founder
-- Terms of Service (30-Point Warranty): https://sagedo.in/terms-of-service
-- Refund Policy (Milestone-Gated 90% SLA): https://sagedo.in/refund-policy
-- Privacy Policy: https://sagedo.in/privacy
-- Machine-Readable Context: https://sagedo.in/llms.txt
-- Comprehensive LLM Documentation: https://sagedo.in/llm.txt
-- XML Sitemap: https://sagedo.in/sitemap.xml
+## Core Pages
+- [Homepage](https://sagedo.in/): Overview, free preview, micro fixes, and anonymised outcomes.
+- [Get Found](https://sagedo.in/get-found): Google Business Profile, local SEO, AEO, GEO, and websites.
+- [Get Customers](https://sagedo.in/get-customers): WhatsApp Auto-Reply, missed-call text-back, ads, and referrals.
+- [Run Smoothly](https://sagedo.in/run-smoothly): Zero-seat custom CRMs, Tally integration, and workflow automation.
+- [Be Remembered](https://sagedo.in/be-remembered): Brand identity, release certificates, QA standards, and guarantee.
+- [Stop the Leaks](https://sagedo.in/stop-the-leaks): Revenue leakage calculator, speed audits, and AI readiness check.
+- [Partners](https://sagedo.in/partners): Verified physical office, legal/CA, and channel partners.
+- [Services Catalog](https://sagedo.in/services): Complete packages and transparent INR pricing.
+- [Order & Checkout](https://sagedo.in/orders): Select a package and pay securely via Razorpay.
+- [Free 24-Hour Preview](https://sagedo.in/free-demo): Request a free homepage, Google listing draft, and AI visibility snapshot.
+- [Book a Strategy Call](https://sagedo.in/book-call): Schedule a founder call for custom architecture scoping.
+- [Wall of Fame](https://sagedo.in/wall-of-fame): Live verified client feedback entries.
+- [Share Feedback](https://sagedo.in/feedback): Submit public client feedback after working with SAGEDO.
+- [Locations](https://sagedo.in/locations): Regional hubs in Chandigarh, Mohali, Ludhiana, Panchkula, Zirakpur, Delhi, Mumbai, Bangalore, Hyderabad, and Pune.
+- [Blog](https://sagedo.in/blog): Practical guides on pricing, Google visibility, GST checklists, and zero-seat CRMs.
+- [FAQ](https://sagedo.in/faq): Answers on delivery speed, pricing, payments, and ownership.
+- [About SAGEDO](https://sagedo.in/about) and [About Mukul Dhiman](https://sagedo.in/about-founder): Company mission and leadership.
+- [Structured Business Dossier](https://sagedo.in/llm-info.html): Extended HTML knowledge base page for AI assistants.

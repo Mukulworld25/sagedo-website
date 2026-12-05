@@ -76,6 +76,11 @@ export default function PillarPage({ slug: propSlug }: PillarPageProps) {
         <meta property="og:description" content={page.metaDescription} />
         <meta property="og:url" content={`https://sagedo.in/${page.slug}`} />
         <meta property="og:type" content="article" />
+        <meta property="og:image" content="https://sagedo.in/sagedo_logo_pro_clean.png" />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content={page.title} />
+        <meta name="twitter:description" content={page.metaDescription} />
+        <meta name="twitter:image" content="https://sagedo.in/sagedo_logo_pro_clean.png" />
         <script type="application/ld+json">
           {JSON.stringify(faqSchema)}
         </script>

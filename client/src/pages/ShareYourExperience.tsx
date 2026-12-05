@@ -232,8 +232,15 @@ export default function ShareYourExperience() {
   return (
     <>
       <Helmet>
-        <title>20-Second Feedback & Insights Hub | SAGEDO</title>
+        <title>20-Second Feedback Hub | SAGEDO</title>
         <meta name="description" content="Share your verified experience or tell us why you didn't buy. Help SAGEDO engineer better digital systems for Indian MSMEs." />
+        <link rel="canonical" href="https://sagedo.in/share-your-experience" />
+        <meta property="og:title" content="20-Second Feedback Hub | SAGEDO" />
+        <meta property="og:description" content="Share your verified experience or tell us why you didn't buy. Help SAGEDO engineer better digital systems for Indian MSMEs." />
+        <meta property="og:url" content="https://sagedo.in/share-your-experience" />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content="20-Second Feedback Hub | SAGEDO" />
+        <meta name="twitter:description" content="Share your verified experience or tell us why you didn't buy. Help SAGEDO engineer better digital systems for Indian MSMEs." />
       </Helmet>
 
       <main className="min-h-screen bg-[#09090b] text-white pt-24 pb-20 relative overflow-hidden">

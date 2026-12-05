@@ -119,11 +119,18 @@ export default function BookCall() {
   return (
     <>
       <Helmet>
-        <title>Book a Strategy Call & Architecture Scoping | SAGEDO</title>
+        <title>Book a Founder Strategy Call | SAGEDO Mohali</title>
         <meta
           name="description"
           content="Talk directly to Mukul Dhiman, founder of SAGEDO. Guaranteed 48-Hour functional prototype with 90% SLA money-back warranty."
         />
+        <link rel="canonical" href="https://sagedo.in/book-call" />
+        <meta property="og:title" content="Book a Founder Strategy Call | SAGEDO Mohali" />
+        <meta property="og:description" content="Talk directly to Mukul Dhiman, founder of SAGEDO. Guaranteed 48-Hour functional prototype with 90% SLA money-back warranty." />
+        <meta property="og:url" content="https://sagedo.in/book-call" />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content="Book a Founder Strategy Call | SAGEDO Mohali" />
+        <meta name="twitter:description" content="Talk directly to Mukul Dhiman, founder of SAGEDO. Guaranteed 48-Hour functional prototype with 90% SLA money-back warranty." />
       </Helmet>
 
       <main className="min-h-screen bg-[#09090b] text-white pt-24 pb-20 relative overflow-hidden">

@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
 import { Link, useLocation } from "wouter";
 import { Mail, CheckCircle } from "lucide-react";
+import { SeoHead } from "@/components/SeoHead";
 
 export default function ForgotPassword() {
     const [email, setEmail] = useState("");
@@ -52,6 +53,12 @@ export default function ForgotPassword() {
 
     return (
         <div className="min-h-screen pt-24 pb-16 px-4 sm:px-6 lg:px-8 flex items-center justify-center">
+            <SeoHead
+                path="/forgot-password"
+                title="Forgot Password | SAGEDO"
+                description="Reset your SAGEDO account password securely via email verification."
+                noindex
+            />
             <Card className="glass p-8 w-full max-w-md">
                 <h1 className="text-3xl font-black text-foreground mb-2">Forgot Password</h1>
                 <p className="text-muted-foreground mb-6">

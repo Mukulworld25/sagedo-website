@@ -14,8 +14,15 @@ export default function DIYAlternative() {
     return (
         <>
             <Helmet>
-                <title>Too Busy to Learn AI Tools? Let SAGEDO Do It For You</title>
-                <meta name="description" content="Don't waste months learning AI tools. SAGEDO's AI + human team handles everything for you — websites, content, automation — at freelancer prices." />
+                <title>SAGEDO vs DIY AI Tools | Managed Execution India</title>
+                <meta name="description" content="Stop losing weeks fighting AI prompts. SAGEDO experts build production websites, content, and automations you own without DIY headaches." />
+                <link rel="canonical" href="https://sagedo.in/alternatives/diy-ai-alternative" />
+                <meta property="og:title" content="SAGEDO vs DIY AI Tools | Managed Execution India" />
+                <meta property="og:description" content="Stop losing weeks fighting AI prompts. SAGEDO experts build production websites, content, and automations you own without DIY headaches." />
+                <meta property="og:url" content="https://sagedo.in/alternatives/diy-ai-alternative" />
+                <meta name="twitter:card" content="summary_large_image" />
+                <meta name="twitter:title" content="SAGEDO vs DIY AI Tools | Managed Execution India" />
+                <meta name="twitter:description" content="Stop losing weeks fighting AI prompts. SAGEDO experts build production websites, content, and automations you own without DIY headaches." />
             </Helmet>
             <div className="min-h-screen bg-background py-20 px-4">
                 <div className="max-w-4xl mx-auto">

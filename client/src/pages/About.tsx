@@ -179,12 +179,18 @@ export default function About() {
   return (
     <div className="min-h-screen pt-24 pb-16 relative overflow-hidden" style={{ background: 'linear-gradient(180deg, hsl(0 0% 3.9%) 0%, hsl(0 0% 4.8%) 50%, hsl(0 0% 3.5%) 100%)' }}>
       <Helmet>
-        <title>About SAGEDO — Speed of AI. Precision of Humans.</title>
-        <meta name="description" content="Learn about SAGEDO, founded by Mukul Dhiman. Delivering hand-coded fast-by-design websites, WhatsApp RAG bots, and custom zero-seat CRMs with 150+ systems delivered across India." />
-        <meta property="og:title" content="About SAGEDO — What We've Already Delivered" />
-        <meta property="og:description" content="Explore our Wall of Fame — custom CRMs, enterprise ERPs, dual-platform apps, and conversion infrastructure shipped across India." />
+        <title>About SAGEDO | Speed of AI, Precision Humans</title>
+        <meta name="description" content="Founded by Mukul Dhiman in Mohali, SAGEDO delivers hand-coded websites, WhatsApp AI bots, and custom zero-seat CRMs across India in days." />
+        <link rel="canonical" href="https://sagedo.in/about" />
+        <meta property="og:site_name" content="SAGEDO" />
+        <meta property="og:title" content="About SAGEDO | Speed of AI, Precision Humans" />
+        <meta property="og:description" content="Founded by Mukul Dhiman in Mohali, SAGEDO delivers hand-coded websites, WhatsApp AI bots, and custom zero-seat CRMs across India in days." />
+        <meta property="og:url" content="https://sagedo.in/about" />
+        <meta property="og:type" content="website" />
         <meta property="og:image" content="https://sagedo.in/portfolio-erp-system.webp" />
         <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content="About SAGEDO | Speed of AI, Precision Humans" />
+        <meta name="twitter:description" content="Founded by Mukul Dhiman in Mohali, SAGEDO delivers hand-coded websites, WhatsApp AI bots, and custom zero-seat CRMs across India in days." />
         <meta name="twitter:image" content="https://sagedo.in/portfolio-erp-system.webp" />
         <script type="application/ld+json">
           {JSON.stringify(personSchema)}

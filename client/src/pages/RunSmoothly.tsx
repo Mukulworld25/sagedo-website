@@ -8,8 +8,8 @@ export default function RunSmoothly() {
   return (
     <SectionPageShell
       path="/run-smoothly"
-      title="Run Smoothly with Zero-Seat CRM, Automations and AI Agents | SAGEDO"
-      description="Own your CRM and operations software forever with zero per-seat fees. Explore custom CRMs, workflow automation, AI agents, order tracking, and our Sovereign Engine architecture."
+      title="Run Smoothly | Zero-Seat CRM & AI Bots | SAGEDO"
+      description="Own your custom CRM and workflows with zero per-seat fees. Explore WhatsApp sales bots, Tally sync, AI agents, and order tracking at SAGEDO."
       eyebrow="Operations and CRM"
       heroHeading="Software built for how your team actually works, with zero monthly per-seat tax."
       heroSubline={

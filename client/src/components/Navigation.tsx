@@ -65,8 +65,12 @@ export default function Navigation() {
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
         <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-32 h-32 opacity-[0.02]">
           <img
-            src="/sagedo_logo_pro_clean.png"
+            src="/sagedo_logo_sm.webp"
             alt=""
+            width={128}
+            height={128}
+            loading="lazy"
+            decoding="async"
             className="w-full h-full object-contain"
           />
         </div>
@@ -128,7 +132,7 @@ export default function Navigation() {
 
             {/* Desktop Right-Side Actions & Primary CTA */}
             <div className="hidden xl:flex items-center gap-1.5 shrink-0">
-              <Link href="/share-your-experience">
+              <Link href="/feedback">
                 <button
                   type="button"
                   data-testid="button-nav-feedback"
@@ -205,7 +209,7 @@ export default function Navigation() {
                   Fix my SEO, from Rs 499
                 </Button>
               </Link>
-              <Link href="/share-your-experience">
+              <Link href="/feedback">
                 <button
                   type="button"
                   data-testid="button-currency-toggle-mobile"

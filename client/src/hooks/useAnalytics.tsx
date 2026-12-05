@@ -79,8 +79,11 @@ export function useAnalytics() {
   const [location] = useLocation();
 
   useEffect(() => {
-    const syncAndTrack = async () => {
-      if (!hasAnalyticsConsent()) return;
+    let cancelled = false;
+    let idleTimer: number | undefined;
+
+    const runTracking = async () => {
+      if (cancelled || !hasAnalyticsConsent()) return;
 
       enableConsentAndLoadTracking();
 
@@ -97,13 +100,31 @@ export function useAnalytics() {
       }
     };
 
-    syncAndTrack();
+    const scheduleAfterLoad = () => {
+      if (!hasAnalyticsConsent()) return;
+      idleTimer = window.setTimeout(() => {
+        if ("requestIdleCallback" in window) {
+          (window as any).requestIdleCallback(() => runTracking(), { timeout: 2000 });
+        } else {
+          runTracking();
+        }
+      }, 250);
+    };
+
+    if (document.readyState === "complete") {
+      scheduleAfterLoad();
+    } else {
+      window.addEventListener("load", scheduleAfterLoad, { once: true });
+    }
 
     const onConsentChange = () => {
-      syncAndTrack();
+      runTracking();
     };
     window.addEventListener(CONSENT_CHANGE_EVENT, onConsentChange);
     return () => {
+      cancelled = true;
+      if (idleTimer !== undefined) window.clearTimeout(idleTimer);
+      window.removeEventListener("load", scheduleAfterLoad);
       window.removeEventListener(CONSENT_CHANGE_EVENT, onConsentChange);
     };
   }, [location]);

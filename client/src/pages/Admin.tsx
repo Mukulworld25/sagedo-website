@@ -26,6 +26,7 @@ import {
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { format } from "date-fns";
+import { SeoHead } from "@/components/SeoHead";
 
 // Extended Order type to include joined fields from backend
 interface AdminOrder extends Order {
@@ -144,6 +145,12 @@ export default function Admin() {
 
   return (
     <div className="min-h-screen bg-background pb-20">
+      <SeoHead
+        path="/admin"
+        title="Admin Command Center | SAGEDO"
+        description="Internal SAGEDO operations workspace for managing client orders and updates."
+        noindex
+      />
       {/* HEADER */}
       <div className="bg-card border-b pt-24 pb-6 px-4 sm:px-8">
         <div className="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">

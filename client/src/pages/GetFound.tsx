@@ -1,14 +1,16 @@
 import React from "react";
 import { SectionPageShell } from "@/components/SectionPageShell";
-import PhoneSpeedAuditSection from "@/components/PhoneSpeedAuditSection";
+import LazyBelowFold from "@/components/LazyBelowFold";
 import { Term } from "@/components/Term";
+
+const PhoneSpeedAuditSection = React.lazy(() => import("@/components/PhoneSpeedAuditSection"));
 
 export default function GetFound() {
   return (
     <SectionPageShell
       path="/get-found"
       title="Get Found on Google, Maps and AI Assistants | SAGEDO"
-      description="Get found by nearby customers and AI assistants. SEO fix from Rs 499, Full Visibility Fix (SEO + AEO + GEO), Google Business Profile, fast websites, mobile apps, logos, and banners."
+      description="Get found by nearby buyers and AI assistants with Rs 499 SEO fixes, Google Business setup, Full Visibility Fix, fast websites, and local SEO."
       eyebrow="Visibility and Search"
       heroHeading="Make it easy for buyers and AI tools to find your business."
       heroSubline={
@@ -71,7 +73,11 @@ export default function GetFound() {
           ],
         },
       ]}
-      extraSections={<PhoneSpeedAuditSection />}
+      extraSections={
+        <LazyBelowFold minHeight={620}>
+          <PhoneSpeedAuditSection />
+        </LazyBelowFold>
+      }
       faqs={[
         {
           question: "What is included in the Rs 499 SEO Fix?",

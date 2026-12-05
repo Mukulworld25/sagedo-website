@@ -26,6 +26,9 @@ import {
   type OrderActivity,
   type InsertOrderActivity,
   orderActivities,
+  type WallOfFameEntry,
+  type InsertWallOfFameEntry,
+  wallOfFameEntries,
 } from "../shared/schema.js";
 import { db, isDatabaseConfigured } from "./db.js";
 import { eq, desc, sql, gte } from "drizzle-orm";
@@ -81,6 +84,10 @@ export interface IStorage {
   createFeedback(feedback: InsertFeedback): Promise<Feedback>;
   getAllFeedbacks(): Promise<Feedback[]>;
   createContactMessage(message: InsertContactMessage): Promise<ContactMessage>;
+
+  // Wall of Fame operations
+  getApprovedWallOfFameEntries(): Promise<WallOfFameEntry[]>;
+  createWallOfFameEntry(entry: InsertWallOfFameEntry): Promise<WallOfFameEntry>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -559,6 +566,33 @@ export class DatabaseStorage implements IStorage {
       .orderBy(desc(tokenTransactions.createdAt))
       .limit(1);
     return result;
+  }
+
+  // Wall of Fame operations (always forces approved=false on creation and reads approved=true only)
+  async getApprovedWallOfFameEntries(): Promise<WallOfFameEntry[]> {
+    return await db
+      .select()
+      .from(wallOfFameEntries)
+      .where(eq(wallOfFameEntries.approved, true))
+      .orderBy(desc(wallOfFameEntries.createdAt));
+  }
+
+  async createWallOfFameEntry(entry: InsertWallOfFameEntry): Promise<WallOfFameEntry> {
+    const [created] = await db
+      .insert(wallOfFameEntries)
+      .values({
+        name: entry.name.trim(),
+        role: entry.role?.trim() ? entry.role.trim() : null,
+        business: entry.business.trim(),
+        city: entry.city.trim(),
+        rating: entry.rating,
+        shortText: entry.shortText.trim(),
+        photoFree: true,
+        consentPublic: true,
+        approved: false,
+      })
+      .returning();
+    return created;
   }
 }
 

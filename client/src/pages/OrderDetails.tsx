@@ -25,6 +25,7 @@ import {
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { useState } from "react";
+import { SeoHead } from "@/components/SeoHead";
 
 interface OrderDetails {
     id: string;
@@ -224,6 +225,12 @@ export default function OrderDetailsPage() {
 
     return (
         <div className="min-h-screen pt-24 pb-16 px-4 sm:px-6 lg:px-8">
+            <SeoHead
+                path="/admin/orders"
+                title="Order Workspace | SAGEDO"
+                description="Manage delivery files, requirements, and order milestones on SAGEDO."
+                noindex
+            />
             <div className="max-w-4xl mx-auto">
                 {/* Back Button */}
                 <Link href="/admin">

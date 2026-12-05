@@ -25,6 +25,7 @@ import {
     Loader2
 } from "lucide-react";
 import { queryClient } from "@/lib/queryClient";
+import { SeoHead } from "@/components/SeoHead";
 import {
     Dialog,
     DialogContent,
@@ -229,6 +230,12 @@ export default function Settings() {
 
     return (
         <div className="min-h-screen py-20 px-4">
+            <SeoHead
+                path="/settings"
+                title="Account Settings | SAGEDO"
+                description="Manage your SAGEDO profile preferences, theme, and notifications."
+                noindex
+            />
             <div className="max-w-2xl mx-auto space-y-6">
                 <h1 className="text-3xl font-bold text-foreground">{t("settings.title")}</h1>
 

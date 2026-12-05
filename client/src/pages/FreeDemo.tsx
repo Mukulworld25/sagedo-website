@@ -154,12 +154,18 @@ export default function FreeDemo() {
     return (
         <>
             <Helmet>
-                <title>Get Your Free Preview | SAGEDO</title>
-                <meta 
-                    name="description" 
-                    content="See your business the way Google and AI will show it. Free preview in 24 hours. Concept homepage, Google profile draft, and AI snapshot." 
+                <title>Free 24-Hour Business Preview | SAGEDO</title>
+                <meta
+                    name="description"
+                    content="Request a free 24-hour preview showing your concept homepage, Google Business draft, and AI search snapshot. Zero payment or obligation."
                 />
                 <link rel="canonical" href="https://sagedo.in/free-demo" />
+                <meta property="og:title" content="Free 24-Hour Business Preview | SAGEDO" />
+                <meta property="og:description" content="Request a free 24-hour preview showing your concept homepage, Google Business draft, and AI search snapshot. Zero payment or obligation." />
+                <meta property="og:url" content="https://sagedo.in/free-demo" />
+                <meta name="twitter:card" content="summary_large_image" />
+                <meta name="twitter:title" content="Free 24-Hour Business Preview | SAGEDO" />
+                <meta name="twitter:description" content="Request a free 24-hour preview showing your concept homepage, Google Business draft, and AI search snapshot. Zero payment or obligation." />
             </Helmet>
 
             <main className="min-h-screen bg-[#09090b] text-white pt-24 pb-20 relative overflow-hidden">

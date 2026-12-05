@@ -13,6 +13,7 @@ export default function FreeDemoThanks() {
         <>
             <Helmet>
                 <title>Preview Request Received | SAGEDO</title>
+                <meta name="description" content="We received your free 24-hour preview request and will share drafts on WhatsApp." />
                 <meta name="robots" content="noindex, nofollow" />
             </Helmet>
 

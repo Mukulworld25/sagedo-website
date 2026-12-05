@@ -130,12 +130,18 @@ export default function Locations() {
   return (
     <div className="min-h-screen pt-28 pb-20 px-4 sm:px-6 lg:px-8 bg-background text-foreground">
       <Helmet>
-        <title>Regional Service Locations &amp; Hubs | SAGEDO</title>
+        <title>Service Locations &amp; City Hubs | SAGEDO</title>
         <meta
           name="description"
-          content="Explore SAGEDO's regional hubs, local SEO landing pages, and specialized AI automation infrastructure across Bangalore, Chandigarh, Delhi NCR, Mumbai, and nationwide."
+          content="Explore SAGEDO service hubs across Chandigarh, Mohali, Panchkula, Zirakpur, Ludhiana, Delhi NCR, Mumbai, Bangalore, Hyderabad, and Pune."
         />
         <link rel="canonical" href="https://sagedo.in/locations" />
+        <meta property="og:title" content="Service Locations & City Hubs | SAGEDO" />
+        <meta property="og:description" content="Explore SAGEDO service hubs across Chandigarh, Mohali, Panchkula, Zirakpur, Ludhiana, Delhi NCR, Mumbai, Bangalore, Hyderabad, and Pune." />
+        <meta property="og:url" content="https://sagedo.in/locations" />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content="Service Locations & City Hubs | SAGEDO" />
+        <meta name="twitter:description" content="Explore SAGEDO service hubs across Chandigarh, Mohali, Panchkula, Zirakpur, Ludhiana, Delhi NCR, Mumbai, Bangalore, Hyderabad, and Pune." />
       </Helmet>
 
       <div className="max-w-6xl mx-auto">
@@ -318,7 +324,7 @@ export default function Locations() {
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-neutral-800 hover:bg-neutral-700 text-neutral-200 text-sm font-semibold transition-colors border border-neutral-700/60"
             >
-              WhatsApp Direct (+91 62849 25684)
+              WhatsApp Direct (+91 6284925684)
             </a>
           </div>
         </div>

@@ -52,7 +52,7 @@ const previewProfiles: Record<BusinessType, PreviewData> = {
       "Distributor Lead Routing by City/Pincode",
       "Zero SaaS Fees: Replaces Zoho/HubSpot with Custom CRM"
     ],
-    mockupImage: "/sample_sagedo_calculator.png",
+    mockupImage: "/sample_sagedo_calculator.webp",
     metrics: "42-second response to factory procurement tenders"
   },
   d2c: {
@@ -65,7 +65,7 @@ const previewProfiles: Record<BusinessType, PreviewData> = {
       "98+ Google Lighthouse Performance Score",
       "Native Meta Conversion API (CAPI) Integration"
     ],
-    mockupImage: "/sample_sagedo_home.png",
+    mockupImage: "/sample_sagedo_home.webp",
     metrics: "Zero ad budget wasted on bounce — 98 Lighthouse speed"
   },
   saas: {
@@ -78,7 +78,7 @@ const previewProfiles: Record<BusinessType, PreviewData> = {
       "Full REST & Webhook APIs for Seamless Tally/ERP Sync",
       "Self-Hosted on your own ₹800/mo VPS or Cloud Server"
     ],
-    mockupImage: "/sample_sagedo_calculator.png",
+    mockupImage: "/sample_sagedo_calculator.webp",
     metrics: "Saves ₹1,80,000/year on recurring per-seat SaaS taxes"
   }
 };

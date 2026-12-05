@@ -1,11 +1,15 @@
+import React, { Suspense, useState } from "react";
 import { Link } from "wouter";
-import { FeedbackDialog } from "./FeedbackDialog";
-import { Mail, Phone, MessageCircle } from "lucide-react";
+import { Mail, Phone, MessageSquare } from "lucide-react";
 import { WhatsAppIcon, InstagramIcon, LinkedInIcon, YouTubeIcon, GooglePlayIcon } from "@/components/icons/PlatformIcons";
 import { CONTACT } from "@shared/contact";
 
+const LazyFeedbackDialog = React.lazy(() =>
+  import("./FeedbackDialog").then((m) => ({ default: m.FeedbackDialog }))
+);
+
 export default function Footer() {
-  const currentYear = new Date().getFullYear();
+  const [loadFeedback, setLoadFeedback] = useState(false);
 
   return (
     <footer className="mt-20 border-t border-border/20 bg-neutral-900 relative overflow-hidden text-white">
@@ -13,8 +17,12 @@ export default function Footer() {
       <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
         <div className="absolute w-64 h-64 bg-primary/20 rounded-full blur-[120px]" />
         <img
-          src="/sagedo_logo_pro_clean.png"
+          src="/sagedo_logo_sm.webp"
           alt=""
+          width={320}
+          height={320}
+          loading="lazy"
+          decoding="async"
           className="relative w-[320px] h-[320px] object-contain opacity-[0.05]"
           style={{ filter: 'contrast(1.2)' }}
         />
@@ -28,8 +36,12 @@ export default function Footer() {
           <div className="space-y-4">
             <div className="flex items-center gap-2.5">
               <img
-                src="/sagedo_logo_pro_clean.png"
+                src="/sagedo_logo_sm.webp"
                 alt="SAGEDO"
+                width={36}
+                height={36}
+                loading="lazy"
+                decoding="async"
                 className="w-9 h-9 rounded-full object-cover border border-neutral-800 shadow-sm"
               />
               <span className="text-xl font-bold tracking-tight text-white">SAGEDO</span>
@@ -202,7 +214,20 @@ export default function Footer() {
                 </Link>
               </li>
               <li className="pt-1">
-                <FeedbackDialog />
+                {loadFeedback ? (
+                  <Suspense fallback={null}>
+                    <LazyFeedbackDialog defaultOpen />
+                  </Suspense>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setLoadFeedback(true)}
+                    className="inline-flex items-center px-3 py-1.5 rounded-md text-xs font-medium text-muted-foreground hover:text-primary min-h-[44px] sm:min-h-0 transition-colors cursor-pointer"
+                  >
+                    <MessageSquare className="w-4 h-4 mr-2" />
+                    Give Feedback
+                  </button>
+                )}
               </li>
             </ul>
           </div>
@@ -246,6 +271,24 @@ export default function Footer() {
               </li>
             </ul>
           </div>
+        </div>
+
+        {/* Resource & Guide Links (zero orphan coverage) */}
+        <div className="pt-6 pb-5 border-t border-border/20 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs text-neutral-400">
+          <Link href="/wall-of-fame"><span className="hover:text-white transition-colors cursor-pointer">Wall of Fame</span></Link>
+          <Link href="/feedback"><span className="hover:text-white transition-colors cursor-pointer">Share Feedback</span></Link>
+          <Link href="/visibility"><span className="hover:text-white transition-colors cursor-pointer">Maps &amp; AI Visibility</span></Link>
+          <Link href="/about-founder"><span className="hover:text-white transition-colors cursor-pointer">Founder: Mukul Dhiman</span></Link>
+          <Link href="/faq"><span className="hover:text-white transition-colors cursor-pointer">FAQ</span></Link>
+          <Link href="/blog"><span className="hover:text-white transition-colors cursor-pointer">Blog &amp; Case Studies</span></Link>
+          <Link href="/tools/ai-readiness-check"><span className="hover:text-white transition-colors cursor-pointer">AI Readiness Check</span></Link>
+          <Link href="/agency-partner"><span className="hover:text-white transition-colors cursor-pointer">White-Label Partners</span></Link>
+          <Link href="/alternatives/agency-alternative"><span className="hover:text-white transition-colors cursor-pointer">SAGEDO vs Agencies</span></Link>
+          <Link href="/alternatives/freelancer-alternative"><span className="hover:text-white transition-colors cursor-pointer">SAGEDO vs Freelancers</span></Link>
+          <Link href="/alternatives/diy-ai-alternative"><span className="hover:text-white transition-colors cursor-pointer">SAGEDO vs DIY AI</span></Link>
+          <a href="/new-business-setup-india.html" className="hover:text-white transition-colors">New Business Setup</a>
+          <a href="/llm-info.html" className="hover:text-white transition-colors">AI Dossier</a>
+          <a href="/llms.txt" className="hover:text-white transition-colors">llms.txt</a>
         </div>
 
         {/* Sleek Bottom Bar */}

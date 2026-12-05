@@ -1,12 +1,15 @@
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { Link } from "wouter";
 import { ArrowRight, CheckCircle2, ShieldCheck, X } from "lucide-react";
 import SovereignHero from "@/components/SovereignHero";
-import SovereignEngineShowcase from "@/components/SovereignEngineShowcase";
-import SovereignProofViewports from "@/components/SovereignProofViewports";
-import PhoneSpeedAuditSection from "@/components/PhoneSpeedAuditSection";
-import StudioReleaseCertificate from "@/components/StudioReleaseCertificate";
-import EliteTestimonialsSection from "@/components/EliteTestimonialsSection";
+import LazyBelowFold from "@/components/LazyBelowFold";
+import { SeoHead } from "@/components/SeoHead";
+
+const SovereignEngineShowcase = React.lazy(() => import("@/components/SovereignEngineShowcase"));
+const SovereignProofViewports = React.lazy(() => import("@/components/SovereignProofViewports"));
+const PhoneSpeedAuditSection = React.lazy(() => import("@/components/PhoneSpeedAuditSection"));
+const StudioReleaseCertificate = React.lazy(() => import("@/components/StudioReleaseCertificate"));
+const EliteTestimonialsSection = React.lazy(() => import("@/components/EliteTestimonialsSection"));
 
 const HERO_OUTCOME_STRIP = [
   {
@@ -57,30 +60,15 @@ const MICRO_FUNNEL_CARDS = [
 ];
 
 export default function Home() {
-  const [approvedTestimonials, setApprovedTestimonials] = useState<any[]>([]);
   const [bannerDismissed, setBannerDismissed] = useState(false);
-
-  useEffect(() => {
-    fetch('/api/testimonials/approved')
-      .then(res => {
-        const contentType = res.headers.get("content-type");
-        if (res.ok && contentType && contentType.includes("application/json")) {
-          return res.json();
-        }
-        return [];
-      })
-      .then(data => {
-        if (Array.isArray(data) && data.length > 0) {
-          setApprovedTestimonials(data);
-        }
-      })
-      .catch(() => {
-        // Fallback gracefully without console error
-      });
-  }, []);
 
   return (
     <div className="min-h-screen bg-[#04060A] text-white selection:bg-emerald-500 selection:text-black">
+      <SeoHead
+        path="/"
+        title="SAGEDO | AI + Human Business Systems, SEO & CRMs"
+        description="SAGEDO builds websites, Google visibility, WhatsApp bots, and zero-seat CRMs for Indian businesses. Start from Rs 499."
+      />
 
       {/* (a) Dismissible Pencil Banner with Reserved Height to prevent CLS */}
       <div className="pt-16 bg-[#030303]">
@@ -194,15 +182,25 @@ export default function Home() {
       </section>
 
       {/* (e) REMAINING HOMEPAGE SECTIONS (Enterprise Rs 45,000+ tiers live on /services only) */}
-      <SovereignEngineShowcase />
+      <LazyBelowFold minHeight={720}>
+        <SovereignEngineShowcase />
+      </LazyBelowFold>
 
-      <SovereignProofViewports />
+      <LazyBelowFold minHeight={640}>
+        <SovereignProofViewports />
+      </LazyBelowFold>
 
-      <PhoneSpeedAuditSection />
+      <LazyBelowFold minHeight={620}>
+        <PhoneSpeedAuditSection />
+      </LazyBelowFold>
 
-      <StudioReleaseCertificate />
+      <LazyBelowFold minHeight={680}>
+        <StudioReleaseCertificate />
+      </LazyBelowFold>
 
-      <EliteTestimonialsSection approvedTestimonials={approvedTestimonials} />
+      <LazyBelowFold minHeight={520}>
+        <EliteTestimonialsSection />
+      </LazyBelowFold>
 
     </div>
   );

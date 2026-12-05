@@ -64,7 +64,7 @@ export default function FounderTrustBar() {
               className="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-neutral-800 hover:bg-neutral-700 text-neutral-200 hover:text-white font-semibold text-sm border border-neutral-700 transition-all hover:-translate-y-0.5"
             >
               <Phone className="w-4 h-4" />
-              <span>+91 62849 25684</span>
+              <span>+91 6284925684</span>
             </a>
           </div>
 

@@ -4,6 +4,7 @@ import { apiRequest } from "@/lib/queryClient";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { CheckCircle, XCircle, Loader2 } from "lucide-react";
+import { SeoHead } from "@/components/SeoHead";
 
 export default function VerifyEmail() {
     const [status, setStatus] = useState<"loading" | "success" | "error">("loading");
@@ -36,6 +37,12 @@ export default function VerifyEmail() {
 
     return (
         <div className="min-h-screen pt-24 pb-16 px-4 flex items-center justify-center">
+            <SeoHead
+                path="/verify-email"
+                title="Verify Email Address | SAGEDO"
+                description="Confirm your email address to activate full SAGEDO dashboard access."
+                noindex
+            />
             <Card className="max-w-md w-full p-8 text-center glass">
                 {status === "loading" && (
                     <div className="flex flex-col items-center">
