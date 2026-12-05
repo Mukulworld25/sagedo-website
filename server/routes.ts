@@ -1,4 +1,6 @@
 import type { Express } from "express";
+import crypto from "crypto";
+import { waitUntil } from "@vercel/functions";
 import { storage } from "./storage.js";
 import { setupAuth, registerCustomer, loginUser, isAuthenticated, isAdmin, generate2FASecret, generate2FAQRCode, verify2FAToken } from "./auth.js";
 import { createPaymentOrder, verifyPaymentSignature, getPublicRazorpayKeyId, getRazorpayKeyMode, isRazorpayProductionEnv, formatRazorpayError } from "./payment.js";
@@ -12,6 +14,43 @@ import PDFDocument from 'pdfkit';
 import multer from "multer";
 import rateLimit from "express-rate-limit";
 import { supabase, getSupabaseClient, uploadToSupabase, uploadMultipleToSupabase } from "./supabase.js";
+
+export const freeDemoNotificationDeps = {
+  sendContactEmail,
+  sendAdminTelegramAlert,
+  fetchFn: fetch,
+  waitUntilFn: waitUntil,
+  timeoutMs: 3000,
+};
+
+async function runBoundedStep(
+  requestId: string,
+  step: string,
+  fn: () => Promise<void>,
+  timeoutMs: number
+): Promise<void> {
+  const stepStart = Date.now();
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    const workPromise = Promise.resolve().then(fn);
+    workPromise.catch(() => {});
+    const timeoutPromise = new Promise<never>((_resolve, reject) => {
+      timer = setTimeout(() => reject(new Error(`StepTimeout(${timeoutMs}ms)`)), timeoutMs);
+    });
+    await Promise.race([workPromise, timeoutPromise]);
+  } catch (err: any) {
+    const errorType = err?.name && err.name !== "Error" ? err.name : err?.code || "StepError";
+    console.error(JSON.stringify({
+      event: "free_demo_step_failed",
+      requestId,
+      step,
+      durationMs: Date.now() - stepStart,
+      errorType,
+    }));
+  } finally {
+    if (timer !== undefined) clearTimeout(timer);
+  }
+}
 
 declare module "express-session" {
   interface SessionData {
@@ -1748,7 +1787,11 @@ export async function registerRoutes(app: Express): Promise<void> {
 
   // ===== Free Preview Form Submission (TASK 1) =====
   app.post('/api/free-demo', demoLimiter, async (req: any, res) => {
+    const startedAt = Date.now();
+    const requestId = String(req.headers['x-vercel-id'] || crypto.randomUUID()).slice(0, 64);
+
     try {
+      const body = req.body && typeof req.body === 'object' ? req.body : {};
       const {
         name,
         business_name,
@@ -1764,11 +1807,11 @@ export async function registerRoutes(app: Express): Promise<void> {
         utm_medium,
         utm_campaign,
         referrer
-      } = req.body;
+      } = body;
 
       // Anti-bot honeypot check: silently accept and discard if honeypot is filled
       if (honeypot) {
-        console.warn('🤖 Honeypot caught bot submission for /api/free-demo');
+        console.warn(JSON.stringify({ event: 'free_demo_honeypot', requestId, durationMs: Date.now() - startedAt }));
         return res.json({ success: true, message: 'Preview request received' });
       }
 
@@ -1791,73 +1834,45 @@ export async function registerRoutes(app: Express): Promise<void> {
         return res.status(400).json({ message: 'WhatsApp contact consent is required' });
       }
 
-      console.log('📋 Free Preview Request:', { name, business_name, city, whatsapp, email, website, interests });
-
-      // Standardized Lead Alert Payload for internal queues & speed-to-lead SLA
-      const leadAlertPayload = {
-        name: name.trim(),
-        email: (email || req.body.email || '').trim() || null,
-        phone: whatsapp.trim(),
-        whatsapp: whatsapp.trim(),
-        businessName: business_name.trim(),
-        business_name: business_name.trim(),
-        city: city.trim(),
-        website: website ? website.trim() : null,
-        timeline: '24-hour Free Preview',
-        notes: note ? note.trim() : null,
-        interests: Array.isArray(interests) ? interests : [],
-        utm: { utm_source, utm_medium, utm_campaign, referrer },
-        submittedAt: new Date().toISOString(),
-        source: 'sagedo.in/free-demo'
-      };
-
-      // Outbound Webhook dispatch to internal alert queue when configured
-      const webhookUrl = process.env.LEAD_ALERT_WEBHOOK_URL || process.env.WHATSAPP_WEBHOOK_URL;
-      const webhookPromise = webhookUrl
-        ? fetch(webhookUrl, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(leadAlertPayload),
-            signal: AbortSignal.timeout(3000)
-          }).catch(err => {
-            console.error('Lead alert webhook delivery failed:', err.message);
-          })
-        : Promise.resolve();
-
-      // Parallelize Supabase persistence and Telegram + email alerts so all settle before serverless freeze
       const enrichedNote = email
         ? [note ? note.trim() : null, `Email: ${email.trim()}`].filter(Boolean).join(' | ')
         : (note ? note.trim() : null);
 
-      const dbPromise = (async () => {
-        try {
-          const { error: dbError } = await supabase
-            .from('demo_requests')
-            .insert([{
-              name: name.trim(),
-              business_name: business_name.trim(),
-              city: city.trim(),
-              whatsapp: whatsapp.trim(),
-              website: website ? website.trim() : null,
-              interests: Array.isArray(interests) ? interests : [],
-              note: enrichedNote,
-              consent: Boolean(consent),
-              utm_source: utm_source || null,
-              utm_medium: utm_medium || null,
-              utm_campaign: utm_campaign || null,
-              referrer: referrer || null,
-              status: 'new'
-            }]);
+      const stepTimeout = freeDemoNotificationDeps.timeoutMs;
+      await runBoundedStep(requestId, 'db_insert', async () => {
+        const { error: dbError } = await supabase
+          .from('demo_requests')
+          .insert([{
+            name: name.trim(),
+            business_name: business_name.trim(),
+            city: city.trim(),
+            whatsapp: whatsapp.trim(),
+            website: website ? website.trim() : null,
+            interests: Array.isArray(interests) ? interests : [],
+            note: enrichedNote,
+            consent: Boolean(consent),
+            utm_source: utm_source || null,
+            utm_medium: utm_medium || null,
+            utm_campaign: utm_campaign || null,
+            referrer: referrer || null,
+            status: 'new'
+          }]);
 
-          if (dbError) {
-            console.error('Supabase demo_requests insert error:', dbError);
-          }
-        } catch (insertErr) {
-          console.error('Error inserting demo request to database:', insertErr);
+        if (dbError) {
+          throw new Error(dbError.code || dbError.message || 'SupabaseInsertError');
         }
-      })();
+      }, 5000);
 
-      // Send admin notification email & Telegram alert
+      console.log(JSON.stringify({
+        event: 'free_demo_saved',
+        requestId,
+        durationMs: Date.now() - startedAt,
+      }));
+
+      if (!res.headersSent) {
+        res.status(200).json({ success: true, message: 'Preview request received', requestId });
+      }
+
       const interestList = Array.isArray(interests) && interests.length > 0
         ? interests.join(', ')
         : 'None specified';
@@ -1872,25 +1887,67 @@ export async function registerRoutes(app: Express): Promise<void> {
       const safeReferrer = escapeHtml(referrer || 'Direct');
       const safeUtm = `${escapeHtml(utm_source || '-')} / ${escapeHtml(utm_medium || '-')} / ${escapeHtml(utm_campaign || '-')}`;
 
-      const emailPromise = sendContactEmail(
-        safeName,
-        safeWhatsapp,
-        `🔥 FREE PREVIEW REQUEST: ${safeBusiness} (${safeCity})`,
-        `Name: ${safeName}\nBusiness: ${safeBusiness}\nCity: ${safeCity}\nWhatsApp: ${safeWhatsapp}\nEmail: ${safeEmail}\nWebsite: ${safeWebsite}\nInterests: ${safeInterests}\nNote: ${safeNote}\nReferrer: ${safeReferrer}\nUTM: ${safeUtm}`
-      ).catch((emailErr: any) => {
-        console.error('Admin notification email failed for free demo:', emailErr);
-      });
+      const webhookUrl = (process.env.LEAD_ALERT_WEBHOOK_URL || process.env.WHATSAPP_WEBHOOK_URL || '').trim();
+      const leadAlertPayload = {
+        name: name.trim(),
+        email: (email || body.email || '').trim() || null,
+        phone: whatsapp.trim(),
+        whatsapp: whatsapp.trim(),
+        businessName: business_name.trim(),
+        business_name: business_name.trim(),
+        city: city.trim(),
+        website: website ? website.trim() : null,
+        timeline: '24-hour Free Preview',
+        notes: note ? note.trim() : null,
+        interests: Array.isArray(interests) ? interests : [],
+        utm: { utm_source, utm_medium, utm_campaign, referrer },
+        submittedAt: new Date().toISOString(),
+        source: 'sagedo.in/free-demo'
+      };
 
-      const telegramPromise = sendAdminTelegramAlert(
-        `🔥 FREE PREVIEW REQUEST: ${business_name.trim()} (${city.trim()})\nName: ${name.trim()}\nWhatsApp: ${whatsapp.trim()}\nEmail: ${email || 'Not provided'}\nInterests: ${interestList}`
-      );
+      const backgroundNotifications = Promise.allSettled([
+        runBoundedStep(requestId, 'email', () =>
+          freeDemoNotificationDeps.sendContactEmail(
+            safeName,
+            safeWhatsapp,
+            `🔥 FREE PREVIEW REQUEST: ${safeBusiness} (${safeCity})`,
+            `Name: ${safeName}\nBusiness: ${safeBusiness}\nCity: ${safeCity}\nWhatsApp: ${safeWhatsapp}\nEmail: ${safeEmail}\nWebsite: ${safeWebsite}\nInterests: ${safeInterests}\nNote: ${safeNote}\nReferrer: ${safeReferrer}\nUTM: ${safeUtm}`
+          ),
+          stepTimeout
+        ),
+        runBoundedStep(requestId, 'telegram', () =>
+          freeDemoNotificationDeps.sendAdminTelegramAlert(
+            `🔥 FREE PREVIEW REQUEST: ${business_name.trim()} (${city.trim()})\nName: ${name.trim()}\nWhatsApp: ${whatsapp.trim()}\nEmail: ${email || 'Not provided'}\nInterests: ${interestList}`
+          ),
+          stepTimeout
+        ),
+        webhookUrl
+          ? runBoundedStep(requestId, 'webhook', async () => {
+              const resp = await freeDemoNotificationDeps.fetchFn(webhookUrl, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(leadAlertPayload),
+                signal: AbortSignal.timeout(stepTimeout),
+              });
+              if (!resp.ok) {
+                throw new Error(`WebhookHTTP_${resp.status}`);
+              }
+            }, stepTimeout)
+          : Promise.resolve(),
+      ]);
 
-      await Promise.allSettled([dbPromise, emailPromise, telegramPromise, webhookPromise]);
-
-      res.json({ success: true, message: 'Preview request received' });
+      freeDemoNotificationDeps.waitUntilFn(backgroundNotifications);
     } catch (error: any) {
-      console.error('Free demo error:', error);
-      res.status(500).json({ message: 'Failed to submit preview request' });
+      console.error(JSON.stringify({
+        event: 'free_demo_failed',
+        requestId,
+        step: 'handler',
+        durationMs: Date.now() - startedAt,
+        errorType: error?.name || 'Error',
+      }));
+      if (!res.headersSent) {
+        res.status(500).json({ message: 'Failed to submit preview request' });
+      }
     }
   });
 
