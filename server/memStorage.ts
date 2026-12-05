@@ -134,7 +134,8 @@ export class MemStorage implements IStorage {
     // User
     async getUser(id: string): Promise<User | undefined> { return this.users.get(id); }
     async getUserByEmail(email: string): Promise<User | undefined> {
-        return Array.from(this.users.values()).find(u => u.email === email);
+        const normalized = email.trim().toLowerCase();
+        return Array.from(this.users.values()).find(u => (u.email || '').toLowerCase() === normalized);
     }
     async createUser(user: any): Promise<User> {
         const newUser = { ...user, id: user.id || uuidv4(), createdAt: new Date() };
@@ -142,9 +143,12 @@ export class MemStorage implements IStorage {
         return newUser;
     }
     async upsertUser(user: UpsertUser): Promise<User> {
-        const existing = Array.from(this.users.values()).find(u => u.email === user.email);
-        const id = existing ? existing.id : uuidv4();
-        const newUser = { ...existing, ...user, id } as User;
+        const normalizedEmail = user.email ? user.email.trim().toLowerCase() : undefined;
+        const existing = Array.from(this.users.values()).find(u =>
+            (user.id && u.id === user.id) || (normalizedEmail && (u.email || '').toLowerCase() === normalizedEmail)
+        );
+        const id = existing ? existing.id : (user.id || uuidv4());
+        const newUser = { ...existing, ...user, email: normalizedEmail ?? existing?.email, id } as User;
         this.users.set(id, newUser);
         return newUser;
     }
@@ -187,6 +191,9 @@ export class MemStorage implements IStorage {
         return Array.from(this.orders.values()).filter(o => o.userId === userId);
     }
     async createOrder(order: InsertOrder): Promise<Order> {
+        if (!this.users.has(order.userId)) {
+            throw new Error('insert or update on table "orders" violates foreign key constraint "orders_user_id_users_id_fk"');
+        }
         const newOrder = { ...order, id: uuidv4(), createdAt: new Date(), updatedAt: new Date() } as Order;
         this.orders.set(newOrder.id, newOrder);
         return newOrder;
