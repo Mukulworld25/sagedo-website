@@ -1691,7 +1691,12 @@ export async function registerRoutes(app: Express): Promise<void> {
   // =======================
   // BRUNO AI CHAT
   // =======================
-  app.post('/api/bruno/chat', async (req: any, res) => {
+  app.get('/api/bruno-health', async (_req, res) => {
+    const health = await BrunoBrain.probeHealth();
+    res.status(200).json(health);
+  });
+
+  const handleBrunoPost = async (req: any, res: any) => {
     try {
       const { message, personality } = req.body || {};
 
@@ -1716,7 +1721,10 @@ export async function registerRoutes(app: Express): Promise<void> {
         options: ['Talk to Human', 'Try Again']
       });
     }
-  });
+  };
+
+  app.post('/api/bruno', handleBrunoPost);
+  app.post('/api/bruno/chat', handleBrunoPost);
 
   // ═══════════════════════════════════════════════
   // MOBILE APP - Server-Side Gemini Proxy
