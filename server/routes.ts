@@ -1681,33 +1681,29 @@ export async function registerRoutes(app: Express): Promise<void> {
   // =======================
   // BRUNO AI CHAT
   // =======================
-  const brunoChatLimiter = rateLimit({
-    windowMs: 60 * 1000, // 1 minute
-    max: 15, // 15 messages per minute per IP
-    message: "Too many messages, please slow down."
-  });
-
-  app.post('/api/bruno/chat', brunoChatLimiter, async (req: any, res) => {
+  app.post('/api/bruno/chat', async (req: any, res) => {
     try {
-      const { message, personality } = req.body;
+      const { message, personality } = req.body || {};
 
       if (!message || typeof message !== 'string') {
         return res.status(400).json({ text: "Please send a message!", options: [] });
       }
 
       const userId = req.session?.user?.id;
+      const clientIp = req.ip || req.socket?.remoteAddress || 'anonymous';
       const response = await BrunoBrain.processMessage(
         userId,
         message.trim(),
-        personality || 'standard'
+        personality || 'standard',
+        clientIp
       );
 
       res.json(response);
     } catch (error) {
-      console.error('Bruno chat error:', error);
+      console.error('Bruno chat error:', (error as any)?.name || 'Error');
       res.status(500).json({
-        text: "I'm having trouble thinking right now! 🙈 Try again or reach us on WhatsApp.",
-        options: ['Contact WhatsApp', 'Try Again']
+        text: `I am having trouble right now. Please try again or reach our team on WhatsApp at ${CONTACT.phone}.`,
+        options: ['Talk to Human', 'Try Again']
       });
     }
   });
