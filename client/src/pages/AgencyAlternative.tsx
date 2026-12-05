@@ -35,8 +35,8 @@ export default function AgencyAlternative() {
                         <div className="space-y-6 text-lg text-muted-foreground leading-relaxed">
                             <p>If you've worked with a digital agency in India, you know the drill: ₹50,000 to ₹5,00,000 retainers, 4-8 week timelines, and an account manager who's juggling 15 other clients. By the time your project ships, the market has moved on.</p>
                             <p>Agencies charge premium because of their overhead — fancy offices, HR departments, account managers, and "strategy teams." <strong className="text-foreground">You're paying for their infrastructure, not your output.</strong></p>
-                            <p>SAGEDO is different. We're a lean, AI-powered execution team based in Chandigarh. We use AI to handle the speed and humans to ensure the quality. The result? <strong className="text-foreground">Agency-quality work at 70-80% lower cost, delivered in days instead of weeks.</strong></p>
-                            <p>We don't have fancy offices. We don't have account managers. We have one thing: <strong className="text-foreground">the ability to execute faster and better than any agency in India.</strong></p>
+                            <p>SAGEDO is different. We're a lean, AI-powered execution team headquartered at SCO-38, Mohali City Centre (Chandigarh Tricity). We use AI to handle the speed and humans to ensure the quality. The result? <strong className="text-foreground">Agency-quality work at 70-80% lower cost, delivered in days instead of weeks.</strong></p>
+                            <p>We operate with lean engineering overhead instead of bloated agency departments. We don't have account managers. We have one thing: <strong className="text-foreground">the ability to execute faster and better than any agency in India.</strong></p>
                         </div>
                     </div>
 

@@ -10,13 +10,13 @@ const testimonials = [
         name: "Managing Partner",
         role: "Industrial Precision Forge · Ludhiana",
         initials: "MP",
-        text: "42s RFQ Speed. European buyers get dynamic CAD specs and estimates at 2 AM automatically. Closed a ₹14.2L purchase order in week two.",
+        text: "42s RFQ Speed. European buyers receive dynamic CAD specs and estimates at 2 AM automatically without 24–48h delays.",
     },
     {
         name: "Clinic Director",
         role: "Multispecialty Practice · Mohali",
         initials: "CD",
-        text: "0.8s Speed · 3.8% No-Shows. Replaced slow site with sub-second booking. Automated WhatsApp reminders slashed no-shows.",
+        text: "Fast by Design · 3.8% No-Shows. Replaced slow site with fast-by-design booking. Automated WhatsApp reminders slashed no-shows.",
     },
     {
         name: "Head of Admissions",
@@ -28,7 +28,7 @@ const testimonials = [
         name: "Showroom Owner",
         role: "Luxury Retail Storefront · North India",
         initials: "SO",
-        text: "Google 3-Pack #1 · 38 Calls. Rigid schema and localized AEO profiles captured top local map ranking with zero ad spend.",
+        text: "Top 3 in Google Maps results · 38 Calls. Rigid schema and localized AEO profiles captured local map visibility with zero ad spend.",
     },
 ];
 
@@ -80,7 +80,7 @@ const FreeAudit = () => {
     return (
         <>
             <Helmet>
-                <title>Free SAGEDO AI Audit | 24-Hour Delivery</title>
+                <title>Free SAGEDO Audit | 24-Hour Delivery</title>
                 <meta name="description" content="Get a 5-point AI Audit for your business delivered via WhatsApp in 24 hours. Uncover visibility, automation, and revenue gaps." />
             </Helmet>
 
@@ -96,7 +96,7 @@ const FreeAudit = () => {
                                         <Star key={s} className="w-4 h-4 text-yellow-400 fill-yellow-400" />
                                     ))}
                                 </div>
-                                <p className="text-zinc-300 text-sm mb-4 italic">"{t.text}"</p>
+                                <p className="text-zinc-300 text-sm mb-4">{t.text}</p>
                                 <div className="flex items-center gap-3">
                                     <div className="w-10 h-10 rounded-full bg-rose-500/20 flex items-center justify-center text-rose-400 font-bold text-sm">{t.initials}</div>
                                     <div>
@@ -152,7 +152,7 @@ const FreeAudit = () => {
 
                             <div className="flex items-center gap-4 text-sm text-zinc-500 p-4 bg-zinc-900/50 rounded-lg border border-zinc-800">
                                 <Shield className="w-5 h-5 text-zinc-400" />
-                                <p>No sales pressure. No generic fluff. Just 100% actionable advice we'd charge our consulting clients ₹25,000 for.</p>
+                                <p>No sales pressure. No generic fluff. Just 100% actionable advice from our ₹14,999 AI workflow audit methodology.</p>
                             </div>
                         </div>
 
@@ -219,7 +219,7 @@ const FreeAudit = () => {
                                                     onChange={handleChange}
                                                     required
                                                     className="bg-zinc-900 border-zinc-700 text-white placeholder:text-zinc-600 focus-visible:ring-rose-500"
-                                                    placeholder="e.g. SAGE DO"
+                                                    placeholder="e.g. SAGEDO"
                                                 />
                                             </div>
 

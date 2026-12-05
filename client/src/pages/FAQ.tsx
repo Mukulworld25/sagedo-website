@@ -29,7 +29,7 @@ export default function FAQ() {
                         Frequently Asked Questions
                     </h1>
                     <p className="text-lg text-muted-foreground">
-                        Everything you need to know about SAGE DO
+                        Everything you need to know about SAGEDO
                     </p>
                 </div>
 

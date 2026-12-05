@@ -29,14 +29,14 @@ export const allServices: ServiceDetail[] = [
     name: "Digital Presence Engine",
     category: "Business",
     description: "Inbound lead capture & WhatsApp gateway for rapid market validation.",
-    fullDescription: "Stop being invisible. Start capturing high-intent demand. We engineer a sub-1.2s mobile web storefront with direct WhatsApp Cloud API qualification, dynamic quote calculator, and automated founder lead alerts.",
+    fullDescription: "Stop being invisible. Start capturing high-intent demand. We engineer a fast-by-design mobile web storefront with direct WhatsApp Cloud API qualification, dynamic quote calculator, and automated founder lead alerts.",
     price: 45000,
     priceRange: "₹45,000 – ₹75,000",
     imageUrl: "https://images.unsplash.com/photo-1720962158883-b0f2021fb51e?q=80&w=1000&auto=format&fit=crop",
     isGoldenEligible: false,
     deliveryTime: "14 days",
     whyBuy: "High-converting inbound gateway engineered for real ROI.",
-    standardFeatures: ["Custom Mobile Web Storefront (Sub-1.2s LCP)", "WhatsApp Cloud API Lead Webhook", "Interactive Dynamic Calculator / Quoter", "Automated Founder WhatsApp Lead Alerts", "SSL + High-Performance Edge Setup"],
+    standardFeatures: ["Custom Mobile Web Storefront (Fast by design)", "WhatsApp Cloud API Lead Webhook", "Interactive Dynamic Calculator / Quoter", "Automated Founder WhatsApp Lead Alerts", "SSL + High-Performance Edge Setup"],
     premiumFeatures: [],
     maintenance: "Available",
     maintenancePrice: "₹15,000/mo"
@@ -97,8 +97,8 @@ export const allServices: ServiceDetail[] = [
     id: "b02",
     name: "Website Design & Development",
     category: "Business",
-    description: "Your 24/7 high-converting salesperson. Fast, mobile-first, and engineered for sub-1.2s speed.",
-    fullDescription: "A custom-engineered high-converting business website built on React/TypeScript with sub-1.2s LCP. Zero WordPress bloat, zero recurring plugin fees. For SMBs, a lean 5-page conversion engine; for Enterprise, a full bespoke brand architecture with animations, dynamic quoter, and CMS blog.",
+    description: "Your 24/7 high-converting salesperson. Mobile-first, conversion-engineered, and fast by design.",
+    fullDescription: "A custom-engineered high-converting business website built on React/TypeScript and fast by design. Zero WordPress bloat, zero recurring plugin fees. For SMBs, a lean 5-page conversion engine; for Enterprise, a full bespoke brand architecture with animations, dynamic quoter, and CMS blog.",
     price: 10000,
     priceRange: "₹10,000 – ₹20,000 (SMB) / ₹15,000 – ₹30,000 (Enterprise)",
     imageUrl: "/sample-business-website.png",
@@ -107,7 +107,7 @@ export const allServices: ServiceDetail[] = [
     whyBuy: "Every day without a website is revenue left on the table.",
     badge: "High Demand",
     standardFeatures: ["5-page high-converting website", "Mobile-first responsive UX", "Lead capture & WhatsApp API", "SEO / GEO / AEO foundation", "1 month dedicated support"],
-    premiumFeatures: ["Custom interactive quoter", "E-commerce & payment bridge", "Advanced SEO / GEO / AEO", "3 months priority support", "Core Web Vitals sub-1.2s optimization"],
+    premiumFeatures: ["Custom interactive quoter", "E-commerce & payment bridge", "Advanced SEO / GEO / AEO", "3 months priority support", "Core Web Vitals performance optimization"],
     maintenance: "Speed + security + updates + uptime monitoring",
     maintenancePrice: "₹1,499/mo"
   },
@@ -192,7 +192,7 @@ export const allServices: ServiceDetail[] = [
     imageUrl: "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?q=80&w=1000&auto=format&fit=crop",
     isGoldenEligible: false,
     deliveryTime: "24–48 hours",
-    whyBuy: "Access to crore-level government loans and schemes. Cost: ₹499.",
+    whyBuy: "Access to crore-level government loans and schemes. Cost: ₹1,999.",
     standardFeatures: ["Udyam portal registration", "Certificate delivery", "Benefits guide"],
     premiumFeatures: ["Multiple business registration", "Annual renewal reminder", "Scheme advisory"],
     maintenance: "Not required",
@@ -349,7 +349,7 @@ export const allServices: ServiceDetail[] = [
     standardFeatures: ["800–1200 words", "Keyword optimized", "Meta title + description", "1 revision", "Published or delivered"],
     premiumFeatures: ["2000+ words", "Custom graphics", "Social media snippets", "Email newsletter version", "Unlimited revisions"],
     maintenance: "1 post/month included in SEO / GEO / AEO maintenance plan",
-    maintenancePrice: "₹699/post standalone"
+    maintenancePrice: "₹1,499/post standalone"
   },
   {
     id: "b18",
@@ -515,7 +515,7 @@ export const allServices: ServiceDetail[] = [
     howWeStart: 'Share your business phone number and current call volume estimate.',
     whatItTakes: 'Active business phone number, WhatsApp Business account, and CRM access (or we set one up).',
     whatIsIncluded: ['Missed-call detection & instant auto-reply', '7-day multi-touch follow-up sequence', 'CRM integration with lead tagging', 'Call analytics dashboard', 'Business hours smart-routing', 'Setup & staff training session'],
-    costDetails: '₹9,999 one-time setup + ₹1,499/mo maintenance'
+    costDetails: '₹12,999 one-time setup + ₹1,499/mo maintenance'
   },
   {
     id: 'review_automation',
@@ -538,7 +538,7 @@ export const allServices: ServiceDetail[] = [
     howWeStart: 'Share your Google Business Profile link and customer contact workflow.',
     whatItTakes: 'Google Business Profile, customer phone numbers or email list, and job completion trigger (manual or CRM-based).',
     whatIsIncluded: ['Automated review request system (SMS + WhatsApp)', 'Sentiment-based routing (happy → Google, unhappy → private)', 'Google & Trustpilot integration', '20 pre-written response templates', 'Monthly review analytics report', 'Staff training guide'],
-    costDetails: '₹7,999 one-time setup + ₹999/mo maintenance'
+    costDetails: '₹9,999 one-time setup + ₹999/mo maintenance'
   },
   {
     id: 'paid_ads_management',
@@ -556,11 +556,11 @@ export const allServices: ServiceDetail[] = [
     standardFeatures: ['Google Ads setup & management', 'Meta Ads (Facebook + Instagram)', 'Keyword research & targeting', 'A/B testing', 'Weekly performance reports'],
     premiumFeatures: ['YouTube video ads', 'Retargeting campaigns', 'Landing page design', 'Call tracking integration', 'Competitor ad analysis'],
     maintenance: 'Ongoing campaign management (included in monthly fee)',
-    maintenancePrice: '₹14,999/mo (included)',
+    maintenancePrice: '₹19,999/mo (included)',
     howWeDoIt: 'Business analysis → Keyword/audience research → Ad copy & creative design → Campaign launch → Weekly optimization cycles',
     howWeStart: 'Share your target customer profile, budget, and past ad history (if any).',
     whatItTakes: 'Google Ads account, Meta Business Suite access, monthly ad budget (separate from management fee), and landing page or website.',
     whatIsIncluded: ['Google Search & Display ads management', 'Facebook & Instagram ads management', 'Keyword research & audience targeting', 'Ad copy & creative design', 'Conversion tracking setup', 'Weekly optimization & reporting'],
-    costDetails: '₹14,999/month management fee + ad spend (client-funded separately)'
+    costDetails: '₹19,999/month management fee + ad spend (client-funded separately)'
   },
 ];

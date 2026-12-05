@@ -1,14 +1,18 @@
 /**
- * Canonical Single Source of Truth for SAGE DO Pricing, Packages & SLAs.
- * Covers both commercial tracks:
+ * Canonical Single Source of Truth for SAGEDO Pricing, Packages & SLAs.
+ * Covers all commercial tracks:
  * - Track 1: SMB LaunchPad (One-time builds: ₹15,000 / ₹35,000 / ₹50,000)
  * - Track 2: Enterprise Sovereign Suites (Sovereign infrastructure: ₹45,000 / ₹1,50,000 / ₹3,50,000)
+ * - Catalog Services, Combos, Consultations & Maintenance Retainers
  */
+
+export type PricingTrack = 'smb' | 'enterprise' | 'combo' | 'consult' | 'service' | 'maintenance';
+export type PaymentPlanType = 'full' | 'half' | 'installment_3x';
 
 export interface PricingPackage {
   id: string; // Canonical SKU ID (e.g. 'smb_starter', 'launch_starter')
   sku: string; // Standardized SKU code (e.g. 'SKU-SMB-15K', 'SKU-ENT-45K')
-  track: 'smb' | 'enterprise' | 'combo' | 'consult';
+  track: PricingTrack;
   tier: 1 | 2 | 3;
   name: string;
   tagline: string;
@@ -43,7 +47,7 @@ export const SMB_LAUNCHPAD_PACKAGES: PricingPackage[] = [
     slaPrototype: "48-Hour Functional Prototype Guarantee",
     slaProduction: "7 calendar days",
     features: [
-      "5-Page High-Converting Mobile Web Storefront (Sub-1s LCP)",
+      "5-Page High-Converting Mobile Web Storefront (Fast by design)",
       "Complete SEO, AEO & GEO Setup + Google Maps 3-Pack",
       "48-Hour Functional Prototype Guarantee to Validate MVP",
       "Professional Brand Logo, Colors & Vector Asset Kit",
@@ -120,7 +124,7 @@ export const ENTERPRISE_SOVEREIGN_SUITES: PricingPackage[] = [
     amcPrice: "₹15,000/mo",
     installmentPlan: "3 milestone installments from ₹15,000/mo",
     features: [
-      "Custom Mobile Web Storefront (Sub-1.2s LCP)",
+      "Custom Mobile Web Storefront (Fast by design)",
       "WhatsApp Cloud API Lead Webhook & Automated Qualification",
       "Interactive Dynamic Revenue Calculator / Quoter",
       "Automated Founder WhatsApp Lead Alerts",
@@ -177,55 +181,222 @@ export const ENTERPRISE_SOVEREIGN_SUITES: PricingPackage[] = [
 ];
 
 // ─────────────────────────────────────────────────────────────────────────────
+// MODULAR SERVICE CATALOG, COMBOS, CONSULTATIONS & MAINTENANCE RETAINERS
+// ─────────────────────────────────────────────────────────────────────────────
+
+function createCatalogPackage(
+  id: string,
+  sku: string,
+  track: PricingTrack,
+  name: string,
+  tagline: string,
+  price: number,
+  slaProduction: string,
+  features: string[]
+): PricingPackage {
+  const formatted = price === 0 ? "₹0" : `₹${price.toLocaleString("en-IN")}`;
+  return {
+    id,
+    sku,
+    track,
+    tier: 1,
+    name,
+    tagline,
+    price,
+    displayPrice: formatted,
+    priceDisplay: formatted,
+    deliverySLA: `${slaProduction} · 48-Hour Functional Prototype Guarantee`,
+    slaPrototype: "48-Hour Functional Prototype Guarantee",
+    slaProduction,
+    features,
+  };
+}
+
+export const SERVICE_CATALOG_PACKAGES: PricingPackage[] = [
+  createCatalogPackage("b01", "SKU-SRV-B01", "service", "Professional Logo Design", "A brand identity that commands respect, not just a logo.", 4999, "3–5 days", [
+    "3 unique concepts", "Source files (AI, PNG, SVG)", "2 revision rounds", "Dark + light variants",
+  ]),
+  createCatalogPackage("b02", "SKU-SRV-B02", "service", "Website Design & Development", "Your 24/7 high-converting salesperson engineered to be fast by design.", 10000, "7–10 days", [
+    "5-page high-converting website", "Mobile-first responsive UX", "Lead capture & WhatsApp API", "SEO / GEO / AEO foundation",
+  ]),
+  createCatalogPackage("b03", "SKU-SRV-B03", "service", "Google Business Profile & SEO / GEO / AEO", "Get found on Google Maps & recommended by AI Search.", 3999, "48 hours", [
+    "Google Business Profile 100% setup", "robots.txt + sitemap + Search Console", "Schema markup + AEO entity snippets", "Local Tricity Google Maps 3-Pack setup",
+  ]),
+  createCatalogPackage("b04", "SKU-SRV-B04", "service", "WhatsApp Automation Bot", "Sub-45s lead qualification & CRM sync on WhatsApp Cloud API.", 8000, "5–7 days", [
+    "Custom conversation flows", "Lead capture", "Auto-replies", "Human handoff",
+  ]),
+  createCatalogPackage("b05", "SKU-SRV-B05", "service", "Lead Generation & Custom CRM", "Pay once, own forever. Zero recurring per-user software taxes.", 30000, "5–7 days", [
+    "Pipeline & lead tracking setup", "Unlimited team seats (Zero per-user tax)", "WhatsApp Cloud API lead webhook", "Team training & source code handover",
+  ]),
+  createCatalogPackage("b07", "SKU-SRV-B07", "service", "GST Registration", "Legally registered and GST-ready in 48 hours.", 2499, "48 hours", [
+    "Document preparation", "Application filing", "Follow-up handling", "GSTIN delivery",
+  ]),
+  createCatalogPackage("b08", "SKU-SRV-B08", "service", "MSME Registration", "Priority lending, subsidies, and statutory payment protection.", 1999, "24–48 hours", [
+    "Udyam portal registration", "Certificate delivery", "Benefits guide",
+  ]),
+  createCatalogPackage("b09", "SKU-SRV-B09", "service", "Trademark Filing", "Complete trademark application filing with the Indian Trademark Registry.", 4999, "5–7 days", [
+    "Prior art search", "Application preparation", "1 class filing", "TM-A certificate & filing receipt",
+  ]),
+  createCatalogPackage("b10", "SKU-SRV-B10", "service", "Google Business Profile", "Verified Google Maps listing & local discovery optimization.", 2999, "48 hours", [
+    "Profile creation + verification", "Photos + cover", "Services listing", "Review & Q&A setup",
+  ]),
+  createCatalogPackage("b11", "SKU-SRV-B11", "service", "Business Email Setup", "Professional domain email with SPF/DKIM/DMARC deliverability.", 1999, "24 hours", [
+    "Domain email setup", "SPF + DKIM config", "Mobile setup", "5 email accounts & spam protection",
+  ]),
+  createCatalogPackage("b12", "SKU-SRV-B12", "service", "AI Website Chatbot", "24/7 trained AI sales agent on your website.", 9999, "5–7 days", [
+    "Custom training on your business", "FAQ automation", "Lead capture", "Email notification",
+  ]),
+  createCatalogPackage("b13", "SKU-SRV-B13", "service", "Pitch Deck Design", "Investor-grade pitch deck crafted to close funding or clients.", 9999, "3–5 days", [
+    "10–15 slides", "Professional design", "2 revision rounds", "PDF + PPTX delivery",
+  ]),
+  createCatalogPackage("b14", "SKU-SRV-B14", "service", "Sales Automation", "End-to-end automated follow-ups connecting web, WhatsApp & CRM.", 14999, "7–10 days", [
+    "Lead capture automation", "Email sequences", "Follow-up triggers", "Basic CRM sync",
+  ]),
+  createCatalogPackage("b15", "SKU-SRV-B15", "service", "Analytics Dashboard", "Unified real-time business telemetry & revenue tracking dashboard.", 12999, "5–7 days", [
+    "Website analytics", "Revenue tracking", "Lead source reports", "Mobile access",
+  ]),
+  createCatalogPackage("b16", "SKU-SRV-B16", "service", "HR System Setup", "Recruitment, onboarding, attendance, payroll & HR operations setup.", 14999, "7–10 days", [
+    "Recruitment workflow", "Onboarding checklist", "Attendance tracking", "Leave management",
+  ]),
+  createCatalogPackage("b17", "SKU-SRV-B17", "service", "SEO / GEO / AEO Blog Engine", "Search & AI-citation optimized editorial content.", 1499, "24–48 hours", [
+    "800–1200 words", "Keyword optimized", "Meta title + description", "1 revision",
+  ]),
+  createCatalogPackage("b18", "SKU-SRV-B18", "service", "Google Visibility Audit", "Full audit of crawlability, speed, SEO, Backlinks & AI visibility.", 2499, "24 hours", [
+    "SEO / GEO / AEO health check", "Crawlability report", "Speed analysis", "Fix priority list",
+  ]),
+  createCatalogPackage("b19", "SKU-SRV-B19", "service", "Mobile App Development", "Cross-platform iOS and Android application build & store launch.", 75000, "21–45 days", [
+    "Cross-platform (iOS + Android)", "UI/UX design", "Core features (4–6)", "Store submission & 30-day support",
+  ]),
+  createCatalogPackage("b20", "SKU-SRV-B20", "service", "LinkedIn Personal Branding", "Founder LinkedIn positioning, profile rewrite & 30-day content plan.", 9999, "3–5 days", [
+    "Full profile rewrite", "Custom banner design", "Headline optimization", "30-day content plan",
+  ]),
+  createCatalogPackage("ai_agent_dev", "SKU-AI-AGENT", "service", "AI Agent Development & Operations", "Autonomous multi-agent teams integrated with your CRM & Slack.", 45000, "14–21 days", [
+    "Multi-agent team setup", "CRM + Slack integration", "Custom prompt tuning", "30-day testing & human-in-the-loop",
+  ]),
+  createCatalogPackage("ai_voice_agent", "SKU-AI-VOICE", "service", "AI Voice & Telephony Agents", "Custom AI receptionist handling inbound calls & calendar booking.", 35000, "10–14 days", [
+    "Custom voice receptionist", "Calendar booking integration", "Inbound call handling", "Database sync",
+  ]),
+  createCatalogPackage("ai_workflow_audit", "SKU-AI-AUDIT", "service", "AI Workflow Consulting & Audit", "Deep-dive operational audit revealing automation & cost savings.", 14999, "3–5 days", [
+    "2-hour deep-dive audit", "Custom AI integration roadmap", "Workflow diagrams", "Priority action list",
+  ]),
+  createCatalogPackage("ai_cybersecurity", "SKU-AI-SEC", "service", "Managed AI Cybersecurity & Risk", "24/7 AI threat monitoring, WAF setup & security hardening.", 29999, "7–10 days", [
+    "24/7 threat monitoring", "WAF configuration", "Social engineering protection", "Incident response plan",
+  ]),
+  createCatalogPackage("missed_call_textback", "SKU-SRV-MCTB", "service", "Missed-Call Text-Back & Follow-Up System", "Instant SMS/WhatsApp auto-reply for every missed customer call.", 12999, "3–5 days", [
+    "Instant missed-call SMS/WhatsApp auto-reply", "7-day automated follow-up sequence", "CRM lead capture & tagging", "Business hours detection",
+  ]),
+  createCatalogPackage("review_automation", "SKU-SRV-REV", "service", "Reputation Management & Review Automation", "Automated post-service review sequences with sentiment routing.", 9999, "3–5 days", [
+    "Automated review request sequences", "Sentiment-based routing", "Google + Trustpilot integration", "Monthly review report",
+  ]),
+  createCatalogPackage("paid_ads_management", "SKU-SRV-ADS", "service", "Google & Meta Ads Management", "Full-service conversion-focused campaign management across Google & Meta.", 19999, "5–7 days", [
+    "Google Ads setup & management", "Meta Ads (Facebook + Instagram)", "Conversion tracking setup", "Weekly performance reports",
+  ]),
+];
+
+export const COMBO_PACKAGES: PricingPackage[] = [
+  createCatalogPackage("combo_0", "SKU-CMB-01", "combo", "Brand Starter Combo", "Logo + Brand Colors + Business Email", 2999, "3–5 days", [
+    "Logo + Brand Colors", "Professional Business Email", "Vector & Web Asset Kit",
+  ]),
+  createCatalogPackage("combo_1", "SKU-CMB-02", "combo", "Legal Foundation Combo", "GST + MSME + Trademark Filing", 3999, "5–7 days", [
+    "GST Registration", "MSME Udyam Filing", "Trademark Application Filing",
+  ]),
+  createCatalogPackage("combo_2", "SKU-CMB-03", "combo", "Sales Machine Combo", "CRM + WhatsApp Bot + Lead Automation", 12999, "7–10 days", [
+    "Custom CRM Pipeline", "WhatsApp Cloud Bot", "Automated Follow-up Routing",
+  ]),
+  createCatalogPackage("combo_3", "SKU-CMB-04", "combo", "Complete Business Launchpad Combo", "Website + CRM + WhatsApp Bot + Local SEO", 19999, "7–12 days", [
+    "Conversion Website", "CRM Lead Pipeline", "WhatsApp Bot", "Local SEO Foundation",
+  ]),
+  createCatalogPackage("combo_4", "SKU-CMB-05", "combo", "Google Presence Combo", "Website + SEO / GEO / AEO + Google Business Profile", 16999, "5–7 days", [
+    "High-Speed Website", "SEO / GEO / AEO Optimization", "Google Business Profile",
+  ]),
+  createCatalogPackage("combo_5", "SKU-CMB-06", "combo", "Revenue Command Center Combo", "Custom CRM + Tally Bridge + Telecalling Portal", 59999, "14–21 days", [
+    "Custom Zero-Seat CRM", "Tally Bridge Sync", "Telecalling & Activity Portal",
+  ]),
+  createCatalogPackage("combo_6", "SKU-CMB-07", "combo", "Enterprise Sovereign Suite", "Full Custom Stack + VPS + 24/7 SLA + Dedicated AMC", 149999, "28–45 days", [
+    "Full Custom Revenue Stack", "Sovereign VPS Deployment", "Dedicated SLA & AMC",
+  ]),
+];
+
+export const CONSULTATION_PACKAGES: PricingPackage[] = [
+  createCatalogPackage("consult_0", "SKU-CON-00", "consult", "First Discovery Call", "15-minute scoping call on Zoom or WhatsApp", 0, "Scheduled slot", [
+    "15-minute live scoping call", "Honest build vs buy feasibility assessment", "No obligation",
+  ]),
+  createCatalogPackage("consult_1", "SKU-CON-01", "consult", "AI & Web Growth Audit", "Speed, SEO / GEO / AEO, conversion audit & tech roadmap", 1999, "48 hours + 45 min", [
+    "45-minute audit session", "Speed & Core Web Vitals diagnostic", "SEO / GEO / AEO & conversion roadmap",
+  ]),
+  createCatalogPackage("consult_2", "SKU-CON-02", "consult", "Strategic Consultation", "One-on-one strategy call directly with Mukul", 3499, "45 min session", [
+    "45-minute 1-on-1 strategy session with Mukul", "Systems architecture blueprint", "Execution priority plan",
+  ]),
+  createCatalogPackage("consult_3", "SKU-CON-03", "consult", "Growth Retainer", "Weekly sync calls + priority WhatsApp access", 9999, "Monthly ongoing", [
+    "Weekly executive sync calls", "Priority WhatsApp access", "Continuous systems optimization",
+  ]),
+];
+
+export const MAINTENANCE_PACKAGES: PricingPackage[] = [
+  createCatalogPackage("maint_0", "SKU-MNT-01", "maintenance", "SEO / GEO / AEO Maintenance", "1 post/mo + AI citation & rank monitoring + competitor check + fixes", 2999, "Monthly ongoing", [
+    "1 SEO/GEO post per month", "AI citation & rank monitoring", "Competitor check & technical fixes",
+  ]),
+  createCatalogPackage("maint_1", "SKU-MNT-02", "maintenance", "Website Maintenance", "Speed + security updates + bug fixes + uptime monitoring", 1499, "Monthly ongoing", [
+    "Core Web Vitals speed tuning", "Security updates & patches", "Bug fixes & 24/7 uptime monitoring",
+  ]),
+  createCatalogPackage("maint_2", "SKU-MNT-03", "maintenance", "Full Stack Plan", "Everything above + priority support + monthly strategy call", 7999, "Monthly ongoing", [
+    "All SEO & Website maintenance included", "Priority engineering support", "Monthly strategy & conversion review call",
+  ]),
+];
+
+// ─────────────────────────────────────────────────────────────────────────────
 // CONSOLIDATED CATALOG & LOOKUP DICTIONARIES
 // ─────────────────────────────────────────────────────────────────────────────
 
 export const ALL_PACKAGES: PricingPackage[] = [
   ...SMB_LAUNCHPAD_PACKAGES,
   ...ENTERPRISE_SOVEREIGN_SUITES,
+  ...SERVICE_CATALOG_PACKAGES,
+  ...COMBO_PACKAGES,
+  ...CONSULTATION_PACKAGES,
+  ...MAINTENANCE_PACKAGES,
 ];
+
+function buildPackageMap(): Record<string, PricingPackage> {
+  const map: Record<string, PricingPackage> = {};
+  for (const pkg of ALL_PACKAGES) {
+    map[pkg.id] = pkg;
+  }
+  // Enterprise aliases for backwards compatibility / alternate naming
+  map.enterprise_starter = ENTERPRISE_SOVEREIGN_SUITES[0];
+  map.enterprise_growth = ENTERPRISE_SOVEREIGN_SUITES[1];
+  map.enterprise_vip = ENTERPRISE_SOVEREIGN_SUITES[2];
+  map.launch_growth = ENTERPRISE_SOVEREIGN_SUITES[1];
+  return map;
+}
 
 /**
  * Key-value mapping of package ID to PricingPackage for O(1) lookups.
- * Includes canonical IDs and enterprise aliases (e.g. enterprise_starter -> launch_starter).
  */
-export const PRICING_PACKAGES: Record<string, PricingPackage> = {
-  // Canonical SMB
-  smb_starter: SMB_LAUNCHPAD_PACKAGES[0],
-  smb_growth: SMB_LAUNCHPAD_PACKAGES[1],
-  smb_scale: SMB_LAUNCHPAD_PACKAGES[2],
-
-  // Canonical Enterprise
-  launch_starter: ENTERPRISE_SOVEREIGN_SUITES[0],
-  launch_full: ENTERPRISE_SOVEREIGN_SUITES[1],
-  launch_vip: ENTERPRISE_SOVEREIGN_SUITES[2],
-
-  // Enterprise Aliases for backwards compatibility / alternate naming
-  enterprise_starter: ENTERPRISE_SOVEREIGN_SUITES[0],
-  enterprise_growth: ENTERPRISE_SOVEREIGN_SUITES[1],
-  enterprise_vip: ENTERPRISE_SOVEREIGN_SUITES[2],
-  launch_growth: ENTERPRISE_SOVEREIGN_SUITES[1],
-};
+export const PRICING_PACKAGES: Record<string, PricingPackage> = buildPackageMap();
 
 /**
- * Resolves a PricingPackage by its canonical ID, SKU code, or known alias.
+ * Resolves a PricingPackage by its canonical ID, SKU code, known alias, or exact name.
  * Returns undefined if no matching package exists.
  * Hardened against prototype property injection (CWE-472).
  */
 export function getPackageById(id: string | null | undefined): PricingPackage | undefined {
   if (!id || typeof id !== 'string') return undefined;
   const trimmed = id.trim();
+  if (!trimmed) return undefined;
 
   // Direct dictionary lookup (covers canonical IDs and aliases) using safe hasOwnProperty check
   if (Object.prototype.hasOwnProperty.call(PRICING_PACKAGES, trimmed)) {
     return PRICING_PACKAGES[trimmed];
   }
 
-  // SKU code or case-insensitive match across all packages
+  const lower = trimmed.toLowerCase();
+  // SKU code, case-insensitive ID, or exact package name match across all packages
   return ALL_PACKAGES.find(
     (pkg) =>
-      pkg.id.toLowerCase() === trimmed.toLowerCase() ||
-      pkg.sku.toLowerCase() === trimmed.toLowerCase()
+      pkg.id.toLowerCase() === lower ||
+      pkg.sku.toLowerCase() === lower ||
+      pkg.name.toLowerCase() === lower
   );
 }
 
@@ -249,7 +420,37 @@ export function isValidPackageId(id: string | null | undefined): boolean {
 export function getPackagePrice(id: string): number {
   const pkg = getPackageById(id);
   if (!pkg) {
-    throw new Error(`Invalid package id: "${id}". Must be a valid SAGE DO package SKU or ID.`);
+    throw new Error(`Invalid package id: "${id}". Must be a valid SAGEDO package SKU or ID.`);
   }
   return pkg.price;
+}
+
+/**
+ * Normalizes a requested payment plan against package eligibility thresholds.
+ */
+export function normalizePaymentPlan(
+  totalRupees: number,
+  requestedPlan?: string | null
+): PaymentPlanType {
+  if (requestedPlan === 'half' && totalRupees >= 5000) {
+    return 'half';
+  }
+  if (requestedPlan === 'installment_3x' && totalRupees >= 15000) {
+    return 'installment_3x';
+  }
+  return 'full';
+}
+
+/**
+ * Computes the authoritative amount due today in INR based on canonical total & payment plan.
+ */
+export function calculateDueToday(
+  totalRupees: number,
+  requestedPlan?: string | null
+): number {
+  if (!Number.isFinite(totalRupees) || totalRupees <= 0) return 0;
+  const plan = normalizePaymentPlan(totalRupees, requestedPlan);
+  if (plan === 'half') return Math.ceil(totalRupees / 2);
+  if (plan === 'installment_3x') return Math.ceil(totalRupees / 3);
+  return totalRupees;
 }

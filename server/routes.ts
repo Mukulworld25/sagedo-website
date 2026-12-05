@@ -1,18 +1,16 @@
 import type { Express } from "express";
-import { createServer, type Server } from "http";
-import { storage } from "./storage";
-import { setupAuth, registerCustomer, loginUser, isAuthenticated, isAdmin, generate2FASecret, generate2FAQRCode, verify2FAToken } from "./auth";
-import { createPaymentOrder, verifyPaymentSignature } from "./payment";
-import { sendOrderConfirmationEmail, sendPaymentSuccessEmail, sendOrderDeliveredEmail, sendAccountDeletionEmail, sendContactEmail, escapeHtml } from "./email";
-import { BrunoBrain } from "./bruno";
-import { insertContactMessageSchema } from "@shared/schema";
-import { getPricingPackage, isValidPackageId } from "@shared/pricing";
+import { storage } from "./storage.js";
+import { setupAuth, registerCustomer, loginUser, isAuthenticated, isAdmin, generate2FASecret, generate2FAQRCode, verify2FAToken } from "./auth.js";
+import { createPaymentOrder, verifyPaymentSignature, getPublicRazorpayKeyId, getRazorpayKeyMode, isRazorpayProductionEnv } from "./payment.js";
+import { sendOrderConfirmationEmail, sendPaymentSuccessEmail, sendOrderDeliveredEmail, sendAccountDeletionEmail, sendContactEmail, sendWelcomeEmail, sendPasswordResetEmail, sendAdminTelegramAlert, notifyAdmins, escapeHtml } from "./email.js";
+import { BrunoBrain } from "./bruno.js";
+import { insertContactMessageSchema } from "../shared/schema.js";
+import { getPricingPackage, calculateDueToday, normalizePaymentPlan } from "../shared/pricing.js";
 import passport from 'passport';
 import PDFDocument from 'pdfkit';
 import multer from "multer";
-import { WebSocket, WebSocketServer } from "ws";
 import rateLimit from "express-rate-limit";
-import { supabase, uploadToSupabase } from "./supabase";
+import { supabase, getSupabaseClient, uploadToSupabase, uploadMultipleToSupabase } from "./supabase.js";
 
 declare module "express-session" {
   interface SessionData {
@@ -56,19 +54,6 @@ const orderLimiter = rateLimit({
   message: "Too many orders created, please try again later."
 });
 
-// Global WebSocket Broadcaster
-let globalWss: WebSocketServer | undefined;
-function broadcastToAdmins(type: string, data: any) {
-  if (!globalWss) return;
-  globalWss.clients.forEach((client: any) => {
-    if (client.readyState === WebSocket.OPEN) {
-      // Ideally we check if client is admin here, but for MVP we send to all /ws subscribers
-      // and frontend handles visibility.
-      client.send(JSON.stringify({ type, data }));
-    }
-  });
-}
-
 // Configure multer for file uploads (5MB max limit enforced for P0 security)
 const upload = multer({
   storage: multer.memoryStorage(),
@@ -77,7 +62,7 @@ const upload = multer({
   }
 });
 
-export async function registerRoutes(app: Express): Promise<Server> {
+export async function registerRoutes(app: Express): Promise<void> {
   // Apply Global Rate Limiter
   app.use(globalLimiter);
 
@@ -112,18 +97,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
         hasWelcomeBonus: user.hasWelcomeBonus,
       };
 
+      await Promise.allSettled([
+        notifyAdmins(
+          `🆕 New User Registered: ${user.name || user.email}`,
+          `Name: ${user.name || 'N/A'}\nEmail: ${user.email}\nTime: ${new Date().toISOString()}`
+        ),
+        sendWelcomeEmail(user.email, user.name || 'Friend'),
+      ]);
+
       res.json({ success: true, user: req.session.user });
-
-      // Notify Admins
-      broadcastToAdmins('new_user', {
-        name: user.name,
-        email: user.email,
-        time: new Date().toLocaleTimeString()
-      });
-
-      // Send Welcome Email (Async)
-      const { sendWelcomeEmail } = await import('./email');
-      sendWelcomeEmail(user.email, user.name || 'Friend').catch(e => console.error("Welcome mail failed:", e));
 
     } catch (error: any) {
       res.status(400).json({ message: error.message });
@@ -176,7 +158,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
       await storage.setResetToken(user.id, resetToken, resetTokenExpiry);
 
       // Send reset email
-      const { sendPasswordResetEmail } = await import('./email');
       await sendPasswordResetEmail(email, user.name || 'User', resetToken);
 
       res.json({
@@ -265,7 +246,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // Logout
   app.post('/api/auth/logout', (req: any, res) => {
+    const clearAuthCookies = () => {
+      res.clearCookie('connect.sid', { path: '/' });
+      res.clearCookie('sagedo_sess', { path: '/' });
+    };
+    if (!req.session || typeof req.session.destroy !== 'function') {
+      clearAuthCookies();
+      return res.json({ success: true });
+    }
     req.session.destroy((err: any) => {
+      clearAuthCookies();
       if (err) return res.status(500).json({ message: 'Logout failed' });
       res.json({ success: true });
     });
@@ -530,11 +520,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Orders routes (public checkout - P0 security hardened against CWE-472)
   app.post('/api/orders', orderLimiter, async (req: any, res) => {
     try {
-      const { customerName, customerEmail, packageId, serviceId, requirements, fileUrls, isFreeOrder } = req.body;
+      const { customerName, customerEmail, packageId, serviceId, requirements, fileUrls, isFreeOrder, paymentPlan } = req.body;
 
       // SECURITY (CWE-472): Validate Package SKU against Canonical Pricing Single Source of Truth
-      const targetPackageId = packageId || serviceId;
-      const canonicalPkg = getPricingPackage(targetPackageId);
+      const targetPackageId = packageId || serviceId || req.body.package_id || req.body.sku;
+      const canonicalPkg = getPricingPackage(targetPackageId) || getPricingPackage(req.body.serviceName);
 
       if (!canonicalPkg && !isFreeOrder) {
         return res.status(400).json({ message: "Invalid or missing package SKU ID" });
@@ -643,6 +633,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
       }
 
+      const normalizedPlan = secureIsFree ? 'full' : normalizePaymentPlan(officialPrice, paymentPlan);
+      const dueToday = secureIsFree ? 0 : calculateDueToday(officialPrice, normalizedPlan);
+
       const order = await storage.createOrder({
         userId,
         serviceId: canonicalPkg ? canonicalPkg.id : (targetPackageId || 'custom'),
@@ -654,21 +647,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
         status: 'pending',
         paidWithTokens: false,
         paidWithGolden: secureIsFree, // Use validated flag
-        amountPaid: secureIsFree ? 0 : officialPrice, // Strictly store official price from pricing config
+        amountPaid: dueToday, // Strictly server-derived amount from pricing config
+        paymentStatus: secureIsFree ? 'paid' : 'pending',
       });
 
       // Order created successfully
-      console.log('New order created:', order.id);
+      console.log('New order created:', order.id, 'amountPaid:', dueToday, 'plan:', normalizedPlan);
 
-      // Send response immediately (don't wait for email)
-      res.json(order);
-
-      // Only send order confirmation email for FREE orders
-      // Paid orders will receive email after payment verification (in /api/payment/verify)
-      // Renamed to avoid name collision with destructuring above
-      const shouldSendEmail = req.body.isFreeOrder === true;
-      if (shouldSendEmail) {
-        sendOrderConfirmationEmail({
+      // Only send order confirmation email immediately for FREE orders
+      // Paid orders receive confirmation & payment emails after verification in /api/payment/verify
+      if (secureIsFree) {
+        await sendOrderConfirmationEmail({
           customerName: customerName || 'Customer',
           customerEmail,
           orderId: order.id,
@@ -676,11 +665,164 @@ export async function registerRoutes(app: Express): Promise<Server> {
           amount: 0,
           orderDate: new Date().toLocaleDateString('en-IN'),
           isFree: true
-        }).catch(err => console.error('Email failed (background):', err));
+        }).catch(err => console.error('Email failed (non-blocking):', err));
       }
+
+      res.json({
+        ...order,
+        totalContractValue: officialPrice,
+        dueToday,
+        paymentPlan: normalizedPlan,
+      });
     } catch (error: any) {
       console.error("Error creating order:", error);
       res.status(500).json({ message: "Failed to create order", error: error?.message || String(error) });
+    }
+  });
+
+  // Payment creation route (derives authoritative INR amount strictly from stored order / shared pricing)
+  app.post('/api/payment/create-order', orderLimiter, async (req: any, res) => {
+    try {
+      const resolvedOrderId = (req.body.orderId || req.body.order_id || '').toString().trim();
+      if (!resolvedOrderId) {
+        return res.status(400).json({ message: 'orderId is required' });
+      }
+
+      const order = await storage.getOrderById(resolvedOrderId);
+      if (!order) {
+        return res.status(404).json({ message: 'Order not found' });
+      }
+
+      if (order.paymentStatus === 'paid' || order.status === 'delivered') {
+        return res.status(409).json({ message: 'Order has already been paid' });
+      }
+
+      if (order.status === 'cancelled' || order.paymentStatus === 'cancelled') {
+        return res.status(400).json({ message: 'Cannot process payment for a cancelled order' });
+      }
+
+      const authoritativeRupees = Number(order.amountPaid ?? 0);
+      if (!Number.isFinite(authoritativeRupees) || authoritativeRupees <= 0) {
+        return res.status(400).json({ message: 'Invalid order amount for payment' });
+      }
+
+      const keyMode = getRazorpayKeyMode();
+      if (keyMode === 'unconfigured') {
+        return res.status(503).json({ message: 'Payment gateway is not configured' });
+      }
+      if (keyMode === 'live' && !isRazorpayProductionEnv()) {
+        return res.status(400).json({
+          message: 'Live Razorpay keys are blocked in non-production mode (VERCEL_ENV !== "production"). Configure rzp_test_ keys.',
+          keyMode,
+        });
+      }
+
+      const razorpayOrder = await createPaymentOrder(authoritativeRupees, order.id);
+      const publicKeyId = getPublicRazorpayKeyId();
+
+      res.json({
+        id: razorpayOrder.id,
+        razorpayOrderId: razorpayOrder.id,
+        razorpay_order_id: razorpayOrder.id,
+        amount: razorpayOrder.amount,
+        amount_paise: razorpayOrder.amount,
+        amountRupees: authoritativeRupees,
+        currency: razorpayOrder.currency || 'INR',
+        keyId: publicKeyId,
+        key_id: publicKeyId,
+        keyMode,
+        serviceName: order.serviceName,
+      });
+    } catch (error: any) {
+      console.error('Error creating Razorpay payment order:', error);
+      res.status(500).json({ message: error?.message || 'Failed to create payment order' });
+    }
+  });
+
+  // Payment verification route (verifies HMAC SHA-256 signature, marks order paid, triggers emails)
+  app.post('/api/payment/verify', async (req: any, res) => {
+    try {
+      const razorpayOrderId = (req.body.razorpayOrderId || req.body.razorpay_order_id || '').toString().trim();
+      const razorpayPaymentId = (req.body.razorpayPaymentId || req.body.razorpay_payment_id || '').toString().trim();
+      const razorpaySignature = (req.body.razorpaySignature || req.body.razorpay_signature || '').toString().trim();
+      const resolvedOrderId = (req.body.orderId || req.body.order_id || '').toString().trim();
+
+      if (!razorpayOrderId || !razorpayPaymentId || !razorpaySignature || !resolvedOrderId) {
+        return res.status(400).json({ success: false, message: 'Missing payment verification fields' });
+      }
+
+      const order = await storage.getOrderById(resolvedOrderId);
+      if (!order) {
+        return res.status(404).json({ success: false, message: 'Order not found' });
+      }
+
+      if (order.paymentStatus === 'paid') {
+        return res.json({
+          success: true,
+          verified: true,
+          idempotent: true,
+          order,
+          message: 'Payment already verified',
+        });
+      }
+
+      const isValid = verifyPaymentSignature(razorpayOrderId, razorpayPaymentId, razorpaySignature);
+      if (!isValid) {
+        return res.status(400).json({ success: false, verified: false, message: 'Invalid payment signature' });
+      }
+
+      const updatedOrder = await storage.markOrderPaid(order.id, razorpayPaymentId);
+
+      await storage.createOrderActivity({
+        orderId: order.id,
+        type: 'payment_verified',
+        title: 'Payment Confirmed via Razorpay',
+        message: `Razorpay payment ${razorpayPaymentId} verified for ₹${order.amountPaid || 0}.`,
+        createdBy: 'system',
+      }).catch(err => console.error('Order activity log failed:', err));
+
+      const orderDate = (updatedOrder.createdAt ? new Date(updatedOrder.createdAt) : new Date()).toLocaleDateString('en-IN');
+      const emailTasks = [
+        sendOrderConfirmationEmail({
+          customerName: updatedOrder.customerName || 'Customer',
+          customerEmail: updatedOrder.customerEmail,
+          orderId: updatedOrder.id,
+          serviceName: updatedOrder.serviceName,
+          amount: updatedOrder.amountPaid || 0,
+          orderDate,
+          isFree: false,
+          paymentId: razorpayPaymentId,
+        }),
+        sendPaymentSuccessEmail({
+          customerName: updatedOrder.customerName || 'Customer',
+          customerEmail: updatedOrder.customerEmail,
+          orderId: updatedOrder.id,
+          serviceName: updatedOrder.serviceName,
+          amount: updatedOrder.amountPaid || 0,
+          orderDate,
+          paymentMethod: 'Razorpay',
+          paymentId: razorpayPaymentId,
+        }),
+      ];
+
+      await Promise.allSettled(emailTasks).then((results) => {
+        for (const result of results) {
+          if (result.status === 'rejected') {
+            console.error('Post-payment confirmation email failed (non-blocking):', result.reason);
+          }
+        }
+      });
+
+      res.json({
+        success: true,
+        verified: true,
+        order: updatedOrder,
+        emailTriggered: true,
+        message: 'Payment verified successfully',
+      });
+    } catch (error: any) {
+      console.error('Payment verification error:', error);
+      res.status(500).json({ success: false, message: error?.message || 'Payment verification failed' });
     }
   });
 
@@ -820,7 +962,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
     if (!message) return res.status(400).json({ message: "Message required" });
 
     try {
-      const { BrunoBrain } = await import('./bruno');
       const response = await BrunoBrain.processMessage(userId, message);
       res.json(response);
     } catch (error) {
@@ -911,22 +1052,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
       }
 
-      res.json({ success: true, user: updatedUser, reward });
-
-      // UPDATE SESSION so frontend sees the new value
+      // UPDATE SESSION before sending response so Express/serverless flushes the updated cookie
       req.session.user = { ...req.session.user, ...updatedUser, isOnboardingCompleted: true };
 
-      // Notify Admins
       if (profession && profession !== "Skipped") {
-        broadcastToAdmins('survey_completed', {
-          name: user.name,
-          profession,
-          age,
-          referralSource,
-          reward,
-          time: new Date().toLocaleTimeString()
-        });
+        await notifyAdmins(
+          `📋 Onboarding Survey Completed: ${user.name || user.email}`,
+          `Agent: ${user.name}\nProfession: ${profession}\nAge: ${age}\nReferral: ${referralSource}\nReward: ${reward} Tokens`
+        );
       }
+
+      res.json({ success: true, user: updatedUser, reward });
     } catch (error) {
       console.error("Onboarding error:", error);
       res.status(500).json({ error: "Failed to submit survey" });
@@ -1005,7 +1141,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       // Upload to Supabase Storage
-      const { uploadMultipleToSupabase } = await import('./supabase');
       const uploadData = files.map(file => ({
         buffer: file.buffer,
         originalName: file.originalname,
@@ -1182,6 +1317,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
         userId: userId || null,
       });
 
+      await notifyAdmins(
+        `📝 New Feedback (${rating || 'N/A'}/5)`,
+        `User ID: ${userId || 'anonymous'}\nMessage: ${message}`
+      );
+
       res.json(feedback);
     } catch (error) {
       console.error("Error submitting feedback:", error);
@@ -1277,7 +1417,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Admin: Reset analytics only (visitors, service clicks) - safer than full reset
   app.post('/api/admin/reset-analytics', isAuthenticated, isAdmin, async (req: any, res) => {
     try {
-      const { db } = await import('./db');
+      const { db } = await import('./db.js');
       const { sql } = await import('drizzle-orm');
 
       // Clear site visits table
@@ -1462,7 +1602,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Bruno /clear endpoint
   app.post('/api/bruno/clear', (req: any, res) => {
     try {
-      const { BrunoBrain } = require('./bruno');
       const userId = req.session?.user?.id;
       BrunoBrain.clearHistory(userId);
       res.json({ success: true });
@@ -1482,16 +1621,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       console.log('📝 Feedback received:', { rating, feedback, type, userId, userEmail });
 
-      // Store in database (using contact_messages table or create a feedback system)
-      // For now, log it and notify admin
-      broadcastToAdmins('new_feedback', {
-        rating,
-        feedback,
-        type,
-        userId,
-        userEmail,
-        timestamp: new Date().toISOString()
-      });
+      await notifyAdmins(
+        `📝 New Feedback (${rating || 'N/A'}/5)`,
+        `Type: ${type || 'general'}\nUser: ${userEmail || userId || 'anonymous'}\nFeedback: ${feedback || ''}`
+      );
 
       res.json({ success: true, message: 'Feedback received! Thank you!' });
     } catch (error) {
@@ -1672,31 +1805,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
         source: 'sagedo.in/free-demo'
       };
 
-      // Real-time WebSocket push to admin dashboard
-      try {
-        broadcastToAdmins('new_lead', leadAlertPayload);
-      } catch (wsErr: any) {
-        console.error('WebSocket admin broadcast failed:', wsErr);
-      }
-
-      // Outbound Webhook dispatch to internal alert queue for WhatsApp speed-to-lead SLA
-      const webhookUrl = process.env.LEAD_ALERT_WEBHOOK_URL || process.env.WHATSAPP_WEBHOOK_URL || 'http://127.0.0.1:8765/webhook/lead';
-      if (webhookUrl) {
-        try {
-          fetch(webhookUrl, {
+      // Outbound Webhook dispatch to internal alert queue when configured
+      const webhookUrl = process.env.LEAD_ALERT_WEBHOOK_URL || process.env.WHATSAPP_WEBHOOK_URL;
+      const webhookPromise = webhookUrl
+        ? fetch(webhookUrl, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(leadAlertPayload),
             signal: AbortSignal.timeout(3000)
           }).catch(err => {
             console.error('Lead alert webhook delivery failed:', err.message);
-          });
-        } catch (webhookErr: any) {
-          console.error('Lead alert webhook invocation failed:', webhookErr.message);
-        }
-      }
+          })
+        : Promise.resolve();
 
-      // Parallelize Supabase persistence and admin notification email to ensure sub-3s speed-to-lead response
+      // Parallelize Supabase persistence and Telegram + email alerts so all settle before serverless freeze
       const enrichedNote = email
         ? [note ? note.trim() : null, `Email: ${email.trim()}`].filter(Boolean).join(' | ')
         : (note ? note.trim() : null);
@@ -1729,7 +1851,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
       })();
 
-      // Send admin notification email (reusing old audit mechanism)
+      // Send admin notification email & Telegram alert
       const interestList = Array.isArray(interests) && interests.length > 0
         ? interests.join(', ')
         : 'None specified';
@@ -1753,7 +1875,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
         console.error('Admin notification email failed for free demo:', emailErr);
       });
 
-      await Promise.allSettled([dbPromise, emailPromise]);
+      const telegramPromise = sendAdminTelegramAlert(
+        `🔥 FREE PREVIEW REQUEST: ${business_name.trim()} (${city.trim()})\nName: ${name.trim()}\nWhatsApp: ${whatsapp.trim()}\nEmail: ${email || 'Not provided'}\nInterests: ${interestList}`
+      );
+
+      await Promise.allSettled([dbPromise, emailPromise, telegramPromise, webhookPromise]);
 
       res.json({ success: true, message: 'Preview request received' });
     } catch (error: any) {
@@ -1800,9 +1926,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (!name || typeof name !== 'string' || !name.trim()) {
         return res.status(400).json({ message: 'Name is required' });
       }
-      if (!business || typeof business !== 'string' || !business.trim()) {
-        return res.status(400).json({ message: 'Business name is required' });
-      }
+      const normalizedBusiness = typeof business === 'string' ? business.trim() : '';
       const numRating = Number(rating);
       if (!numRating || numRating < 1 || numRating > 5) {
         return res.status(400).json({ message: 'Rating must be between 1 and 5' });
@@ -1814,13 +1938,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: 'Consent is required to publish review' });
       }
 
-      console.log('⭐ New Testimonial submitted:', { name, business, rating });
+      console.log('⭐ New Testimonial submitted:', { name, business: normalizedBusiness, rating });
 
       const { data, error: dbError } = await supabase
         .from('testimonials')
         .insert([{
           name: name.trim(),
-          business: business.trim(),
+          business: normalizedBusiness,
           rating: numRating,
           written_review: written_review.trim(),
           media_url: media_url || null,
@@ -1837,7 +1961,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Notify admin via email
       try {
         const safeName = escapeHtml(name);
-        const safeBusiness = escapeHtml(business);
+        const safeBusiness = escapeHtml(normalizedBusiness || 'Independent');
         const safeReview = escapeHtml(written_review);
         const safeMedia = escapeHtml(media_url || 'None');
         await sendContactEmail(
@@ -1860,7 +1984,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Get approved testimonials for public display
   app.get('/api/testimonials/approved', async (_req, res) => {
     try {
-      const { data, error } = await supabase
+      const sb = getSupabaseClient();
+      if (!sb) {
+        return res.json([]);
+      }
+      const { data, error } = await sb
         .from('testimonials')
         .select('*')
         .eq('status', 'approved')
@@ -1921,14 +2049,4 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(500).json({ message: 'Failed to subscribe' });
     }
   });
-
-  const httpServer = createServer(app);
-
-  // Initialize WebSocket Server
-  globalWss = new WebSocketServer({ server: httpServer, path: '/ws' });
-  globalWss.on('connection', (ws) => {
-    console.log('New WebSocket Client Connected');
-  });
-
-  return httpServer;
 }

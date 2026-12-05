@@ -79,15 +79,15 @@ const PERSONAS: Record<PersonaId, PersonaConfig> = {
     tag: "Retail Outlets · Salons · Showrooms",
     icon: Store,
     heroLine: "Be the shop people find first on Google Maps.",
-    subhead: "Google listing, a fast site and instant WhatsApp replies, set up for you. From ₹4,999.",
-    priceBand: "From ₹4,999",
+    subhead: "Google listing, a fast site and instant WhatsApp replies, set up for you. From ₹3,999.",
+    priceBand: "From ₹3,999",
     priceNote: "Fixed setup · No ongoing monthly retainer · Live in 48 hours",
     whatsappPrefill: "Hi, I run a [type] shop in [city]. I want more walk-ins from Google.",
     ctaText: "Send your shop name",
     servicesTab: "scaleops",
     deliverables: [
-      "Google Maps Local 3-Pack setup (Rank #1 when customers search nearby)",
-      "Sub-1.2s mobile digital storefront with your products & pricing",
+      "Google Maps Local 3-Pack setup (Top 3 visibility when customers search nearby)",
+      "Fast-by-design mobile digital storefront with your products & pricing",
       "24/7 automated WhatsApp catalog reply & lead capture",
       "Direct UPI QR codes & zero-commission payment collection"
     ],
@@ -108,7 +108,7 @@ const PERSONAS: Record<PersonaId, PersonaConfig> = {
     icon: Rocket,
     heroLine: "See your product working in 48 hours.",
     subhead: "Pay for the build once. No per-user fees afterwards. Full source handover.",
-    priceBand: "From ₹25,000",
+    priceBand: "From ₹30,000",
     priceNote: "Prototype in 48h · Zero monthly software tax · Full IP ownership",
     whatsappPrefill: "My idea: [one line]. Can you prototype it?",
     ctaText: "Tell Mukul the idea",
@@ -116,7 +116,7 @@ const PERSONAS: Record<PersonaId, PersonaConfig> = {
     deliverables: [
       "Working interactive web prototype delivered in 48 hours",
       "Zero-seat custom CRM (Eliminates ₹30,000/mo SaaS subscription taxes)",
-      "Sub-second load speed optimized for high-converting ad traffic",
+      "Fast-by-design load speed optimized for high-converting ad traffic",
       "Private bank-grade database vault with complete source code handover"
     ],
     simulationTitle: "48-Hour Velocity Sprint",
@@ -218,7 +218,7 @@ export default function PersonaCalibrationEngine() {
             What do you run?
           </h2>
           <p className="text-sm sm:text-base text-neutral-400 mt-2 max-w-xl mx-auto">
-            Tap your business type. SAGE DO instantly adapts to your daily operational reality.
+            Tap your business type. SAGEDO instantly adapts to your daily operational reality.
           </p>
         </div>
 
@@ -349,10 +349,10 @@ export default function PersonaCalibrationEngine() {
                     </p>
                   </div>
 
-                  {/* Automated SAGE DO Execution */}
+                  {/* Automated SAGEDO Execution */}
                   <div className="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/25 text-neutral-200 pl-4 border-l-4 border-l-amber-500">
                     <div className="flex justify-between items-center text-[10px] text-amber-400 font-bold mb-1">
-                      <span>⚡ SAGE DO SYSTEM RESPONSE</span>
+                      <span>⚡ SAGEDO SYSTEM RESPONSE</span>
                       <span>Under 45s</span>
                     </div>
                     <p className="text-neutral-200">

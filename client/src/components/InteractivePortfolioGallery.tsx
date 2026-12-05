@@ -70,11 +70,11 @@ export interface PortfolioProject {
 
 export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
   {
-    id: "kizen-crm",
-    title: "Kizen Education — Zero-Seat Custom CRM & Lead Routing Pipeline",
+    id: "education-crm",
+    title: "Coaching & Admissions Network — Zero-Seat Custom CRM & Lead Routing Pipeline",
     shortTitle: "Zero-Seat Custom CRM",
-    client: "Kizen Education (crm.kizen.in)",
-    industry: "Ed-Tech & Professional Institute",
+    client: "Education & Admissions Institute · Chandigarh",
+    industry: "Ed-Tech & Professional Institute · Chandigarh",
     category: "Enterprise & ERP",
     sprint: "14–21 Days Sprint",
     primaryMetric: {
@@ -95,7 +95,7 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
       "Architected a custom, zero-seat PostgreSQL CRM with sub-60s WhatsApp cloud webhook intake, 2-way conflict-free Google Sheets sync, and 4-tier Row Level Security (Owner, Counselor, Accounts, Reception).",
     desktopImage: "/sample-crm-lead-automation.png",
     mobileImage: "/sample-crm-lead-automation.webp",
-    urlMockup: "crm.kizen.in/admissions/pipeline",
+    urlMockup: "crm.internal/admissions/pipeline",
     tags: [
       "PostgreSQL",
       "Supabase RLS",
@@ -120,14 +120,14 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
     },
     tcoSavings: "Saved ₹3,60,000/yr vs Zoho / LeadSquared",
     whatsappMessage:
-      "Hi Mukul, I saw the Kizen Education Zero-Seat CRM on sagedo.in and want a custom CRM prototype for my business.",
+      "Hi Mukul, I saw the Zero-Seat Education CRM case study on sagedo.in and want a custom CRM prototype for my business.",
   },
   {
-    id: "proactive-dental",
-    title: "Proactive Dental Surgery — Specialist Patient Booking Portal",
+    id: "specialist-dental-clinic",
+    title: "Specialist Dental & Surgical Clinic — Patient Booking Portal",
     shortTitle: "Healthcare Specialist Clinic",
-    client: "Proactive Dental Surgery Burpengary (proactivedental.com.au)",
-    industry: "Healthcare & Implant Surgery",
+    client: "Dental & Surgical Practice · Mohali",
+    industry: "Healthcare & Implant Surgery · Mohali",
     category: "Healthcare & MedTech",
     sprint: "7–10 Days Sprint",
     primaryMetric: {
@@ -135,30 +135,30 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
       label: "Appointment Conversion Rate Surge",
     },
     secondaryMetrics: [
-      "Sub-0.8s Mobile Booking",
+      "Fast-by-Design Mobile Booking",
       "100/100 Lighthouse Performance",
       "Zero Layout Shift (CLS 0.00)",
     ],
-    statHighlight: "Zero CLS (0.00) · 1-Tap Emergency Triage · AHPRA Compliant",
+    statHighlight: "Zero CLS (0.00) · 1-Tap Emergency Triage · Clinical Privacy Compliant",
     summary:
       "Rebuilt legacy sluggish WordPress clinic website into a lightning-fast clinical booking engine with instant WhatsApp triage and smile transformation gallery.",
     problem:
-      "Legacy bloated WordPress website loaded in 4.8 seconds on mobile, leaking high-value dental implant and cosmetic dentistry patients to regional competitors and suffering from high mobile bounce rates.",
+      "Legacy bloated WordPress website loaded slowly on mobile, leaking high-value dental implant and cosmetic dentistry patients to regional competitors and suffering from high mobile bounce rates.",
     solution:
-      "Rebuilt as a zero-framework semantic HTML5/ES6+ web app with sub-0.8s load times, 1-tap emergency booking bar, and structured MedicalBusiness JSON-LD schema.",
-    desktopImage: "/sample_dental_desktop.png",
+      "Rebuilt as a zero-framework semantic HTML5/ES6+ web app with fast-by-design load performance, 1-tap emergency booking bar, and structured MedicalBusiness JSON-LD schema.",
+    desktopImage: "/sample_dental_desktop.webp",
     mobileImage: "/sample_dental_mobile.png",
-    urlMockup: "proactivedental.com.au/booking",
+    urlMockup: "clinic.internal/booking",
     tags: [
       "Semantic HTML5",
       "ES6+ Vanilla",
       "Medical JSON-LD",
-      "AHPRA Compliant",
+      "Clinical Privacy",
       "1-Tap Booking",
       "WebP Media Pipeline",
     ],
     features: [
-      "Sub-0.8s Mobile Booking Flow with zero layout shift (CLS: 0.00)",
+      "Fast-by-design Mobile Booking Flow with zero layout shift (CLS: 0.00)",
       "1-Tap Emergency Dental Call & WhatsApp Triage routing",
       "Full Medical/Dentist JSON-LD structured schema graph for Google",
       "Responsive Before/After Smile Transformation visualizer",
@@ -173,14 +173,14 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
     },
     tcoSavings: "Zero Plugin Fees, +42% Inbound Patient Bookings",
     whatsappMessage:
-      "Hi Mukul, I saw the Proactive Dental Surgery clinic portal on sagedo.in and want a high-converting healthcare web app.",
+      "Hi Mukul, I saw the Dental Surgery clinic portal case study on sagedo.in and want a high-converting healthcare web app.",
   },
   {
-    id: "joshi-tool-orbit",
-    title: "Bharat Precision Industrial Forge — Instant CAD RFQ & Operations ERP",
+    id: "industrial-forge-erp",
+    title: "Industrial Precision Forge — Instant CAD RFQ & Operations ERP",
     shortTitle: "Precision Industrial Forge & Tooling ERP",
-    client: "Bharat Precision Forge / Joshi Tool Orbit",
-    industry: "Heavy Industrial Manufacturing & Aerospace",
+    client: "Precision Forging & Tooling Manufacturer · Ludhiana",
+    industry: "Heavy Industrial Manufacturing & Aerospace · Ludhiana",
     category: "Enterprise & ERP",
     sprint: "21–28 Days Sprint",
     primaryMetric: {
@@ -201,7 +201,7 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
       "Deployed a type-safe TanStack Start / React 19 ERP with Nitro server, sub-90s procurement lifecycle (PR → PO → GRN), multi-warehouse tracking, and automated 42-second WhatsApp quote dispatch.",
     desktopImage: "/portfolio-erp-system.webp",
     mobileImage: "/portfolio-erp-system.webp",
-    urlMockup: "orbit.joshitools.com/procurement/rfq",
+    urlMockup: "erp.internal/procurement/rfq",
     tags: [
       "TanStack Start",
       "React 19",
@@ -229,11 +229,11 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
       "Hi Mukul, I saw the Industrial Forge ERP & CAD RFQ system on sagedo.in and want an enterprise operations system for manufacturing.",
   },
   {
-    id: "pause-with-sk",
-    title: "Pause With SK — Somatic Wellness & Member Portal Web App",
+    id: "wellness-member-app",
+    title: "Somatic Wellness Studio — Member Portal Web App",
     shortTitle: "Somatic Healing & Coaching App",
-    client: "Pause With SK / Sahil Kapoor",
-    industry: "Executive Wellness & High-Ticket Coaching",
+    client: "Wellness & High-Ticket Coaching Studio · Delhi NCR",
+    industry: "Executive Wellness & High-Ticket Coaching · Delhi NCR",
     category: "Consumer & D2C",
     sprint: "10–14 Days Sprint",
     primaryMetric: {
@@ -242,7 +242,7 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
     },
     secondaryMetrics: [
       "1,200+ Active Coaching Members",
-      "Sub-0.9s Audio Playback Buffer",
+      "Fast-by-Design Audio Playback Buffer",
       "₹0 Recurring Platform Tax",
     ],
     statHighlight: "Web Audio Calming Engine · Gated Member Portal · ₹0 Platform Taxes",
@@ -254,7 +254,7 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
       "Built a customized wellness web app featuring low-latency Web Audio background loops, row-gated progression in Supabase, and frictionless 1-on-1 WhatsApp session scheduling.",
     desktopImage: "/portfolio-android-app.webp",
     mobileImage: "/portfolio-android-app.webp",
-    urlMockup: "app.pausewithsk.com/practice/breathwork",
+    urlMockup: "portal.internal/practice/breathwork",
     tags: [
       "React 18",
       "TypeScript",
@@ -279,14 +279,14 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
     },
     tcoSavings: "Saved ₹96,000/yr vs Kajabi/Teachable, 84% Completion Rate",
     whatsappMessage:
-      "Hi Mukul, I saw the Pause With SK member app on sagedo.in and want a custom mobile web app for coaching.",
+      "Hi Mukul, I saw the Wellness Member Portal case study on sagedo.in and want a custom mobile web app for coaching.",
   },
   {
-    id: "aura-essentials",
-    title: "Aura Essentials — Headless Storefront & 42s Abandoned Cart Recovery",
+    id: "d2c-skincare-store",
+    title: "D2C Skincare Brand — Headless Storefront & 42s Abandoned Cart Recovery",
     shortTitle: "High-Velocity D2C Storefront",
-    client: "Aura Essentials Organic Skincare",
-    industry: "Clean Beauty & D2C E-Commerce",
+    client: "Organic Skincare & D2C Brand · Delhi NCR",
+    industry: "Clean Beauty & D2C E-Commerce · Delhi NCR",
     category: "Consumer & D2C",
     sprint: "10–14 Days Sprint",
     primaryMetric: {
@@ -304,10 +304,10 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
     problem:
       "70%+ of mobile shoppers abandoned cart on Shopify due to multi-step checkout friction and slow mobile load times, while retargeting ads failed to recover lost revenue.",
     solution:
-      "Engineered headless React storefront with sub-1s checkout, server-side Meta Conversions API (CAPI), and automated Meta Cloud WhatsApp abandoned cart recovery at 42 seconds.",
+      "Engineered headless React storefront with fast-by-design checkout, server-side Meta Conversions API (CAPI), and automated Meta Cloud WhatsApp abandoned cart recovery at 42 seconds.",
     desktopImage: "/sample-business-website.png",
     mobileImage: "/sample-whatsapp-automation.png",
-    urlMockup: "auraessentials.store/checkout/one-tap",
+    urlMockup: "store.internal/checkout/one-tap",
     tags: [
       "Next.js / Headless React",
       "Razorpay UPI",
@@ -316,7 +316,7 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
       "Tailwind CSS",
     ],
     features: [
-      "Sub-1s Mobile Page Load with 98 Lighthouse Score",
+      "Fast-by-Design Mobile Page Load with 98 Lighthouse Score",
       "1-Tap Native UPI Checkout (eliminates 4-step Shopify forms)",
       "42-Second WhatsApp Abandoned Cart Recovery Trigger",
       "Server-Side Meta CAPI tracking to eliminate attribution loss",
@@ -331,7 +331,7 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
     },
     tcoSavings: "Recovered 38% Lost Carts, Zero Recurring Shopify App Fees",
     whatsappMessage:
-      "Hi Mukul, I saw the Aura Essentials D2C Storefront on sagedo.in and want a high-speed storefront with WhatsApp cart recovery.",
+      "Hi Mukul, I saw the D2C Storefront case study on sagedo.in and want a high-speed storefront with WhatsApp cart recovery.",
   },
   {
     id: "local-domination",
@@ -370,7 +370,7 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
     features: [
       "Geo-Targeted JSON-LD Schema Graph with verified latitude/longitude coordinates",
       "Automated WhatsApp Review Gating Funnel (filters 5-star reviews to Google)",
-      "Sub-0.8s Static HTML Delivery on 4G networks",
+      "Fast-by-Design Static HTML Delivery on 4G networks",
       "Frontier AI Crawler permissions (GPTBot, ClaudeBot, PerplexityBot)",
       "Google Business Profile Category & Citation Architecture",
       "High-Intent Keyword Optimization for local surgical/commercial procedures",
@@ -399,7 +399,7 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
     },
     secondaryMetrics: [
       "15 Hours/Week Labor Saved",
-      "Sub-Second Queries on 50k+ Rows",
+      "Fast-by-Design Queries on 50k+ Rows",
       "0 Reconciliation Errors",
     ],
     statHighlight: "D3.js Trend Charts · Supabase PostgreSQL · 0 Reconciliation Errors",
@@ -424,7 +424,7 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
       "Interactive D3.js Cashflow Runway and Trend Projection charts",
       "Double-Entry Bookkeeping Ledger with immutable audit log",
       "Multi-Account Bank Reconciliation with automated duplicate detection",
-      "Zero-Lag Supabase PostgreSQL backend with sub-second queries",
+      "Zero-Lag Supabase PostgreSQL backend with fast-by-design queries",
       "100% Local/Sovereign Hosting with zero overseas data sharing",
     ],
     architecture: {
@@ -439,9 +439,9 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
   },
   {
     id: "sagedo-platform",
-    title: "SAGE DO Sovereign AI Operating Platform — Production Core",
+    title: "SAGEDO Sovereign AI Operating Platform — Production Core",
     shortTitle: "Sovereign AI Operating Platform",
-    client: "SAGE DO AI Service & Commercial Engine (sagedo.in)",
+    client: "SAGEDO Service & Commercial Engine (sagedo.in)",
     industry: "Autonomous AI Web & Automation Systems",
     category: "Enterprise & ERP",
     sprint: "Continuous Live Production",
@@ -451,12 +451,12 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
     },
     secondaryMetrics: [
       "24–48h Prototype Guarantee",
-      "Sub-0.8s LCP on 4G",
+      "Fast by Design on 4G",
       "48 Prerendered Routes",
     ],
     statHighlight: "48 Prerendered Routes · Zero Seat Tax · CWE-472 Server-Side SKU Protection",
     summary:
-      "Commercial platform delivering enterprise sovereign code, sub-0.8s page loads, AI search crawler architecture, and instantaneous speed-to-lead routing.",
+      "Commercial platform delivering enterprise sovereign code, fast-by-design performance, AI search crawler architecture, and instantaneous speed-to-lead routing.",
     problem:
       "Indian founders and SMBs were trapped between slow, expensive agencies charging ₹2–5L retainers and unreliable freelancers who ghosted midway, with zero speed-to-lead automation.",
     solution:
@@ -473,7 +473,7 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
       "GEO/AEO AI Crawlers",
     ],
     features: [
-      "Sub-0.8s LCP on 4G networks with 48 prerendered static routes",
+      "Fast-by-design performance on 4G networks with 48 prerendered static routes",
       "24–48 Hour Functional Prototype Guarantee with zero upfront risk",
       "Hardened Server-Side SKU Validation with zero price tampering",
       "Multi-Crawler GEO/AEO Architecture (robots.txt + llms.txt)",
@@ -532,7 +532,7 @@ export function InteractivePortfolioGallery() {
           </h2>
 
           <p className="mt-4 text-base sm:text-lg text-neutral-300 leading-relaxed">
-            Inspect real production builds engineered by SAGE DO. Every card features verified client metrics, production screenshots, delivery timelines, and full architecture blueprints.
+            Inspect real production builds engineered by SAGEDO. Every card features documented build metrics, production screenshots, delivery timelines, and full architecture blueprints.
           </p>
         </div>
 
@@ -600,6 +600,8 @@ export function InteractivePortfolioGallery() {
                   <img
                     src={project.desktopImage}
                     alt={project.title}
+                    width={800}
+                    height={500}
                     className="w-full h-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
                     loading="lazy"
                   />
@@ -823,6 +825,8 @@ export function InteractivePortfolioGallery() {
                       <img
                         src={selectedProject.desktopImage}
                         alt={`${selectedProject.title} Desktop View`}
+                        width={800}
+                        height={500}
                         className="w-full h-auto object-cover object-top"
                       />
                     </div>
@@ -858,7 +862,7 @@ export function InteractivePortfolioGallery() {
                 <div className="p-5 rounded-xl bg-emerald-950/15 border border-emerald-500/25">
                   <div className="text-xs font-bold text-emerald-400 uppercase tracking-wider mb-2 flex items-center gap-1.5">
                     <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
-                    SAGE DO Sovereign Architecture
+                    SAGEDO Sovereign Architecture
                   </div>
                   <p className="text-xs sm:text-sm text-neutral-200 leading-relaxed">
                     {selectedProject.solution}

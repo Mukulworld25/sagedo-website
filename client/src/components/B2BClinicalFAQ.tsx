@@ -38,7 +38,7 @@ const FAQS: FAQItem[] = [
     id: 'capex-vs-saas',
     category: 'Commercial Architecture',
     question: 'CapEx vs. SaaS: Why invest a one-time CapEx of ₹2.5L instead of ₹1,500/month for Zoho or Salesforce?',
-    shortAnswer: 'Monthly per-seat software taxes penalize company growth. At scale, American SaaS drains ₹12L–₹30L every year for generic features, while SAGE DO delivers sovereign architecture with zero seat fees forever.',
+    shortAnswer: 'Monthly per-seat software taxes penalize company growth. At scale, American SaaS drains ₹12L–₹30L every year for generic features, while SAGEDO delivers sovereign architecture with zero seat fees forever.',
     metricPill: '₹36L–₹90L Saved Over 3 Years',
     detailedPoints: [
       {
@@ -47,7 +47,7 @@ const FAQS: FAQItem[] = [
       },
       {
         title: 'Unlimited Seats Forever',
-        desc: 'With SAGE DO, your one-time CapEx investment covers unlimited telecallers, branch managers, and field staff. You never pay another per-seat rupee as your sales team scales.'
+        desc: 'With SAGEDO, your one-time CapEx investment covers unlimited telecallers, branch managers, and field staff. You never pay another per-seat rupee as your sales team scales.'
       },
       {
         title: 'Payback Within 6 to 9 Months',
@@ -60,7 +60,7 @@ const FAQS: FAQItem[] = [
     category: 'Engineering & Conversion',
     question: 'Why do ₹5,000–₹15,000 freelancer template websites consistently fail to generate enterprise revenue?',
     shortAnswer: 'Commodity templates rely on bloated themes with 30+ fragile plugins that crumble under mobile 4G latency, leak customer data, route leads into spam folders, and stay completely invisible on modern AI search engines.',
-    metricPill: '4.8s vs 0.8s LCP Difference',
+    metricPill: 'Slow Template vs Fast by Design',
     detailedPoints: [
       {
         title: 'Core Web Vitals Catastrophe',
@@ -79,7 +79,7 @@ const FAQS: FAQItem[] = [
   {
     id: 'prototype-guarantee',
     category: 'Risk Reversal Guarantee',
-    question: 'How can SAGE DO genuinely guarantee a 48-Hour Functional Prototype without cutting corners?',
+    question: 'How can SAGEDO genuinely guarantee a 48-Hour Functional Prototype without cutting corners?',
     shortAnswer: 'We combine proprietary AI code synthesis engines with senior systems engineering rigor. You test a real, clickable application on an edge URL within 48 hours—not static Figma mockups.',
     metricPill: 'Zero Financial Liability',
     detailedPoints: [
@@ -110,11 +110,11 @@ const FAQS: FAQItem[] = [
       },
       {
         title: 'Direct PostgreSQL Root Access',
-        desc: 'Your customer data lives in a sovereign PostgreSQL instance on your own VPS or cloud account. SAGE DO never retains an escrow copy of your customer PII or transaction ledgers.'
+        desc: 'Your customer data lives in a sovereign PostgreSQL instance on your own VPS or cloud account. SAGEDO never retains an escrow copy of your customer PII or transaction ledgers.'
       },
       {
         title: 'Self-Hostable Anywhere',
-        desc: 'Complete Docker Compose configuration and step-by-step handover documentation allows your in-house IT team to migrate, self-host, or extend the platform without SAGE DO.'
+        desc: 'Complete Docker Compose configuration and step-by-step handover documentation allows your in-house IT team to migrate, self-host, or extend the platform without SAGEDO.'
       }
     ]
   },
@@ -159,7 +159,7 @@ export function B2BClinicalFAQ() {
             B2B Clinical <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-500">Objections</span> Decoded
           </h2>
           <p className="text-base sm:text-lg text-neutral-400 max-w-2xl mx-auto font-inter">
-            Direct mathematical and architectural answers to the top 5 questions visionary founders ask before commissioning SAGE DO systems.
+            Direct mathematical and architectural answers to the top 5 questions visionary founders ask before commissioning SAGEDO systems.
           </p>
         </div>
 
@@ -231,7 +231,7 @@ export function B2BClinicalFAQ() {
 
           <div className="flex items-center gap-3 shrink-0 w-full md:w-auto">
             <a
-              href="https://wa.me/916284925684?text=Hi%20Mukul,%20I%20have%20a%20technical%20question%20about%20SAGE%20DO%20architecture."
+              href="https://wa.me/916284925684?text=Hi%20Mukul,%20I%20have%20a%20technical%20question%20about%20SAGEDO%20architecture."
               target="_blank"
               rel="noopener noreferrer"
               onClick={() => trackWhatsAppClick('b2b_faq_ask_founder')}

@@ -91,7 +91,7 @@ export default function PillarPage({ slug: propSlug }: PillarPageProps) {
           <div className="mb-8">
             <Link href="/">
               <span className="inline-flex items-center text-xs font-semibold text-muted-foreground hover:text-primary transition-colors cursor-pointer uppercase tracking-wider">
-                <ArrowLeft className="w-3.5 h-3.5 mr-1.5" /> Back to SAGE DO
+                <ArrowLeft className="w-3.5 h-3.5 mr-1.5" /> Back to SAGEDO
               </span>
             </Link>
           </div>
