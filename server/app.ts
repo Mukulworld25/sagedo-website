@@ -90,8 +90,37 @@ export async function createApp(): Promise<Express> {
 
   // Support both raw Node streams (local/multipart) and pre-parsed Vercel serverless bodies
   app.use((req: any, res, next) => {
-    if (req.body !== undefined && req.readableEnded) {
-      if (!req.rawBody && typeof req.body === "object") {
+    if (req.readableEnded) {
+      if (req.body === undefined) {
+        req.body = {};
+      } else if (typeof req.body === "string") {
+        const contentType = String(req.headers["content-type"] || "").toLowerCase();
+        if (contentType.includes("application/json")) {
+          try {
+            req.rawBody = Buffer.from(req.body, "utf8");
+            req.body = req.body.trim() ? JSON.parse(req.body) : {};
+          } catch {
+            if (!res.headersSent) {
+              return res.status(400).json({ message: "Invalid JSON" });
+            }
+            return;
+          }
+        }
+      } else if (Buffer.isBuffer(req.body)) {
+        req.rawBody = req.body;
+        const contentType = String(req.headers["content-type"] || "").toLowerCase();
+        if (contentType.includes("application/json")) {
+          try {
+            const rawText = req.body.toString("utf8");
+            req.body = rawText.trim() ? JSON.parse(rawText) : {};
+          } catch {
+            if (!res.headersSent) {
+              return res.status(400).json({ message: "Invalid JSON" });
+            }
+            return;
+          }
+        }
+      } else if (typeof req.body === "object" && !req.rawBody) {
         try {
           req.rawBody = Buffer.from(JSON.stringify(req.body), "utf8");
         } catch {
@@ -165,21 +194,25 @@ export async function createApp(): Promise<Express> {
 
   // Production DB guard: refuse silent memory fallback or broken DB across every route except /api/health
   app.use(async (req, res, next) => {
-    if (req.path === "/api/health" || req.path === "/api/health/") {
+    try {
+      if (req.path === "/api/health" || req.path === "/api/health/") {
+        return next();
+      }
+      if (!isVercelProduction) {
+        return next();
+      }
+      if (!isDatabaseConfigured) {
+        return res.status(503).json({ message: "Service unavailable" });
+      }
+      const dbPing = await pingDatabase(2000);
+      if (!dbPing.ok) {
+        console.error(`Production DB guard blocked ${req.method} ${req.path}: ${dbPing.status}`);
+        return res.status(503).json({ message: "Service unavailable" });
+      }
       return next();
+    } catch (err) {
+      return next(err);
     }
-    if (!isVercelProduction) {
-      return next();
-    }
-    if (!isDatabaseConfigured) {
-      return res.status(503).json({ message: "Service unavailable" });
-    }
-    const dbPing = await pingDatabase(2000);
-    if (!dbPing.ok) {
-      console.error(`Production DB guard blocked ${req.method} ${req.path}: ${dbPing.status}`);
-      return res.status(503).json({ message: "Service unavailable" });
-    }
-    return next();
   });
 
   app.get("/healthz", (_req, res) => res.send("OK"));
