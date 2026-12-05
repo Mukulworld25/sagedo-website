@@ -50,6 +50,7 @@ export default function Orders() {
   const [isServiceLocked, setIsServiceLocked] = useState(false);
   const [paymentPlan, setPaymentPlan] = useState<'full' | 'half' | 'installment_3x'>('full');
   const [termsAccepted, setTermsAccepted] = useState(false);
+  const [orderError, setOrderError] = useState<string | null>(null);
 
   // Multi-service cart (up to 3 services)
   interface CartItem {
@@ -319,6 +320,7 @@ export default function Orders() {
       razorpay.open();
     } catch (error: any) {
       console.error('Payment initiation error:', error);
+      setOrderError(error?.message || "Could not initiate payment. Please try again.");
       toast({
         title: "Payment Error",
         description: error?.message || "Could not initiate payment. Please try again.",
@@ -347,6 +349,7 @@ export default function Orders() {
       await launchRazorpayCheckout(orderId, formData.name, formData.email, serviceLabel);
     },
     onError: (error: Error) => {
+      setOrderError(error.message || "Could not submit your order. Please try again.");
       toast({
         title: "Order Submission Failed",
         description: error.message,
@@ -521,6 +524,7 @@ export default function Orders() {
     const pkgId = selectedPackage?.id || (isGoldenService ? 'starter_credit' : '');
     const pkgName = selectedPackage?.name || formData.service || 'SAGEDO Service';
     const effectivePlan = isMicroPackage ? 'full' : paymentPlan;
+    setOrderError(null);
 
     orderMutation.mutate({
       customerName: isMicroPackage ? undefined : formData.name,
@@ -1367,6 +1371,16 @@ export default function Orders() {
                     Once submitted, your dedicated tracker activates immediately. Mukul &amp; the engineering team review your brief the same business day, and the hybrid AI-human pipeline begins building your deliverables with guaranteed 24 to 48h milestone speed.
                   </p>
                 </div>
+                )}
+
+                {orderError && (
+                  <div
+                    role="alert"
+                    data-testid="order-submit-error"
+                    className="p-3.5 rounded-xl bg-red-500/15 border border-red-500/40 text-xs sm:text-sm text-red-200"
+                  >
+                    {orderError}
+                  </div>
                 )}
 
                 {/* Submit Button (P0 Security: Block Pay ₹0 & Submit tampering state) */}

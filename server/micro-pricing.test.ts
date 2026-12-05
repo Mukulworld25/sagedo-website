@@ -115,6 +115,20 @@ test("POST /api/orders creates exact-price orders for all 3 micro SKUs and rejec
     const partnerJson: any = await partnerRes.json();
     assert.equal(partnerRes.status, 200);
     assert.equal(partnerJson.subject, "Partner application: business support");
+
+    // Case-variant existing email reuses guest/existing user cleanly instead of triggering FK violation
+    const upperEmailRes = await fetch(`${baseUrl}/api/orders`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        packageId: "seo_fix",
+        customerName: "Mixed Case Tester",
+        customerEmail: "MICRO-SEO_FIX@EXAMPLE.COM",
+        requirements: "Website URL: https://example.com\nPlatform: WordPress",
+        paymentPlan: "full",
+      }),
+    });
+    assert.equal(upperEmailRes.status, 200);
   } finally {
     server.close();
   }

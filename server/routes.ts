@@ -596,50 +596,37 @@ export async function registerRoutes(app: Express): Promise<void> {
         return res.status(400).json({ message: "Missing required fields" });
       }
 
-      // Use session user if logged in, otherwise create guest userId
+      // Use session user if logged in and still present in DB; otherwise resolve/create guest user
       let userId = req.session?.user?.id;
       let userRecord = null;
+      const normalizedEmail = String(customerEmail).trim().toLowerCase();
 
-      // Ensure user exists to satisfy foreign key constraint
-      // If logged in, always use session user ID
       if (userId && userId !== 'admin') {
         userRecord = await storage.getUser(userId);
-      } else if (!userId) {
-        // Not logged in - check if user exists by email or create guest
-        userRecord = await storage.getUserByEmail(customerEmail);
-        if (userRecord) {
-          userId = userRecord.id; // Use existing user's ID
-        } else {
-          // Create guest user
-          userId = `guest_${Date.now()}_${Math.random().toString(36).slice(2)}`;
-          userRecord = await storage.upsertUser({
-            id: userId,
-            email: customerEmail,
-            name: customerName || "Guest User",
-            profileImageUrl: "",
-            isAdmin: false,
-            tokenBalance: 0,
-            hasGoldenTicket: false,
-            hasWelcomeBonus: false,
-          });
-        }
-      } else if (userId === 'admin') {
-        // Admin placing order - create as guest or find existing user
-        userRecord = await storage.getUserByEmail(customerEmail);
+      }
+
+      if (!userRecord) {
+        userRecord = await storage.getUserByEmail(normalizedEmail);
         if (userRecord) {
           userId = userRecord.id;
         } else {
-          userId = `guest_${Date.now()}_${Math.random().toString(36).slice(2)}`;
-          userRecord = await storage.upsertUser({
-            id: userId,
-            email: customerEmail,
-            name: customerName || "Guest User",
-            profileImageUrl: "",
-            isAdmin: false,
-            tokenBalance: 0,
-            hasGoldenTicket: false,
-            hasWelcomeBonus: false,
-          });
+          const guestId = `guest_${Date.now()}_${Math.random().toString(36).slice(2)}`;
+          try {
+            userRecord = await storage.upsertUser({
+              id: guestId,
+              email: normalizedEmail,
+              name: customerName || "Guest User",
+              profileImageUrl: "",
+              isAdmin: false,
+              tokenBalance: 0,
+              hasGoldenTicket: false,
+              hasWelcomeBonus: false,
+            });
+          } catch (upsertErr) {
+            userRecord = await storage.getUserByEmail(normalizedEmail);
+            if (!userRecord) throw upsertErr;
+          }
+          userId = userRecord.id;
         }
       }
 

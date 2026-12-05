@@ -99,7 +99,8 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getUserByEmail(email: string): Promise<User | undefined> {
-    const [user] = await db.select().from(users).where(eq(users.email, email));
+    const normalized = email.trim().toLowerCase();
+    const [user] = await db.select().from(users).where(sql`lower(${users.email}) = ${normalized}`);
     return user;
   }
 
@@ -119,10 +120,12 @@ export class DatabaseStorage implements IStorage {
   }
 
   async upsertUser(userData: UpsertUser): Promise<User> {
+    const normalizedEmail = userData.email ? userData.email.trim().toLowerCase() : userData.email;
     const [user] = await db
       .insert(users)
       .values({
         ...userData,
+        email: normalizedEmail,
         // Use passed values, only default to 0/false if not provided
         tokenBalance: userData.tokenBalance ?? 0,
         hasGoldenTicket: userData.hasGoldenTicket ?? false,
@@ -132,6 +135,7 @@ export class DatabaseStorage implements IStorage {
         target: users.id,
         set: {
           ...userData,
+          email: normalizedEmail,
           // Only update these if they are explicitly provided in userData (not undefined)
           tokenBalance: userData.tokenBalance !== undefined ? userData.tokenBalance : sql`token_balance`,
           hasGoldenTicket: userData.hasGoldenTicket !== undefined ? userData.hasGoldenTicket : sql`has_golden_ticket`,
