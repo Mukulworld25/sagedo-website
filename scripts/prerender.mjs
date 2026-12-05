@@ -30,37 +30,23 @@ const routes = [
   // ── HOMEPAGE ─────────────────────────────────────────────────────────
   {
     path: '/',
-    title: "SAGEDO | Speed of AI. Precision of Humans. Custom Websites, CRMs & AI Automations",
-    description: "SAGEDO hand-codes fast-by-design websites, 24/7 WhatsApp auto-qualifiers, and zero-seat custom CRMs. Fixed milestone pricing from ₹15,000 with 100% code ownership. Mohali, Chandigarh, India.",
+    title: "SAGEDO | Speed of AI. Precision of Humans. Websites, SEO, WhatsApp & CRMs",
+    description: "We build and run the digital solutions your business grows on, from getting found to getting paid. Start with SEO Fix from Rs 499, WhatsApp Auto-Reply Setup Rs 999, or Full Visibility Fix Rs 1,500.",
     content: `
-      <h1>SAGEDO — Speed of AI. Precision of Humans.</h1>
-      <p>SAGEDO is a Sovereign AI + Human hybrid execution team. We deliver hand-coded fast-by-design websites, custom zero-seat CRMs, WhatsApp RAG bots, and business automation in 24-48 hours with fixed milestone pricing.</p>
-      <h2>Why Choose SAGEDO?</h2>
-      <p>Every AI needs a human in the loop. We're the best AI generalists in the game. We prompt it right, verify the output, and polish it until it's not just good — it's perfect.</p>
-      <h2>Our Top Demand Services</h2>
+      <h1>Speed of AI. Precision of Humans.</h1>
+      <p>AI-POWERED HUMAN INTELLIGENCE TEAM. We build and run the digital solutions your business grows on, from getting found to getting paid.</p>
+      <h2>Quick Start Offers</h2>
       <ul>
-        <li>1. Google Business Profile &amp; SEO / GEO / AEO Optimization (Google Local 3-Pack &amp; AI Search Engine ranking)</li>
-        <li>2. High-Converting Website Design &amp; Development (Fast by design, mobile-first, conversion-engineered)</li>
-        <li>3. Custom CRM &amp; Lead Routing Systems (Zero per-seat software taxes, unlimited seats, WhatsApp lead routing)</li>
-        <li>4. WhatsApp Automation Bots &amp; Autonomous AI Agents</li>
+        <li><strong>SEO Fix (Rs 499):</strong> AI audits your website. A human fixes the top SEO issues and signs off.</li>
+        <li><strong>WhatsApp Auto-Reply (Rs 999):</strong> Answers customer messages in seconds, with a human behind it. Go-live depends on WhatsApp business approval and we handle the paperwork.</li>
+        <li><strong>Full Visibility Fix (Rs 1,500):</strong> SEO, AEO and GEO audit plus fixes, so people and AI assistants can find you.</li>
       </ul>
-      <h2>Delivery Tiers</h2>
-      <p><strong>Digital Presence Engine — ₹45,000–₹75,000:</strong> Logo + Brand Identity, 5-Page Website, Google Business Profile, SEO / GEO / AEO Basics, Business Email. Live in 14 days or full refund. AMC ₹15,000/month.</p>
-      <p><strong>Sovereign Revenue Engine™ — ₹1,50,000–₹2,50,000 (Most Popular):</strong> Everything in Digital Presence Engine + CRM + Lead Automation, WhatsApp Sales Bot, SEO / GEO / AEO Setup + 4 Blog Posts, 30 Days Social Content. Live in 28 days, 10-gate QA certified. AMC ₹25,000/month.</p>
-      <p><strong>Enterprise Infrastructure — Starting at ₹3,50,000:</strong> Enterprise Web + Native App, Admin Dashboard, Dedicated Growth Engineer, Legal &amp; IP Contracts. AMC ₹35,000/month.</p>
-      <h2>How It Works</h2>
-      <ol>
-        <li>Submit Your Problem — Describe your challenge in plain English or Hindi.</li>
-        <li>AI Analysis — Our system instantly analyzes and finds the best solution.</li>
-        <li>Receive Your Answer — Get a clear, actionable solution sent right back to you.</li>
-      </ol>
-      <h2>Meet the Founder — Mukul Dhiman</h2>
-      <p>Systems architect and founder of SAGEDO. With 150+ custom systems delivered across India, Mukul founded SAGEDO around an uncompromising zero-defect engineering standard. He personally oversees every project.</p>
+      <p>Secure payment by Razorpay. GST invoice. Human-verified by the SAGEDO team.</p>
       <h2>Documented Operational Outcomes</h2>
-      <p>42s RFQ Speed: European buyers receive dynamic CAD specs and estimates at 2 AM automatically without 24–48h manual delays. — Managing Partner, Industrial Precision Forging, Ludhiana</p>
-      <p>Fast-by-design booking: Replaced slow WordPress site with fast-by-design React booking; automated 2-hour WhatsApp reminders slashed no-shows to 3.8%. — Clinic Director, Multispecialty Practice, Tri-City</p>
-      <h2>See Your Business the Way Google and AI Will Show It — Free Preview</h2>
-      <p>Tell us about your business. We'll send a concept homepage, a Google profile draft and a snapshot of how AI could describe you. Free preview in 24 hours. No payment, no obligation.</p>
+      <p>42s Quote Speed: Automated 2 AM spec and quote replies. Industrial Precision Forge, Ludhiana.</p>
+      <p>3.8% No-Shows: Fast booking and 2-hr WhatsApp reminders. Multispecialty Dental Practice, Mohali.</p>
+      <p>Rs 3.6L/Yr Saved: Replaced 20 paid seats with custom CRM. Career Coaching Institute, Chandigarh.</p>
+      <p>Top 3 Google Maps: 38 direct inbound calls in Month 1. Retail Showroom, North India.</p>
       <p>Contact: WhatsApp +91 6284925684 | Email hello@sagedo.in | Visit sagedo.in</p>
     `,
   },
@@ -832,6 +818,114 @@ const routes = [
       <p>We don't promise #1 rankings or that AI tools will name you. Nobody honestly can. We do the groundwork: correct details everywhere, clean data, a site that can be read, and a working WhatsApp path.</p>
       <h2>Tell us what you need</h2>
       <p>Three taps. Your choices come to us on WhatsApp and we reply there.</p>
+    `,
+  },
+  {
+    path: '/get-found',
+    title: "Get Found on Google, Maps and AI Assistants | SAGEDO",
+    description: "Get found by nearby customers and AI assistants. SEO fix from Rs 499, Full Visibility Fix (SEO + AEO + GEO), Google Business Profile, fast websites, mobile apps, logos, and banners.",
+    jsonLd: `<script type="application/ld+json">${JSON.stringify({
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": [
+        { "@type": "Question", "name": "What is included in the Rs 499 SEO Fix?", "acceptedAnswer": { "@type": "Answer", "text": "AI audits your website and a human specialist from SAGEDO fixes the top priority SEO issues and signs off on your report within 48 hours." } },
+        { "@type": "Question", "name": "How is Full Visibility Fix (Rs 1,500) different from basic SEO?", "acceptedAnswer": { "@type": "Answer", "text": "Full Visibility Fix covers SEO, AEO (Answer Engine Optimization), and GEO (Generative Engine Optimization) so people and AI assistants can find you." } }
+      ]
+    })}</script>`,
+    content: `
+      <h1>Make it easy for buyers and AI tools to find your business.</h1>
+      <p>SEO Fix (Rs 499), Full Visibility Fix (Rs 1,500), Google Business Profile, fast websites, mobile apps, logos, and banners plus our mobile speed estimator.</p>
+      <p>Need something physical? Visit <a href="/partners">SAGEDO-Verified Partners</a>.</p>
+    `,
+  },
+  {
+    path: '/get-customers',
+    title: "Get Customers on WhatsApp, Ads and Referrals | SAGEDO",
+    description: "Turn clicks and phone inquiries into paying customers. WhatsApp Auto-Reply Setup Rs 999, Missed-Call Text-Back, lead generation, ads management, social branding, and referral systems.",
+    jsonLd: `<script type="application/ld+json">${JSON.stringify({
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": [
+        { "@type": "Question", "name": "How fast does WhatsApp Auto-Reply go live?", "acceptedAnswer": { "@type": "Answer", "text": "We draft your flow within 24 hours. Go-live depends on Meta WhatsApp Business verification approval and SAGEDO handles the paperwork." } },
+        { "@type": "Question", "name": "Why use Missed-Call Text-Back?", "acceptedAnswer": { "@type": "Answer", "text": "Missed callers immediately receive a helpful SMS or WhatsApp reply so buyers stay engaged instead of calling competitors." } }
+      ]
+    })}</script>`,
+    content: `
+      <h1>Reply in seconds and turn inquiries into paying buyers.</h1>
+      <p>WhatsApp Auto-Reply Setup (Rs 999), Missed-Call Text-Back, lead generation, ads management, social branding, and referral loops.</p>
+      <p>Need something physical? Visit <a href="/partners">SAGEDO-Verified Partners</a>.</p>
+    `,
+  },
+  {
+    path: '/run-smoothly',
+    title: "Run Smoothly with Zero-Seat CRM, Automations and AI Agents | SAGEDO",
+    description: "Own your CRM and operations software forever with zero per-seat fees. Explore custom CRMs, workflow automation, AI agents, order tracking, and our Sovereign Engine architecture.",
+    jsonLd: `<script type="application/ld+json">${JSON.stringify({
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": [
+        { "@type": "Question", "name": "How much can a team save compared to Zoho or HubSpot?", "acceptedAnswer": { "@type": "Answer", "text": "Teams eliminate recurring per-seat monthly software licenses by owning a custom zero-seat CRM outright." } },
+        { "@type": "Question", "name": "Can SAGEDO connect with Tally?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. SAGEDO integrates CRM, WhatsApp, and GST invoicing workflows cleanly with Tally Prime." } }
+      ]
+    })}</script>`,
+    content: `
+      <h1>Software built for how your team actually works, with zero monthly per-seat tax.</h1>
+      <p>Zero-seat Custom CRM, automations, AI agents, order tracking, Sovereign Engine showcase, and Zoho vs SAGEDO total-cost table.</p>
+      <p>Need something physical? Visit <a href="/partners">SAGEDO-Verified Partners</a>.</p>
+    `,
+  },
+  {
+    path: '/be-remembered',
+    title: "Be Remembered: Brand Quality, Release Certificate and Refund Guarantee | SAGEDO",
+    description: "Stand behind every customer promise. Studio Release Certificate, multi-gate QA checklist, 90% refund guarantee, review automation, and verified public proof.",
+    jsonLd: `<script type="application/ld+json">${JSON.stringify({
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": [
+        { "@type": "Question", "name": "Who signs the Studio Release Certificate?", "acceptedAnswer": { "@type": "Answer", "text": "A senior human engineer signs off after hands-on testing of speed, security, forms, and calculations." } },
+        { "@type": "Question", "name": "How does your 90% refund policy work?", "acceptedAnswer": { "@type": "Answer", "text": "Refund up to 90% within 7 days of delivery if unsatisfied; 10% covers API and setup costs." } }
+      ]
+    })}</script>`,
+    content: `
+      <h1>Earn lasting trust with signed quality checks and verified proof.</h1>
+      <p>Studio Release Certificate, QA checklist, written refund guarantee, review automation, and verified customer outcomes.</p>
+      <p>Need something physical? Visit <a href="/partners">SAGEDO-Verified Partners</a>.</p>
+    `,
+  },
+  {
+    path: '/stop-the-leaks',
+    title: "Stop the Leaks: Revenue Leakage Audit, Analytics and AI Readiness | SAGEDO",
+    description: "Find out where your business is losing inquiries, staff time, and margin. Interactive Revenue Leakage Calculator, AI Readiness Assessment, visibility audits, and real-time analytics dashboards.",
+    jsonLd: `<script type="application/ld+json">${JSON.stringify({
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": [
+        { "@type": "Question", "name": "How accurate is the Revenue Leakage Calculator?", "acceptedAnswer": { "@type": "Answer", "text": "It models revenue lost to slow replies and per-seat SaaS rent based on your inquiry volume and average deal size." } },
+        { "@type": "Question", "name": "What does the AI Workflow Audit deliver?", "acceptedAnswer": { "@type": "Answer", "text": "A clear prioritized roadmap showing automation opportunities, speed wins, and visibility fixes." } }
+      ]
+    })}</script>`,
+    content: `
+      <h1>Find out where leads, speed, and margin are leaking every week.</h1>
+      <p>Interactive Revenue Leakage Calculator, AI Readiness Check, workflow and visibility audits, and real-time analytics dashboards.</p>
+      <p>Need something physical? Visit <a href="/partners">SAGEDO-Verified Partners</a>.</p>
+    `,
+  },
+  {
+    path: '/partners',
+    title: "SAGEDO-Verified Partners | Offices, Paperwork, Big Tech & Channel",
+    description: "We deliver your digital needs ourselves and connect you to SAGEDO-verified partners for everything else: offices, furniture, signage, CA/legal, insurance, loans, big tech platforms, and channel collaborators.",
+    jsonLd: `<script type="application/ld+json">${JSON.stringify({
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": [
+        { "@type": "Question", "name": "What does SAGEDO-verified mean?", "acceptedAnswer": { "@type": "Answer", "text": "Partners pass identity, registration, pricing transparency, and quality checks before joining SAGEDO recommendations." } },
+        { "@type": "Question", "name": "Does SAGEDO earn a referral fee?", "acceptedAnswer": { "@type": "Answer", "text": "SAGEDO may earn a referral fee from approved partners without increasing client pricing." } }
+      ]
+    })}</script>`,
+    content: `
+      <h1>Digital by SAGEDO. Everything else by SAGEDO-verified partners.</h1>
+      <p>We deliver your digital needs ourselves and connect you to vetted partners for everything else, so one trusted team stands behind your whole business.</p>
+      <p>Partner categories: business support (offices, furniture, signage and printing, equipment, CA, legal and paperwork, insurance, loans), platform and big tech, and channel (agencies, designers, consultants, resellers). SAGEDO may earn a referral fee.</p>
     `,
   }
 ];
