@@ -248,10 +248,15 @@ function getDayKey(nowMs: number): string {
 
 function extractLeadDetails(text: string): { name?: string; phone?: string } {
     const phoneMatch = text.match(/(?:\+?91[\s-]?)?[6-9]\d{9}\b|\+\d[\d\s-]{8,14}\d/);
-    const nameMatch = text.match(/(?:my name is|i am|i'm|this is|call me)\s+([a-zA-Z][a-zA-Z\s]{1,40})/i);
+    const nameMatch = text.match(/(?:my name is|call me)\s+([a-zA-Z][a-zA-Z\s]{1,40})/i);
+    const extractedName = nameMatch
+        ? nameMatch[1].trim().replace(/[.,!?]+$/, "")
+        : undefined;
     return {
         phone: phoneMatch ? phoneMatch[0].trim() : undefined,
-        name: nameMatch ? nameMatch[1].trim().replace(/[.,!?]+$/, "") : undefined,
+        name: extractedName && !/^(a |an |the |first|experienced|looking|running|interested)\b/i.test(extractedName)
+            ? extractedName
+            : undefined,
     };
 }
 
@@ -406,7 +411,8 @@ export class BrunoBrain {
             }
         }
 
-        if ((extracted.name || extracted.phone) && !state.askedConsent && !state.consented) {
+        const hasServiceQuestion = text.includes("?") || /\b(cost|price|seo|whatsapp|crm|website|quote|how much)\b/i.test(text);
+        if ((extracted.name || extracted.phone) && !hasServiceQuestion && !state.askedConsent && !state.consented) {
             this.leadConsents.set(sessionId, {
                 pendingName: extracted.name,
                 pendingPhone: extracted.phone,

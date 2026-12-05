@@ -68,9 +68,12 @@ function extractLeadClues(text: string, prev: LeadDraft): LeadDraft {
     next.contact = (phoneMatch?.[0] || emailMatch?.[0] || urlMatch?.[0] || "").trim();
   }
 
-  const nameMatch = text.match(/(?:my name is|i am|this is)\s+([a-zA-Z][a-zA-Z\s]{1,35})/i);
+  const nameMatch = text.match(/(?:my name is|call me)\s+([a-zA-Z][a-zA-Z\s]{1,35})/i);
   if (nameMatch && !next.name) {
-    next.name = nameMatch[1].trim().replace(/[.,!?]+$/, "");
+    const candidate = nameMatch[1].trim().replace(/[.,!?]+$/, "");
+    if (!/^(a |an |the |first|experienced|looking|running|interested)\b/i.test(candidate)) {
+      next.name = candidate;
+    }
   }
 
   const cityMatch = text.match(/(?:from|in|city is|based in)\s+([a-zA-Z][a-zA-Z\s]{1,28})/i);
@@ -359,8 +362,8 @@ export default function ChatWidget() {
             <div className="flex items-center gap-2.5 min-w-0">
               <BrunoAvatar className="w-10 h-10 shrink-0" />
               <div className="min-w-0">
-                <p className="font-bold text-sm text-white truncate">Bruno</p>
-                <p className="text-[11px] text-emerald-400 font-medium truncate">
+                <p className="font-bold text-sm text-white">Bruno</p>
+                <p className="text-[11px] text-emerald-400 font-medium leading-tight">
                   A real person will reply on WhatsApp
                 </p>
               </div>

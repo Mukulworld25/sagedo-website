@@ -168,6 +168,26 @@ test("BrunoBrain asks consent once before triggering lead alerts and falls back 
     const prompt = buildBrunoSystemPrompt();
     assert.ok(prompt.includes("SAGEDO"));
     assert.ok(prompt.includes("+91 6284925684"));
+
+    BrunoBrain.setTestHooks({
+      fetchFn: async (url: any) => {
+        if (String(url).includes("/api/v1/models")) {
+          return new Response(JSON.stringify({ data: [{ id: "openai/gpt-oss-120b" }] }), { status: 200 });
+        }
+        return new Response(
+          JSON.stringify({ choices: [{ message: { content: "SEO Fix costs Rs 499. What else do you need?" } }] }),
+          { status: 200 }
+        );
+      },
+    });
+    const founderMsg = await BrunoBrain.processMessage(
+      "sess-founder",
+      "We run a dental clinic in Mohali. I am a first-time founder. What does SEO fix cost?",
+      "standard",
+      "10.0.0.5"
+    );
+    assert.equal(founderMsg.source, "openrouter");
+    assert.match(founderMsg.text, /499/);
   } finally {
     console.error = origErr;
     BrunoBrain.resetForTests();
