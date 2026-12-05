@@ -50,6 +50,12 @@ const Careers = React.lazy(() => import("@/pages/Careers"));
 const Locations = React.lazy(() => import("@/pages/Locations"));
 const PillarPage = React.lazy(() => import("@/pages/PillarPage"));
 const Visibility = React.lazy(() => import("@/pages/visibility"));
+const GetFound = React.lazy(() => import("@/pages/GetFound"));
+const GetCustomers = React.lazy(() => import("@/pages/GetCustomers"));
+const RunSmoothly = React.lazy(() => import("@/pages/RunSmoothly"));
+const BeRemembered = React.lazy(() => import("@/pages/BeRemembered"));
+const StopTheLeaks = React.lazy(() => import("@/pages/StopTheLeaks"));
+const Partners = React.lazy(() => import("@/pages/Partners"));
 const NotFound = React.lazy(() => import("@/pages/not-found"));
 
 // Non-critical chrome & heavy /app WebView bundle are lazy-loaded to keep initial JS fast
@@ -136,6 +142,12 @@ function Router() {
               <Route path="/careers" component={Careers} />
               <Route path="/locations" component={Locations} />
               <Route path="/visibility" component={Visibility} />
+              <Route path="/get-found" component={GetFound} />
+              <Route path="/get-customers" component={GetCustomers} />
+              <Route path="/run-smoothly" component={RunSmoothly} />
+              <Route path="/be-remembered" component={BeRemembered} />
+              <Route path="/stop-the-leaks" component={StopTheLeaks} />
+              <Route path="/partners" component={Partners} />
 
               {/* AEO / GEO Pillar & City Routes (Tasks B & C) */}
               <Route path="/ai-automation-agency-india">{() => <PillarPage slug="ai-automation-agency-india" />}</Route>

@@ -247,9 +247,12 @@ export default function PhoneSpeedAuditSection() {
               {/* Top Banner: Domain & Score */}
               <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 p-5 rounded-2xl bg-black/40 border border-white/10">
                 <div>
-                  <div className="flex items-center gap-2 font-mono">
+                  <div className="flex items-center gap-2 font-mono flex-wrap">
                     <span className="w-2.5 h-2.5 rounded-full bg-emerald-400" />
                     <span className="text-xs text-neutral-400">TESTED WEBSITE</span>
+                    <span className="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/30 text-[11px] font-semibold text-amber-300">
+                      Illustrative estimate
+                    </span>
                   </div>
                   <h3 className="text-xl sm:text-2xl font-black text-white mt-0.5 font-mono">
                     {result.url}

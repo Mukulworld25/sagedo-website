@@ -6,7 +6,7 @@
  * - Catalog Services, Combos, Consultations & Maintenance Retainers
  */
 
-export type PricingTrack = 'smb' | 'enterprise' | 'combo' | 'consult' | 'service' | 'maintenance';
+export type PricingTrack = 'micro' | 'smb' | 'enterprise' | 'combo' | 'consult' | 'service' | 'maintenance';
 export type PaymentPlanType = 'full' | 'half' | 'installment_3x';
 
 export interface PricingPackage {
@@ -25,8 +25,80 @@ export interface PricingPackage {
   features: string[];
   amcPrice?: string; // Optional maintenance / AMC pricing
   installmentPlan?: string; // Optional installment / milestone payment terms
+  allowedPlans?: PaymentPlanType[]; // Restrict checkout plans (e.g. ['full'] for micro SKUs)
   isPopular?: boolean; // Highlight flag for recommended tier
 }
+
+// ─────────────────────────────────────────────────────────────────────────────
+// TRACK 0: MICRO FUNNEL PACKAGES (Full Payment Only, Entry Offers)
+// ─────────────────────────────────────────────────────────────────────────────
+
+export const MICRO_FUNNEL_PACKAGES: PricingPackage[] = [
+  {
+    id: "seo_fix",
+    sku: "SKU-MICRO-499",
+    track: "micro",
+    tier: 1,
+    name: "SEO Fix (audit + fix)",
+    tagline: "AI audits your website. A human fixes the top SEO issues and signs off.",
+    price: 499,
+    displayPrice: "₹499",
+    priceDisplay: "₹499",
+    deliverySLA: "48-Hour Delivery · Human Sign-Off",
+    slaPrototype: "AI SEO scan on order",
+    slaProduction: "48 hours",
+    allowedPlans: ["full"],
+    features: [
+      "Full AI technical and on-page SEO audit of your site",
+      "Top meta titles, descriptions, headings and schema fixed by a human",
+      "Broken link and sitemap check with clear recommendations",
+      "Human-verified audit and fix summary sent to your inbox",
+    ],
+  },
+  {
+    id: "whatsapp_autoreply",
+    sku: "SKU-MICRO-999",
+    track: "micro",
+    tier: 2,
+    name: "WhatsApp Auto-Reply Setup",
+    tagline: "Answers customer messages in seconds, with a human behind it. Go-live depends on WhatsApp business approval and we handle the paperwork.",
+    price: 999,
+    displayPrice: "₹999",
+    priceDisplay: "₹999",
+    deliverySLA: "Paperwork Handled · Human-Monitored Setup",
+    slaPrototype: "Greeting flow drafted within 24 hours",
+    slaProduction: "Depends on WhatsApp Business approval",
+    allowedPlans: ["full"],
+    features: [
+      "Instant WhatsApp auto-reply greeting and FAQ flow",
+      "Human escalation handoff when a buyer wants a real person",
+      "WhatsApp Business API verification paperwork handled end-to-end",
+      "Lead alert routing straight to your team phone or inbox",
+    ],
+  },
+  {
+    id: "full_visibility_fix",
+    sku: "SKU-MICRO-1500",
+    track: "micro",
+    tier: 3,
+    name: "Full Visibility Fix (SEO + AEO + GEO)",
+    tagline: "SEO, AEO and GEO audit plus fixes, so people and AI assistants can find you.",
+    price: 1500,
+    displayPrice: "₹1,500",
+    priceDisplay: "₹1,500",
+    deliverySLA: "72-Hour Delivery · Human Sign-Off",
+    slaPrototype: "SEO + AEO + GEO scan on order",
+    slaProduction: "72 hours",
+    allowedPlans: ["full"],
+    isPopular: true,
+    features: [
+      "Complete SEO audit and fixes for Google Search rankings",
+      "AEO FAQ and structured schema setup for direct answers",
+      "GEO optimization so AI assistants cite and recommend your business",
+      "Human-verified before-and-after report with clear next steps",
+    ],
+  },
+];
 
 // ─────────────────────────────────────────────────────────────────────────────
 // TRACK 1: SMB LAUNCHPAD (One-Time Builds)
@@ -349,6 +421,7 @@ export const MAINTENANCE_PACKAGES: PricingPackage[] = [
 // ─────────────────────────────────────────────────────────────────────────────
 
 export const ALL_PACKAGES: PricingPackage[] = [
+  ...MICRO_FUNNEL_PACKAGES,
   ...SMB_LAUNCHPAD_PACKAGES,
   ...ENTERPRISE_SOVEREIGN_SUITES,
   ...SERVICE_CATALOG_PACKAGES,
@@ -453,4 +526,75 @@ export function calculateDueToday(
   if (plan === 'half') return Math.ceil(totalRupees / 2);
   if (plan === 'installment_3x') return Math.ceil(totalRupees / 3);
   return totalRupees;
+}
+
+export interface PriceValidationResult {
+  valid: boolean;
+  message?: string;
+  normalizedPlan?: PaymentPlanType;
+  dueToday?: number;
+}
+
+/**
+ * Validates client order payload against canonical package pricing and allowed payment plans.
+ * Rejects any tampered price/amount field or disallowed installment plan.
+ */
+export function validateOrderSubmissionPrice(
+  pkg: PricingPackage,
+  body: Record<string, any> | null | undefined
+): PriceValidationResult {
+  const payload = body && typeof body === 'object' ? body : {};
+  const requestedPlan = payload.paymentPlan;
+
+  const allowedPlans: PaymentPlanType[] =
+    pkg.allowedPlans && pkg.allowedPlans.length > 0
+      ? pkg.allowedPlans
+      : ['full', 'half', 'installment_3x'];
+
+  if (requestedPlan && !allowedPlans.includes(requestedPlan as PaymentPlanType)) {
+    return {
+      valid: false,
+      message: `Payment plan "${String(requestedPlan)}" is not available for ${pkg.name}. Only full payment is supported.`,
+    };
+  }
+
+  const normalizedPlan =
+    pkg.track === 'micro' || (pkg.allowedPlans?.length === 1 && pkg.allowedPlans[0] === 'full')
+      ? 'full'
+      : normalizePaymentPlan(pkg.price, requestedPlan);
+  const expectedDueToday = calculateDueToday(pkg.price, normalizedPlan);
+
+  const fullPriceFields = ['price', 'totalPrice', 'totalAmount', 'totalContractValue', 'total', 'packagePrice'];
+  for (const field of fullPriceFields) {
+    const raw = payload[field];
+    if (raw !== undefined && raw !== null && raw !== '') {
+      const parsed = Number(raw);
+      if (!Number.isFinite(parsed) || parsed !== pkg.price) {
+        return {
+          valid: false,
+          message: `Price mismatch for ${pkg.id}. Expected INR ${pkg.price}.`,
+        };
+      }
+    }
+  }
+
+  const dueFields = ['amount', 'amountPaid', 'dueToday'];
+  for (const field of dueFields) {
+    const raw = payload[field];
+    if (raw !== undefined && raw !== null && raw !== '') {
+      const parsed = Number(raw);
+      if (!Number.isFinite(parsed) || parsed !== expectedDueToday) {
+        return {
+          valid: false,
+          message: `Amount mismatch for ${pkg.id}. Expected INR ${expectedDueToday}.`,
+        };
+      }
+    }
+  }
+
+  return {
+    valid: true,
+    normalizedPlan,
+    dueToday: expectedDueToday,
+  };
 }

@@ -13,7 +13,7 @@ import { allServices } from "@/data/serviceData";
 import { Badge } from "@/components/ui/badge";
 import { useAuth } from "@/hooks/useAuth";
 import RevealOnScroll from "@/components/ui/RevealOnScroll";
-import { getPricingPackage, PricingPackage, ALL_PACKAGES, SMB_LAUNCHPAD_PACKAGES, ENTERPRISE_SOVEREIGN_SUITES, calculateDueToday } from "@/config/pricing";
+import { getPricingPackage, PricingPackage, ALL_PACKAGES, MICRO_FUNNEL_PACKAGES, SMB_LAUNCHPAD_PACKAGES, ENTERPRISE_SOVEREIGN_SUITES, calculateDueToday } from "@/config/pricing";
 import { trackOrderPaid } from "@/hooks/useAnalytics";
 
 // Declare Razorpay on window
@@ -39,7 +39,11 @@ export default function Orders() {
   });
   const [createdOrderId, setCreatedOrderId] = useState<string | null>(null);
   const [selectedPackage, setSelectedPackage] = useState<PricingPackage | null>(null);
-  const [activeTrack, setActiveTrack] = useState<'smb' | 'enterprise'>('smb');
+  const [activeTrack, setActiveTrack] = useState<'micro' | 'smb' | 'enterprise'>('micro');
+  const [microWebsiteUrl, setMicroWebsiteUrl] = useState("");
+  const [microPlatform, setMicroPlatform] = useState<"WordPress" | "Wix" | "Shopify" | "Webflow" | "custom" | "other">("WordPress");
+  const [microWhatsappNumber, setMicroWhatsappNumber] = useState("");
+  const [microBusinessType, setMicroBusinessType] = useState("");
   const [orderAmount, setOrderAmount] = useState(0); // Default 0
   const [isRazorpayLoaded, setIsRazorpayLoaded] = useState(false);
   const [isServiceLocked, setIsServiceLocked] = useState(false);
@@ -66,8 +70,14 @@ export default function Orders() {
     ? 0
     : calculateDueToday(totalOrderValue, paymentPlan);
   const remainingBalance = totalOrderValue - dueToday;
-  const canUseInstallments = totalOrderValue >= 15000;
-  const canUseHalf = totalOrderValue >= 5000;
+  const canUseInstallments = selectedPackage?.track !== 'micro' && totalOrderValue >= 15000;
+  const canUseHalf = selectedPackage?.track !== 'micro' && totalOrderValue >= 5000;
+  const isMicroPackage = selectedPackage?.track === 'micro';
+  const isMicroSeoPackage = selectedPackage?.id === 'seo_fix' || selectedPackage?.id === 'full_visibility_fix';
+  const isMicroWhatsappPackage = selectedPackage?.id === 'whatsapp_autoreply';
+  const isBriefComplete = isMicroPackage
+    ? (isMicroSeoPackage ? Boolean(microWebsiteUrl.trim()) : Boolean(microWhatsappNumber.trim() && microBusinessType.trim()))
+    : formData.requirements.trim().length > 10;
 
   // Resolve selected service details for the preview panel
   const selectedServiceDetails = (() => {
@@ -114,6 +124,12 @@ export default function Orders() {
 
     if (resolvedPkg) {
       setSelectedPackage(resolvedPkg);
+      if (resolvedPkg.track === 'micro' || resolvedPkg.allowedPlans?.length === 1) {
+        setPaymentPlan('full');
+      }
+      if (resolvedPkg.track === 'micro' || resolvedPkg.track === 'smb' || resolvedPkg.track === 'enterprise') {
+        setActiveTrack(resolvedPkg.track);
+      }
       setFormData(prev => ({ ...prev, service: resolvedPkg.name }));
       setIsServiceLocked(true);
       setIsGoldenService(false);
@@ -384,9 +400,59 @@ export default function Orders() {
       return;
     }
 
-    // Dynamic WhatsApp Field & Indian Mobile Validation
+    // Micro SKU minimal intake validation & serialization into existing requirements field
+    let finalRequirements = formData.requirements;
+    let finalDeliveryPreference = formData.deliveryPreference;
     const cleanPhone = formData.whatsappNumber.replace(/[\s\-]/g, '');
-    if (formData.deliveryPreference === 'whatsapp') {
+
+    if (isMicroPackage) {
+      finalDeliveryPreference = 'email';
+      if (isMicroSeoPackage) {
+        const trimmedUrl = microWebsiteUrl.trim();
+        if (!trimmedUrl) {
+          toast({
+            title: "Website URL Required",
+            description: "Please enter the website URL you want us to audit and fix.",
+            variant: "destructive",
+          });
+          return;
+        }
+        const normalizedUrl = /^https?:\/\//i.test(trimmedUrl) ? trimmedUrl : `https://${trimmedUrl}`;
+        try {
+          const parsedUrl = new URL(normalizedUrl);
+          if (!parsedUrl.hostname.includes('.')) {
+            throw new Error("Invalid domain");
+          }
+        } catch {
+          toast({
+            title: "Invalid Website URL",
+            description: "Please enter a valid website URL (for example https://yourbusiness.in).",
+            variant: "destructive",
+          });
+          return;
+        }
+        finalRequirements = `Website URL: ${normalizedUrl}\nPlatform: ${microPlatform}`;
+      } else if (isMicroWhatsappPackage) {
+        const cleanMicroWa = microWhatsappNumber.replace(/[\s\-()]/g, '');
+        if (!cleanMicroWa || !/^\+?\d{10,15}$/.test(cleanMicroWa)) {
+          toast({
+            title: "Invalid Business WhatsApp Number",
+            description: "Please enter a valid 10 to 15 digit WhatsApp number (for example +91 98765 43210).",
+            variant: "destructive",
+          });
+          return;
+        }
+        if (!microBusinessType.trim()) {
+          toast({
+            title: "Business Type Required",
+            description: "Please enter your business type (for example dental clinic, clothing store, manufacturer).",
+            variant: "destructive",
+          });
+          return;
+        }
+        finalRequirements = `Business WhatsApp Number: ${microWhatsappNumber.trim()}\nBusiness Type: ${microBusinessType.trim()}`;
+      }
+    } else if (formData.deliveryPreference === 'whatsapp') {
       const INDIAN_PHONE_REGEX = /^(?:\+91|0)?[6-9]\d{9}$/;
       if (!cleanPhone || !INDIAN_PHONE_REGEX.test(cleanPhone)) {
         toast({
@@ -400,7 +466,7 @@ export default function Orders() {
 
     let fileUrls: string[] = [];
 
-    if (files.length > 0) {
+    if (!isMicroPackage && files.length > 0) {
       const uploadFormData = new FormData();
       files.forEach((file) => {
         uploadFormData.append("files", file);
@@ -428,24 +494,25 @@ export default function Orders() {
     }
 
     let deliveryNote = '';
-    if (formData.deliveryPreference === 'whatsapp') {
+    if (!isMicroPackage && finalDeliveryPreference === 'whatsapp') {
       deliveryNote = `\n\n--- DELIVERY PREFERENCE: WhatsApp (${cleanPhone}) ---`;
     }
 
     const pkgId = selectedPackage?.id || (isGoldenService ? 'starter_credit' : '');
     const pkgName = selectedPackage?.name || formData.service || 'SAGEDO Service';
+    const effectivePlan = isMicroPackage ? 'full' : paymentPlan;
 
     orderMutation.mutate({
-      customerName: formData.name,
+      customerName: isMicroPackage ? undefined : formData.name,
       customerEmail: formData.email,
       packageId: pkgId,
       serviceId: pkgId,
       serviceName: pkgName,
-      requirements: (formData.requirements || '') + paymentPlanText + deliveryNote,
+      requirements: (finalRequirements || '') + paymentPlanText + deliveryNote,
       fileUrls,
-      deliveryPreference: formData.deliveryPreference,
-      whatsappNumber: formData.deliveryPreference === 'whatsapp' ? cleanPhone : undefined,
-      paymentPlan,
+      deliveryPreference: finalDeliveryPreference,
+      whatsappNumber: !isMicroPackage && finalDeliveryPreference === 'whatsapp' ? cleanPhone : undefined,
+      paymentPlan: effectivePlan,
       isFreeOrder: isFree,
     });
   };
@@ -631,9 +698,9 @@ export default function Orders() {
                   <span className="whitespace-nowrap"><span className="hidden sm:inline">01 </span>Details</span>
                 </div>
                 <div className={`flex items-center justify-center gap-1 sm:gap-1.5 py-2 px-1 sm:px-2 rounded-lg font-medium transition-all ${
-                  formData.requirements.trim().length > 10 ? 'bg-emerald-950/60 text-emerald-400 border border-emerald-800/50' : 'bg-neutral-800/50 text-neutral-300'
+                  isBriefComplete ? 'bg-emerald-950/60 text-emerald-400 border border-emerald-800/50' : 'bg-neutral-800/50 text-neutral-300'
                 }`}>
-                  {formData.requirements.trim().length > 10 ? <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" /> : <span className="w-4 h-4 rounded-full bg-neutral-700 text-[10px] flex items-center justify-center text-white font-bold shrink-0">2</span>}
+                  {isBriefComplete ? <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" /> : <span className="w-4 h-4 rounded-full bg-neutral-700 text-[10px] flex items-center justify-center text-white font-bold shrink-0">2</span>}
                   <span className="whitespace-nowrap"><span className="hidden sm:inline">02 </span>Brief</span>
                 </div>
                 <div className={`flex items-center justify-center gap-1 sm:gap-1.5 py-2 px-1 sm:px-2 rounded-lg font-medium transition-all ${
@@ -645,20 +712,22 @@ export default function Orders() {
               </div>
 
               <form onSubmit={handleSubmit} className="space-y-6">
-                {/* Name / Company Name */}
-                <div className="space-y-2">
-                  <Label htmlFor="name" className="text-foreground">
-                    Name / Company Name
-                  </Label>
-                  <Input
-                    id="name"
-                    type="text"
-                    value={formData.name}
-                    onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                    placeholder="E.g., Jane Doe or Acme Corp"
-                    className="glass border-border/50"
-                  />
-                </div>
+                {/* Name / Company Name (omitted on quick micro SKUs to keep checkout minimal) */}
+                {!isMicroPackage && (
+                  <div className="space-y-2">
+                    <Label htmlFor="name" className="text-foreground">
+                      Name / Company Name
+                    </Label>
+                    <Input
+                      id="name"
+                      type="text"
+                      value={formData.name}
+                      onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                      placeholder="E.g., Jane Doe or Acme Corp"
+                      className="glass border-border/50"
+                    />
+                  </div>
+                )}
 
                 {/* Email - Primary field */}
                 <div className="space-y-2">
@@ -675,7 +744,11 @@ export default function Orders() {
                     required
                     className="glass border-border/50"
                   />
-                  <p className="text-xs text-muted-foreground">We'll send order updates to this email</p>
+                  <p className="text-xs text-muted-foreground">
+                    {isMicroPackage
+                      ? "We only use this to send your human-signed report and GST invoice."
+                      : "We'll send order updates to this email"}
+                  </p>
                 </div>
 
                 {/* Package / Service Tier Selection (P0 Security: Lock Orders to Server-Validated SKUs) */}
@@ -730,38 +803,57 @@ export default function Orders() {
                   ) : (
                     <div className="space-y-3">
                       {/* Track Selector Tabs */}
-                      <div className="flex gap-2 p-1 rounded-xl bg-neutral-900 border border-neutral-800">
+                      <div className="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-neutral-900 border border-neutral-800">
+                        <button
+                          type="button"
+                          onClick={() => setActiveTrack('micro')}
+                          className={`py-2 px-2.5 rounded-lg text-xs font-semibold transition-all ${
+                            activeTrack === 'micro'
+                              ? 'bg-primary text-white shadow-sm'
+                              : 'text-neutral-400 hover:text-white'
+                          }`}
+                        >
+                          Quick Fixes (₹499 to ₹1,500)
+                        </button>
                         <button
                           type="button"
                           onClick={() => setActiveTrack('smb')}
-                          className={`flex-1 py-2 px-3 rounded-lg text-xs font-semibold transition-all ${
+                          className={`py-2 px-2.5 rounded-lg text-xs font-semibold transition-all ${
                             activeTrack === 'smb'
                               ? 'bg-primary text-white shadow-sm'
                               : 'text-neutral-400 hover:text-white'
                           }`}
                         >
-                          SMB LaunchPad (₹15k–₹50k)
+                          SMB LaunchPad (₹15k to ₹50k)
                         </button>
                         <button
                           type="button"
                           onClick={() => setActiveTrack('enterprise')}
-                          className={`flex-1 py-2 px-3 rounded-lg text-xs font-semibold transition-all ${
+                          className={`py-2 px-2.5 rounded-lg text-xs font-semibold transition-all ${
                             activeTrack === 'enterprise'
                               ? 'bg-primary text-white shadow-sm'
                               : 'text-neutral-400 hover:text-white'
                           }`}
                         >
-                          Enterprise Sovereign (₹45k–₹3.5L)
+                          Enterprise (₹45k to ₹3.5L)
                         </button>
                       </div>
 
                       {/* Packages Grid */}
                       <div className="grid grid-cols-1 gap-2.5">
-                        {(activeTrack === 'smb' ? SMB_LAUNCHPAD_PACKAGES : ENTERPRISE_SOVEREIGN_SUITES).map((pkg) => (
+                        {(activeTrack === 'micro'
+                          ? MICRO_FUNNEL_PACKAGES
+                          : activeTrack === 'smb'
+                            ? SMB_LAUNCHPAD_PACKAGES
+                            : ENTERPRISE_SOVEREIGN_SUITES
+                        ).map((pkg) => (
                           <div
                             key={pkg.id}
                             onClick={() => {
                               setSelectedPackage(pkg);
+                              if (pkg.track === 'micro') {
+                                setPaymentPlan('full');
+                              }
                               setOrderAmount(pkg.price);
                               setFormData(prev => ({ ...prev, service: pkg.name }));
                               setCart([{
@@ -806,23 +898,128 @@ export default function Orders() {
                   )}
                 </div>
 
-                {/* Requirements - Mandatory */}
-                <div className="space-y-2">
-                  <Label htmlFor="requirements" className="text-foreground">
-                    Requirements & Details <span className="text-destructive">*</span>
-                  </Label>
-                  <Textarea
-                    id="requirements"
-                    value={formData.requirements}
-                    onChange={(e) => setFormData({ ...formData, requirements: e.target.value })}
-                    placeholder="Please describe your requirements in detail..."
-                    rows={6}
-                    required
-                    data-testid="textarea-requirements"
-                    className="glass border-border/50"
-                  />
-                </div>
+                {/* Requirements: targeted micro intake OR full custom project brief */}
+                {isMicroPackage ? (
+                  <div className="space-y-4">
+                    {isMicroSeoPackage && (
+                      <>
+                        <div className="space-y-2">
+                          <Label htmlFor="micro-website-url" className="text-foreground">
+                            Website URL <span className="text-destructive">*</span>
+                          </Label>
+                          <Input
+                            id="micro-website-url"
+                            type="url"
+                            value={microWebsiteUrl}
+                            onChange={(e) => setMicroWebsiteUrl(e.target.value)}
+                            placeholder="https://yourbusiness.in"
+                            required
+                            data-testid="input-micro-website-url"
+                            className="glass border-border/50"
+                          />
+                        </div>
+                        <div className="space-y-2">
+                          <Label htmlFor="micro-platform" className="text-foreground">
+                            Website Platform <span className="text-destructive">*</span>
+                          </Label>
+                          <select
+                            id="micro-platform"
+                            value={microPlatform}
+                            onChange={(e) => setMicroPlatform(e.target.value as any)}
+                            data-testid="select-micro-platform"
+                            className="flex h-10 w-full rounded-md border border-border/50 bg-neutral-900 px-3 py-2 text-sm text-foreground ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                          >
+                            <option value="WordPress">WordPress</option>
+                            <option value="Wix">Wix</option>
+                            <option value="Shopify">Shopify</option>
+                            <option value="Webflow">Webflow</option>
+                            <option value="custom">custom</option>
+                            <option value="other">other</option>
+                          </select>
+                        </div>
+                      </>
+                    )}
 
+                    {isMicroWhatsappPackage && (
+                      <>
+                        <div className="space-y-2">
+                          <Label htmlFor="micro-whatsapp-number" className="text-foreground">
+                            Business WhatsApp Number <span className="text-destructive">*</span>
+                          </Label>
+                          <Input
+                            id="micro-whatsapp-number"
+                            type="tel"
+                            value={microWhatsappNumber}
+                            onChange={(e) => setMicroWhatsappNumber(e.target.value)}
+                            placeholder="+91 98765 43210"
+                            required
+                            data-testid="input-micro-whatsapp"
+                            className="glass border-border/50"
+                          />
+                        </div>
+                        <div className="space-y-2">
+                          <Label htmlFor="micro-business-type" className="text-foreground">
+                            Business Type <span className="text-destructive">*</span>
+                          </Label>
+                          <Input
+                            id="micro-business-type"
+                            type="text"
+                            value={microBusinessType}
+                            onChange={(e) => setMicroBusinessType(e.target.value)}
+                            placeholder="For example: Dental clinic, retail store, B2B supplier"
+                            required
+                            data-testid="input-micro-business-type"
+                            className="glass border-border/50"
+                          />
+                        </div>
+                      </>
+                    )}
+
+                    {/* 4-Step What Happens Next */}
+                    <div className="p-4 rounded-xl bg-neutral-900/70 border border-border/60 space-y-2.5" data-testid="micro-what-happens-next">
+                      <p className="text-xs font-bold uppercase tracking-wider text-emerald-400">
+                        What happens next
+                      </p>
+                      <ol className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-neutral-300">
+                        <li className="flex items-start gap-2">
+                          <span className="w-5 h-5 rounded-full bg-primary/20 text-primary font-bold flex items-center justify-center shrink-0">1</span>
+                          <span><strong>You pay:</strong> Complete full payment securely with Razorpay.</span>
+                        </li>
+                        <li className="flex items-start gap-2">
+                          <span className="w-5 h-5 rounded-full bg-primary/20 text-primary font-bold flex items-center justify-center shrink-0">2</span>
+                          <span><strong>AI audits:</strong> Automated scan checks your setup right away.</span>
+                        </li>
+                        <li className="flex items-start gap-2">
+                          <span className="w-5 h-5 rounded-full bg-primary/20 text-primary font-bold flex items-center justify-center shrink-0">3</span>
+                          <span><strong>A human fixes:</strong> A SAGEDO specialist resolves priority issues.</span>
+                        </li>
+                        <li className="flex items-start gap-2">
+                          <span className="w-5 h-5 rounded-full bg-primary/20 text-primary font-bold flex items-center justify-center shrink-0">4</span>
+                          <span><strong>A human signs off and sends your report:</strong> Final check and email delivery.</span>
+                        </li>
+                      </ol>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="space-y-2">
+                    <Label htmlFor="requirements" className="text-foreground">
+                      Requirements & Details <span className="text-destructive">*</span>
+                    </Label>
+                    <Textarea
+                      id="requirements"
+                      value={formData.requirements}
+                      onChange={(e) => setFormData({ ...formData, requirements: e.target.value })}
+                      placeholder="Please describe your requirements in detail..."
+                      rows={6}
+                      required
+                      data-testid="textarea-requirements"
+                      className="glass border-border/50"
+                    />
+                  </div>
+                )}
+
+                {!isMicroPackage && (
+                <>
                 {/* File Upload (P0 Security: 5MB limit & macro authentication) */}
                 <div className="space-y-2">
                   <Label htmlFor="files" className="text-foreground">
@@ -985,9 +1182,11 @@ export default function Orders() {
                     </div>
                   )}
                 </div>
+                </>
+                )}
 
-                {/* Payment Plan Selector - Only for paid orders above threshold */}
-                {!isGoldenService && !hasOnlyFreeServices && totalOrderValue > 0 && (
+                {/* Payment Plan Selector - Only for non-micro paid orders */}
+                {!isGoldenService && !hasOnlyFreeServices && !isMicroPackage && totalOrderValue > 0 && (
                   <div className="space-y-3">
                     <Label className="text-foreground flex items-center gap-2">
                       <CalendarClock className="w-4 h-4 text-primary" />
@@ -1075,7 +1274,7 @@ export default function Orders() {
                           </div>
                           <div className="flex-1">
                             <p className="font-bold text-foreground">📅 3 Interest-Free Installments</p>
-                            <p className="text-xs text-muted-foreground">₹{Math.ceil(totalOrderValue / 3).toLocaleString('en-IN')} × 3 — first payment today</p>
+                            <p className="text-xs text-muted-foreground">₹{Math.ceil(totalOrderValue / 3).toLocaleString('en-IN')} × 3, first payment today</p>
                           </div>
                           <Badge variant="secondary" className="shrink-0 bg-purple-500/20 text-purple-400 border-purple-500/30 text-xs">0% Interest</Badge>
                         </label>
@@ -1128,20 +1327,30 @@ export default function Orders() {
                     className="mt-1 w-5 h-5 rounded border-border accent-primary cursor-pointer shrink-0"
                   />
                   <span className="text-xs text-muted-foreground leading-relaxed">
-                    I agree to the <a href="/terms-of-service" className="text-primary hover:underline py-1 inline-block">Terms of Service</a> and <a href="/refund-policy" className="text-primary hover:underline py-1 inline-block">Refund Policy</a>, including the 90% money-back guarantee and milestone-gated delivery terms.
+                    {isMicroPackage ? (
+                      <>
+                        We collect your email and {isMicroSeoPackage ? "website details" : "WhatsApp business details"} only to run your audit, complete the setup or fixes, send your human-signed report, and issue a GST invoice. I agree to the <a href="/terms-of-service" className="text-primary hover:underline py-1 inline-block">Terms of Service</a> and <a href="/refund-policy" className="text-primary hover:underline py-1 inline-block">Refund Policy</a>.
+                      </>
+                    ) : (
+                      <>
+                        I agree to the <a href="/terms-of-service" className="text-primary hover:underline py-1 inline-block">Terms of Service</a> and <a href="/refund-policy" className="text-primary hover:underline py-1 inline-block">Refund Policy</a>, including the 90% money-back guarantee and milestone-gated delivery terms.
+                      </>
+                    )}
                   </span>
                 </label>
 
                 {/* Reassurance Micro-Copy Block */}
+                {!isMicroPackage && (
                 <div className="p-4 rounded-xl bg-gradient-to-r from-primary/10 via-neutral-900/90 to-background border border-primary/25 space-y-1.5">
                   <div className="flex items-center gap-2 text-xs font-bold text-primary uppercase tracking-wider">
                     <Zap className="w-4 h-4 text-primary shrink-0" />
                     <span>You're one step from your Execution Vault</span>
                   </div>
                   <p className="text-xs text-neutral-300 leading-relaxed">
-                    Once submitted, your dedicated tracker activates immediately. Mukul &amp; the engineering team review your brief the same business day, and the hybrid AI-human pipeline begins building your deliverables with guaranteed 24–48h milestone speed.
+                    Once submitted, your dedicated tracker activates immediately. Mukul &amp; the engineering team review your brief the same business day, and the hybrid AI-human pipeline begins building your deliverables with guaranteed 24 to 48h milestone speed.
                   </p>
                 </div>
+                )}
 
                 {/* Submit Button (P0 Security: Block Pay ₹0 & Submit tampering state) */}
                 {!createdOrderId ? (
@@ -1194,6 +1403,10 @@ export default function Orders() {
                       variant="ghost"
                       onClick={() => {
                         setFormData({ name: "", email: "", service: "", requirements: "", deliveryPreference: "platform", whatsappNumber: "" });
+                        setMicroWebsiteUrl("");
+                        setMicroPlatform("WordPress");
+                        setMicroWhatsappNumber("");
+                        setMicroBusinessType("");
                         setSelectedPackage(null);
                         setOrderAmount(0);
                         setPaymentPlan('full');
@@ -1278,7 +1491,9 @@ export default function Orders() {
                         <Badge variant="outline" className="text-xs uppercase font-mono tracking-wider border-primary/40 text-primary">
                           {selectedPackage.sku}
                         </Badge>
-                        <span className="text-xs text-muted-foreground uppercase">{selectedPackage.track === 'enterprise' ? 'Enterprise Sovereign' : 'SMB LaunchPad'}</span>
+                        <span className="text-xs text-muted-foreground uppercase">
+                          {selectedPackage.track === 'enterprise' ? 'Enterprise Sovereign' : selectedPackage.track === 'micro' ? 'Quick Fix (Full Payment)' : 'SMB LaunchPad'}
+                        </span>
                       </div>
                       <h3 className="text-xl font-black text-foreground leading-tight mt-1">
                         {selectedPackage.name}
@@ -1300,7 +1515,9 @@ export default function Orders() {
                         <Clock className="w-4 h-4 text-primary shrink-0" />
                         <span>{selectedPackage.deliverySLA}</span>
                       </p>
-                      <p className="text-[10px] text-emerald-400">48h Functional Prototype</p>
+                      <p className="text-[10px] text-emerald-400">
+                        {selectedPackage.track === 'micro' ? 'Human-Verified Report' : '48h Functional Prototype'}
+                      </p>
                     </div>
                   </div>
 
@@ -1512,7 +1729,7 @@ export default function Orders() {
                         42s RFQ Speed. European buyers receive dynamic CAD specs and estimates at 2 AM automatically.
                       </p>
                       <p className="text-[10px] text-muted-foreground font-semibold">
-                        — Managing Partner, Industrial Precision Forge (Ludhiana)
+                        - Managing Partner, Industrial Precision Forge (Ludhiana)
                       </p>
                     </div>
 
