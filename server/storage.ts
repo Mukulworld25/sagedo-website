@@ -29,9 +29,13 @@ import {
   type WallOfFameEntry,
   type InsertWallOfFameEntry,
   wallOfFameEntries,
+  type SiteDraft,
+  type InsertSiteDraftRecord,
+  siteDrafts,
 } from "../shared/schema.js";
+import type { SiteDraftSpec } from "../shared/site-draft.js";
 import { db, isDatabaseConfigured } from "./db.js";
-import { eq, desc, sql, gte } from "drizzle-orm";
+import { eq, desc, sql, gte, and, gt, lt } from "drizzle-orm";
 
 export interface IStorage {
   // User operations
@@ -88,6 +92,16 @@ export interface IStorage {
   // Wall of Fame operations
   getApprovedWallOfFameEntries(): Promise<WallOfFameEntry[]>;
   createWallOfFameEntry(entry: InsertWallOfFameEntry): Promise<WallOfFameEntry>;
+
+  // Site Draft operations (B9)
+  countRecentSiteDraftsByIp(ipHash: string, since: Date): Promise<number>;
+  createSiteDraft(entry: InsertSiteDraftRecord): Promise<SiteDraft>;
+  getActiveSiteDraftById(id: string): Promise<SiteDraft | undefined>;
+  attachSiteDraftLead(
+    id: string,
+    lead: { leadName: string; leadEmail: string; leadPhone?: string | null; updatedSpec?: SiteDraftSpec }
+  ): Promise<SiteDraft | undefined>;
+  purgeExpiredSiteDrafts(): Promise<number>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -597,6 +611,73 @@ export class DatabaseStorage implements IStorage {
       })
       .returning();
     return created;
+  }
+
+  // Site Draft operations (B9 - expires after 14 days, read strictly by id)
+  async countRecentSiteDraftsByIp(ipHash: string, since: Date): Promise<number> {
+    const [res] = await db
+      .select({ count: sql<number>`count(*)::int` })
+      .from(siteDrafts)
+      .where(and(eq(siteDrafts.ipHash, ipHash), gte(siteDrafts.createdAt, since)));
+    return Number(res?.count || 0);
+  }
+
+  async createSiteDraft(entry: InsertSiteDraftRecord): Promise<SiteDraft> {
+    const [created] = await db
+      .insert(siteDrafts)
+      .values({
+        id: entry.id,
+        specJson: entry.specJson,
+        prompt: entry.prompt,
+        city: entry.city ?? null,
+        ipHash: entry.ipHash ?? null,
+        consent: false,
+        status: "draft",
+        expiresAt: entry.expiresAt,
+      })
+      .returning();
+    return created;
+  }
+
+  async getActiveSiteDraftById(id: string): Promise<SiteDraft | undefined> {
+    const now = new Date();
+    const [row] = await db
+      .select()
+      .from(siteDrafts)
+      .where(and(eq(siteDrafts.id, id), gt(siteDrafts.expiresAt, now)));
+    return row;
+  }
+
+  async attachSiteDraftLead(
+    id: string,
+    lead: { leadName: string; leadEmail: string; leadPhone?: string | null; updatedSpec?: SiteDraftSpec }
+  ): Promise<SiteDraft | undefined> {
+    const now = new Date();
+    const updateValues: Record<string, unknown> = {
+      leadName: lead.leadName.trim(),
+      leadEmail: lead.leadEmail.trim().toLowerCase(),
+      leadPhone: lead.leadPhone?.trim() ? lead.leadPhone.trim() : null,
+      consent: true,
+      status: "lead_submitted",
+    };
+    if (lead.updatedSpec) {
+      updateValues.specJson = lead.updatedSpec;
+    }
+    const [updated] = await db
+      .update(siteDrafts)
+      .set(updateValues)
+      .where(and(eq(siteDrafts.id, id), gt(siteDrafts.expiresAt, now)))
+      .returning();
+    return updated;
+  }
+
+  async purgeExpiredSiteDrafts(): Promise<number> {
+    const now = new Date();
+    const deleted = await db
+      .delete(siteDrafts)
+      .where(lt(siteDrafts.expiresAt, now))
+      .returning({ id: siteDrafts.id });
+    return deleted.length;
   }
 }
 

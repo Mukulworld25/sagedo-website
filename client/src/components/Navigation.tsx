@@ -132,6 +132,17 @@ export default function Navigation() {
 
             {/* Desktop Right-Side Actions & Primary CTA */}
             <div className="hidden xl:flex items-center gap-1.5 shrink-0">
+              <Link href="/build-my-site">
+                <button
+                  type="button"
+                  data-testid="button-nav-build-site"
+                  title="Generate a free instant draft website preview"
+                  className="inline-flex items-center gap-1 px-2 py-1.5 rounded-full bg-amber-500/15 border border-amber-500/40 hover:bg-amber-500/25 text-amber-300 hover:text-amber-200 text-[11px] font-semibold transition-colors cursor-pointer whitespace-nowrap"
+                >
+                  <span className="w-1.5 h-1.5 rounded-full bg-amber-400 shrink-0" />
+                  <span>Site Draft</span>
+                </button>
+              </Link>
               <Link href="/feedback">
                 <button
                   type="button"
@@ -260,6 +271,18 @@ export default function Navigation() {
             })}
 
             <div className="pt-3 mt-2 space-y-2.5 border-t border-neutral-800/80">
+              <Link href="/build-my-site">
+                <Button
+                  size="sm"
+                  variant="outline"
+                  data-testid="button-mobile-build-site"
+                  className="w-full rounded-xl h-10 border-amber-500/40 text-amber-300 hover:text-amber-200 hover:bg-amber-500/10 font-semibold"
+                  onClick={() => setIsMobileMenuOpen(false)}
+                >
+                  <span>Build My Site Draft (Free)</span>
+                  <ArrowRight className="w-4 h-4 ml-1.5" />
+                </Button>
+              </Link>
               <Link href="/orders?package=seo_fix">
                 <Button
                   size="sm"

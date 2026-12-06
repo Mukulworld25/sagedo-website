@@ -329,7 +329,7 @@ export class BrunoBrain {
         return null;
     }
 
-    private static async resolveModels(apiKey: string): Promise<string[]> {
+    static async resolveModels(apiKey: string): Promise<string[]> {
         if (this.cachedModels && this.cachedModels.length > 0 && this.cachedModelsKey === apiKey) {
             return this.cachedModels;
         }

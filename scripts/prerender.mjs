@@ -950,6 +950,32 @@ const routes = [
     content: `<h1>20-Second Feedback Hub</h1><p>Help SAGEDO engineer better websites, automations, and support for Indian founders.</p>`,
   },
   {
+    path: '/build-my-site',
+    title: "Build Your Website Draft Free in 30 Seconds | SAGEDO",
+    description: "Type or speak what your business does to see an instant website draft. Edit the text live, preview desktop or mobile, and ask our team to launch it.",
+    jsonLd: `<script type="application/ld+json">${JSON.stringify({
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      "name": "SAGEDO Instant Website Draft Builder",
+      "url": "https://sagedo.in/build-my-site",
+      "applicationCategory": "BusinessApplication",
+      "operatingSystem": "All",
+      "description": "Type or speak one short description of your business to generate an instant draft website preview, edit the text live, and ask SAGEDO's team to launch it.",
+      "offers": {
+        "@type": "Offer",
+        "name": "Website Design & Development",
+        "price": "10000",
+        "priceCurrency": "INR",
+        "url": "https://sagedo.in/orders?package=b02"
+      }
+    })}</script>`,
+    content: `
+      <h1>Build Your Business Website Draft in Seconds</h1>
+      <p>Describe your business or tap the mic to speak. Edit your instant draft live, preview desktop or mobile, and ask our team to launch it with Google search visibility (SEO).</p>
+      <p>Want our team to polish and launch your draft? Order <a href="/orders?package=b02">Website Design &amp; Development (Rs 10,000)</a> or <a href="/orders?package=smb_starter">LaunchPad Starter (Rs 15,000)</a>.</p>
+    `,
+  },
+  {
     path: '/partnerships',
     title: "Empaneled Partner Network | CAs & Agencies | SAGEDO",
     description: "Partner with SAGEDO for CAs, lawyers, HR firms, and agencies offering verified websites, GST digital setups, and CRM infrastructure to clients.",

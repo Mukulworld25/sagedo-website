@@ -12,6 +12,7 @@ import {
 } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
+import type { SiteDraftSpec } from "./site-draft.js";
 
 // Session storage table (required for Replit Auth)
 export const sessions = pgTable(
@@ -309,6 +310,22 @@ export const wallOfFameEntries = pgTable("wall_of_fame_entries", {
   approved: boolean("approved").default(false).notNull(),
 });
 
+// B9 Prompt-to-Website drafts (unguessable ID, 14-day expiration, RLS disabled for public list)
+export const siteDrafts = pgTable("site_drafts", {
+  id: varchar("id", { length: 32 }).primaryKey(),
+  specJson: jsonb("spec_json").$type<SiteDraftSpec>().notNull(),
+  prompt: text("prompt").notNull(),
+  city: text("city"),
+  ipHash: varchar("ip_hash", { length: 64 }),
+  leadName: text("lead_name"),
+  leadEmail: text("lead_email"),
+  leadPhone: text("lead_phone"),
+  consent: boolean("consent").default(false).notNull(),
+  status: varchar("status", { length: 32 }).default("draft").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  expiresAt: timestamp("expires_at").notNull(),
+});
+
 export const insertWallOfFameEntrySchema = z.object({
   name: z.string().trim().min(2, "Name must be at least 2 characters").max(80, "Name must be at most 80 characters"),
   role: z.string().trim().max(80, "Role must be at most 80 characters").optional().or(z.literal("")),
@@ -362,5 +379,15 @@ export type InsertWallOfFameEntry = {
   city: string;
   rating: number;
   shortText: string;
+};
+
+export type SiteDraft = typeof siteDrafts.$inferSelect;
+export type InsertSiteDraftRecord = {
+  id: string;
+  specJson: SiteDraftSpec;
+  prompt: string;
+  city?: string | null;
+  ipHash?: string | null;
+  expiresAt: Date;
 };
 
