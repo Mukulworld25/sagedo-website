@@ -52,7 +52,7 @@ CREATE POLICY funnel_events_service_role_all
 CREATE OR REPLACE VIEW public.funnel_daily
 WITH (security_invoker = true) AS
 SELECT
-  (created_at AT TIME ZONE 'Asia/Kolkata')::date AS day_ist,
+  ((created_at AT TIME ZONE 'UTC') AT TIME ZONE 'Asia/Kolkata')::date AS day_ist,
   event_name,
   page,
   COALESCE(ref_id, '') AS package_or_draft_id,
