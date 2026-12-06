@@ -8,6 +8,7 @@ import { CONTACT } from "../shared/contact.js";
 import { sendOrderConfirmationEmail, sendPaymentSuccessEmail, sendOrderDeliveredEmail, sendAccountDeletionEmail, sendContactEmail, sendWelcomeEmail, sendPasswordResetEmail, sendAdminTelegramAlert, notifyAdmins, escapeHtml } from "./email.js";
 import { registerWallOfFameRoutes } from "./wall-of-fame.js";
 import { registerSiteDraftRoutes } from "./site-draft.js";
+import { registerFunnelRoutes, trackFunnelEventServer } from "./funnel.js";
 import { BrunoBrain } from "./bruno.js";
 import { insertContactMessageSchema } from "../shared/schema.js";
 import { getPricingPackage, calculateDueToday, normalizePaymentPlan, validateOrderSubmissionPrice } from "../shared/pricing.js";
@@ -692,6 +693,11 @@ export async function registerRoutes(app: Express): Promise<void> {
 
       // Order created successfully
       console.log('New order created:', order.id, 'amountPaid:', dueToday, 'plan:', normalizedPlan);
+      trackFunnelEventServer({
+        eventName: 'order_started',
+        page: '/orders',
+        refId: canonicalPkg ? canonicalPkg.id : (targetPackageId || 'custom'),
+      });
 
       // Only send order confirmation email immediately for FREE orders
       // Paid orders receive confirmation & payment emails after verification in /api/payment/verify
@@ -758,6 +764,11 @@ export async function registerRoutes(app: Express): Promise<void> {
 
       const razorpayOrder = await createPaymentOrder(authoritativeRupees, order.id);
       const publicKeyId = getPublicRazorpayKeyId();
+      trackFunnelEventServer({
+        eventName: 'checkout_opened',
+        page: '/orders',
+        refId: order.serviceId || resolvedOrderId,
+      });
 
       res.json({
         id: razorpayOrder.id,
@@ -2131,4 +2142,7 @@ export async function registerRoutes(app: Express): Promise<void> {
 
   // Prompt-to-Website Draft generator routes (B9)
   registerSiteDraftRoutes(app);
+
+  // Anonymous server-side funnel tracking routes (B9 6C)
+  registerFunnelRoutes(app);
 }

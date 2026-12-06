@@ -32,6 +32,8 @@ import {
   type SiteDraft,
   type InsertSiteDraftRecord,
   siteDrafts,
+  type InsertFunnelEventRecord,
+  funnelEvents,
 } from "../shared/schema.js";
 import type { SiteDraftSpec } from "../shared/site-draft.js";
 import { db, isDatabaseConfigured } from "./db.js";
@@ -102,6 +104,9 @@ export interface IStorage {
     lead: { leadName: string; leadEmail: string; leadPhone?: string | null; updatedSpec?: SiteDraftSpec }
   ): Promise<SiteDraft | undefined>;
   purgeExpiredSiteDrafts(): Promise<number>;
+
+  // Funnel tracking (anonymous counters only)
+  recordFunnelEvent(entry: InsertFunnelEventRecord): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -678,6 +683,15 @@ export class DatabaseStorage implements IStorage {
       .where(lt(siteDrafts.expiresAt, now))
       .returning({ id: siteDrafts.id });
     return deleted.length;
+  }
+
+  async recordFunnelEvent(entry: InsertFunnelEventRecord): Promise<void> {
+    if (!db) return;
+    await db.insert(funnelEvents).values({
+      eventName: entry.eventName,
+      page: entry.page || "/",
+      refId: entry.refId ?? null,
+    });
   }
 }
 

@@ -23,6 +23,7 @@ import {
     type SiteDraft,
     type InsertSiteDraftRecord,
 } from "../shared/schema.js";
+import type { FunnelEvent, InsertFunnelEventRecord } from "../shared/schema.js";
 import type { SiteDraftSpec } from "../shared/site-draft.js";
 import { IStorage } from "./storage.js";
 import bcrypt from 'bcrypt';
@@ -40,6 +41,7 @@ export class MemStorage implements IStorage {
     private orderActivities: Map<string, OrderActivity[]> = new Map();
     private wallOfFameEntries: WallOfFameEntry[] = [];
     private siteDrafts: Map<string, SiteDraft> = new Map();
+    private funnelEventsList: FunnelEvent[] = [];
     private usedEmails: Set<string> = new Set();
 
     constructor() {
@@ -393,5 +395,19 @@ export class MemStorage implements IStorage {
             }
         }
         return count;
+    }
+
+    async recordFunnelEvent(entry: InsertFunnelEventRecord): Promise<void> {
+        this.funnelEventsList.push({
+            id: uuidv4(),
+            eventName: entry.eventName,
+            page: entry.page || "/",
+            refId: entry.refId ?? null,
+            createdAt: new Date(),
+        });
+    }
+
+    getFunnelEventsForTest(): FunnelEvent[] {
+        return [...this.funnelEventsList];
     }
 }

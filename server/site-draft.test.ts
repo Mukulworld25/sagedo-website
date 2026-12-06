@@ -364,6 +364,57 @@ test("GET /api/site-draft/:id and POST /api/site-draft/:id/lead enforce consent,
   }
 });
 
+test("orderModelsForSiteDraft prioritizes fast non-reasoning flash models like ~z-ai/glm-flash-latest ahead of Gemini 3.8 Flash and temporary health route is removed", async () => {
+  const prodModelsOrdered = orderModelsForSiteDraft([
+    "openai/gpt-oss-120b",
+    "google/gemini-3.8-flash",
+    "~z-ai/glm-flash-latest",
+  ]);
+  assert.deepEqual(prodModelsOrdered, [
+    "~z-ai/glm-flash-latest",
+    "google/gemini-3.8-flash",
+    "openai/gpt-oss-120b",
+  ]);
+
+  const originalDeps = { ...siteDraftDeps };
+  const originalKey = process.env.OPENROUTER_API_KEY;
+  process.env.OPENROUTER_API_KEY = "test-openrouter-key";
+  const mem = new MemStorage();
+
+  siteDraftDeps.getModelsFn = async () => ["openai/gpt-oss-120b", "google/gemini-3.8-flash", "~z-ai/glm-flash-latest"];
+  let calls = 0;
+  siteDraftDeps.fetchFn = (async () => {
+    calls += 1;
+    if (calls === 1) {
+      // Simulate truncated/empty first model; loop must immediately advance to next model slot cleanly
+      return new Response(JSON.stringify({ choices: [{ message: { content: "" }, finish_reason: "length" }] }), { status: 200 });
+    }
+    const valid = buildFallbackSiteDraft("Dental clinic in Mohali Phase 7", "Mohali");
+    return new Response(JSON.stringify({ choices: [{ message: { content: JSON.stringify(valid) } }] }), { status: 200 });
+  }) as any;
+
+  const { baseUrl, close } = await startTestServer(mem);
+  try {
+    const healthRes = await fetch(`${baseUrl}/api/site-draft-health`);
+    assert.equal(healthRes.status, 404);
+
+    const draftRes = await fetch(`${baseUrl}/api/site-draft`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-Forwarded-For": "203.0.113.99" },
+      body: JSON.stringify({ description: "Dental clinic in Mohali Phase 7", city: "Mohali" }),
+    });
+    const body: any = await draftRes.json();
+    assert.equal(draftRes.status, 201);
+    assert.equal(body.source, "openrouter");
+    assert.equal(calls, 2);
+  } finally {
+    Object.assign(siteDraftDeps, originalDeps);
+    if (originalKey === undefined) delete process.env.OPENROUTER_API_KEY;
+    else process.env.OPENROUTER_API_KEY = originalKey;
+    await close();
+  }
+});
+
 test("orderModelsForSiteDraft prefers fast Flash/Chat models before reasoning models and retry uses single user message without strict provider block", async () => {
   const ordered = orderModelsForSiteDraft([
     "openai/gpt-oss-120b",

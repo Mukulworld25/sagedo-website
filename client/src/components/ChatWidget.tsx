@@ -169,6 +169,21 @@ export default function ChatWidget() {
   }, [messages, showLeadForm, leadSaved]);
 
   useEffect(() => {
+    if (!isOpen) return;
+    try {
+      fetch("/api/funnel", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          eventName: "bruno_opened",
+          page: typeof window !== "undefined" ? window.location.pathname : "/",
+        }),
+        keepalive: true,
+      }).catch(() => {});
+    } catch {}
+  }, [isOpen]);
+
+  useEffect(() => {
     if (isOpen && !showLeadForm) {
       inputRef.current?.focus();
     }
@@ -412,7 +427,21 @@ export default function ChatWidget() {
                       <button
                         key={opt}
                         type="button"
-                        onClick={() => void sendMessageToBruno(opt)}
+                        onClick={() => {
+                          try {
+                            fetch("/api/funnel", {
+                              method: "POST",
+                              headers: { "Content-Type": "application/json" },
+                              body: JSON.stringify({
+                                eventName: "bruno_quick_button",
+                                page: typeof window !== "undefined" ? window.location.pathname : "/",
+                                refId: opt.slice(0, 80),
+                              }),
+                              keepalive: true,
+                            }).catch(() => {});
+                          } catch {}
+                          void sendMessageToBruno(opt);
+                        }}
                         className="text-xs px-3 py-1.5 min-h-[36px] rounded-full bg-white/5 hover:bg-amber-500/20 border border-white/15 hover:border-amber-400/50 text-neutral-100 transition-colors cursor-pointer"
                       >
                         {opt}
@@ -588,6 +617,20 @@ export default function ChatWidget() {
               <a
                 href="/build-my-site"
                 data-testid="bruno-build-site-draft"
+                onClick={() => {
+                  try {
+                    fetch("/api/funnel", {
+                      method: "POST",
+                      headers: { "Content-Type": "application/json" },
+                      body: JSON.stringify({
+                        eventName: "bruno_quick_button",
+                        page: typeof window !== "undefined" ? window.location.pathname : "/",
+                        refId: "build-my-site",
+                      }),
+                      keepalive: true,
+                    }).catch(() => {});
+                  } catch {}
+                }}
                 className="text-zinc-200 hover:text-amber-300 underline font-medium whitespace-nowrap"
               >
                 See a draft of my website

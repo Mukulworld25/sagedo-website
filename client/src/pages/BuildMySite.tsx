@@ -58,9 +58,9 @@ const EXAMPLE_CHIPS: ExamplePromptChip[] = [
 ];
 
 const GENERATION_STEPS = [
-  "Reading your business details and city...",
-  "Selecting matching color theme and page structure...",
-  "Writing headlines, services, and customer benefits...",
+  "Reading your business",
+  "Writing your pages",
+  "Picking your look",
 ];
 
 const SERVICE_SCHEMA = {
@@ -450,11 +450,17 @@ export default function BuildMySite() {
   }, []);
 
   useEffect(() => {
-    if (!generating) return;
-    const id = window.setInterval(() => {
-      setGenStepIdx((prev) => (prev + 1) % GENERATION_STEPS.length);
-    }, 1800);
-    return () => window.clearInterval(id);
+    if (!generating) {
+      setGenStepIdx(0);
+      return;
+    }
+    setGenStepIdx(0);
+    const t1 = window.setTimeout(() => setGenStepIdx(1), 900);
+    const t2 = window.setTimeout(() => setGenStepIdx(2), 1900);
+    return () => {
+      window.clearTimeout(t1);
+      window.clearTimeout(t2);
+    };
   }, [generating]);
 
   useEffect(() => {
@@ -908,10 +914,35 @@ export default function BuildMySite() {
                   role="status"
                   aria-live="polite"
                   data-testid="draft-progress-status"
-                  className="flex items-center gap-2.5 text-xs sm:text-sm text-amber-300 bg-amber-500/10 border border-amber-500/20 rounded-xl px-4 py-2.5"
+                  className="rounded-xl bg-amber-500/10 border border-amber-500/20 px-4 py-3 space-y-2"
                 >
-                  <Loader2 className="w-4 h-4 animate-spin shrink-0" />
-                  <span>{GENERATION_STEPS[genStepIdx]}</span>
+                  <div className="flex flex-wrap items-center gap-3 sm:gap-5 text-xs sm:text-sm">
+                    {GENERATION_STEPS.map((label, idx) => {
+                      const done = idx < genStepIdx;
+                      const active = idx === genStepIdx;
+                      return (
+                        <div
+                          key={label}
+                          className={`inline-flex items-center gap-1.5 font-medium ${
+                            active
+                              ? "text-amber-300"
+                              : done
+                                ? "text-emerald-300"
+                                : "text-zinc-500"
+                          }`}
+                        >
+                          {done ? (
+                            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                          ) : active ? (
+                            <Loader2 className="w-3.5 h-3.5 animate-spin text-amber-400 shrink-0" />
+                          ) : (
+                            <span className="w-3.5 h-3.5 rounded-full border border-zinc-600 inline-block shrink-0" />
+                          )}
+                          <span>{label}</span>
+                        </div>
+                      );
+                    })}
+                  </div>
                 </div>
               )}
 
