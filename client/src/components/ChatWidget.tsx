@@ -614,27 +614,33 @@ export default function ChatWidget() {
                 {showLeadForm ? "Hide form" : "Send to team"}
               </button>
 
-              <a
+              <Link
                 href="/build-my-site"
                 data-testid="bruno-build-site-draft"
                 onClick={() => {
                   try {
-                    fetch("/api/funnel", {
-                      method: "POST",
-                      headers: { "Content-Type": "application/json" },
-                      body: JSON.stringify({
-                        eventName: "bruno_quick_button",
-                        page: typeof window !== "undefined" ? window.location.pathname : "/",
-                        refId: "build-my-site",
-                      }),
-                      keepalive: true,
-                    }).catch(() => {});
+                    const body = JSON.stringify({
+                      eventName: "bruno_quick_button",
+                      page: typeof window !== "undefined" ? window.location.pathname : "/",
+                      refId: "build-my-site",
+                    });
+                    if (typeof navigator !== "undefined" && typeof navigator.sendBeacon === "function") {
+                      navigator.sendBeacon("/api/funnel", new Blob([body], { type: "application/json" }));
+                    } else {
+                      fetch("/api/funnel", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body,
+                        keepalive: true,
+                      }).catch(() => {});
+                    }
                   } catch {}
+                  setIsOpen(false);
                 }}
                 className="text-zinc-200 hover:text-amber-300 underline font-medium whitespace-nowrap"
               >
                 See a draft of my website
-              </a>
+              </Link>
 
               <a
                 href={CONTACT.whatsappUrl}

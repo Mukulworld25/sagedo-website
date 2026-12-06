@@ -17,12 +17,63 @@ import { trackFunnelEventServer } from "./funnel.js";
 import { escapeHtml, sendAdminTelegramAlert } from "./email.js";
 import { CONTACT } from "../shared/contact.js";
 
+const OPENROUTER_MODELS_URL = "https://openrouter.ai/api/v1/models";
 const OPENROUTER_CHAT_URL = "https://openrouter.ai/api/v1/chat/completions";
 const DRAFT_MAX_OUTPUT_TOKENS = 700;
 const FALLBACK_THINKING_MAX_TOKENS = 1400;
 const PER_MODEL_TIMEOUT_MS = 6000;
 const TOTAL_AI_BUDGET_MS = 8000;
 const DRAFT_TTL_MS = 14 * 24 * 60 * 60 * 1000; // 14 days
+
+let cachedFastModels: string[] | null = null;
+let cachedFastModelsKey: string | null = null;
+
+/**
+ * Resolves up to 3 fast non-reasoning flash models from OpenRouter (falling back cleanly to Bruno's model resolver).
+ */
+export async function resolveFastSiteDraftModels(apiKey: string): Promise<string[]> {
+  if (cachedFastModels && cachedFastModels.length > 0 && cachedFastModelsKey === apiKey) {
+    return cachedFastModels;
+  }
+
+  try {
+    const res = await siteDraftDeps.fetchFn(OPENROUTER_MODELS_URL, {
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        "HTTP-Referer": "https://sagedo.in",
+        "X-Title": "SAGEDO",
+      },
+      signal: AbortSignal.timeout(3000),
+    });
+    if (res.ok) {
+      const payload: any = await res.json().catch(() => ({}));
+      const list: any[] = Array.isArray(payload?.data) ? payload.data : [];
+      const fastFlash = list
+        .filter((m) => {
+          const id = String(m?.id || "");
+          if (!id || /(?:batch|thinking|r1|vision|embed|audio|image|whisper|tts|:free)/i.test(id)) {
+            return false;
+          }
+          const outMods = m?.architecture?.output_modalities;
+          if (Array.isArray(outMods) && !outMods.includes("text")) return false;
+          const reasoningCost = Number(m?.pricing?.internal_reasoning ?? 0);
+          if (Number.isFinite(reasoningCost) && reasoningCost > 0) return false;
+          return /^(?:deepseek\/deepseek-.*flash|qwen\/qwen.*flash|~?z-ai\/glm.*flash|google\/gemini-2\..*flash)/i.test(id);
+        })
+        .sort((a, b) => Number(b?.created || 0) - Number(a?.created || 0))
+        .map((m) => String(m.id).trim());
+
+      const uniqueFast = Array.from(new Set(fastFlash)).slice(0, 3);
+      if (uniqueFast.length > 0) {
+        cachedFastModels = uniqueFast;
+        cachedFastModelsKey = apiKey;
+        return uniqueFast;
+      }
+    }
+  } catch {}
+
+  return BrunoBrain.resolveModels(apiKey);
+}
 const DRAFTS_PER_HOUR_LIMIT = 3;
 
 const INJECTION_OR_MARKUP_RE =
@@ -34,7 +85,7 @@ const OFF_TOPIC_PROMPT_RE =
 export const siteDraftDeps = {
   storage,
   fetchFn: fetch,
-  getModelsFn: (apiKey: string) => BrunoBrain.resolveModels(apiKey),
+  getModelsFn: (apiKey: string) => resolveFastSiteDraftModels(apiKey),
   waitUntilFn: waitUntil,
   sendAdminTelegramAlert,
   timeoutMs: 3000,
@@ -83,6 +134,38 @@ function extractJsonObject(raw: string): unknown | null {
   try {
     return JSON.parse(cleaned.slice(firstBrace, lastBrace + 1));
   } catch {
+    // Fallback: scan balanced JSON object in case commentary with extra braces followed the JSON
+    let depth = 0;
+    let inString = false;
+    let escape = false;
+    for (let i = firstBrace; i < cleaned.length; i++) {
+      const ch = cleaned[i];
+      if (escape) {
+        escape = false;
+        continue;
+      }
+      if (ch === "\\" && inString) {
+        escape = true;
+        continue;
+      }
+      if (ch === "\"") {
+        inString = !inString;
+        continue;
+      }
+      if (!inString) {
+        if (ch === "{") depth += 1;
+        else if (ch === "}") {
+          depth -= 1;
+          if (depth === 0) {
+            try {
+              return JSON.parse(cleaned.slice(firstBrace, i + 1));
+            } catch {
+              return null;
+            }
+          }
+        }
+      }
+    }
     return null;
   }
 }
