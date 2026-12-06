@@ -71,6 +71,21 @@ export default function GetCustomers() {
             "Simple reward rules wired to closed invoices",
           ],
         },
+        {
+          id: "build-my-site",
+          titleOverride: "Instant Website Draft Builder",
+          priceOverride: "Free Draft / Launch Rs 10,000",
+          slaOverride: "Preview in 30 seconds",
+          descriptionOverride:
+            "Type or speak what your business does to generate an editable draft website preview in seconds, then ask our team to polish and launch it.",
+          hrefOverride: "/build-my-site",
+          ctaLabel: "See a Draft of My Website",
+          featuresOverride: [
+            "Desktop & Mobile live preview",
+            "Edit headline, services & CTA inline",
+            "Direct Rs 10,000 Website Build launch path",
+          ],
+        },
       ]}
       faqs={[
         {

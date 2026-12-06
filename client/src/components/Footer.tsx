@@ -275,6 +275,7 @@ export default function Footer() {
 
         {/* Resource & Guide Links (zero orphan coverage) */}
         <div className="pt-6 pb-5 border-t border-border/20 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs text-neutral-400">
+          <Link href="/build-my-site"><span className="hover:text-white transition-colors cursor-pointer">Build Website Draft</span></Link>
           <Link href="/wall-of-fame"><span className="hover:text-white transition-colors cursor-pointer">Wall of Fame</span></Link>
           <Link href="/feedback"><span className="hover:text-white transition-colors cursor-pointer">Share Feedback</span></Link>
           <Link href="/visibility"><span className="hover:text-white transition-colors cursor-pointer">Maps &amp; AI Visibility</span></Link>

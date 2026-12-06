@@ -575,7 +575,7 @@ export default function ChatWidget() {
               </Button>
             </div>
 
-            <div className="flex items-center justify-between gap-2 pt-0.5 text-[11px]">
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5 text-[11px]">
               <button
                 type="button"
                 onClick={() => setShowLeadForm((prev) => !prev)}
@@ -584,6 +584,14 @@ export default function ChatWidget() {
               >
                 {showLeadForm ? "Hide form" : "Send to team"}
               </button>
+
+              <a
+                href="/build-my-site"
+                data-testid="bruno-build-site-draft"
+                className="text-zinc-200 hover:text-amber-300 underline font-medium whitespace-nowrap"
+              >
+                See a draft of my website
+              </a>
 
               <a
                 href={CONTACT.whatsappUrl}

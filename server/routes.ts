@@ -7,6 +7,7 @@ import { createPaymentOrder, verifyPaymentSignature, getPublicRazorpayKeyId, get
 import { CONTACT } from "../shared/contact.js";
 import { sendOrderConfirmationEmail, sendPaymentSuccessEmail, sendOrderDeliveredEmail, sendAccountDeletionEmail, sendContactEmail, sendWelcomeEmail, sendPasswordResetEmail, sendAdminTelegramAlert, notifyAdmins, escapeHtml } from "./email.js";
 import { registerWallOfFameRoutes } from "./wall-of-fame.js";
+import { registerSiteDraftRoutes } from "./site-draft.js";
 import { BrunoBrain } from "./bruno.js";
 import { insertContactMessageSchema } from "../shared/schema.js";
 import { getPricingPackage, calculateDueToday, normalizePaymentPlan, validateOrderSubmissionPrice } from "../shared/pricing.js";
@@ -2127,4 +2128,7 @@ export async function registerRoutes(app: Express): Promise<void> {
 
   // Public Wall of Fame & Feedback routes (B7)
   registerWallOfFameRoutes(app);
+
+  // Prompt-to-Website Draft generator routes (B9)
+  registerSiteDraftRoutes(app);
 }

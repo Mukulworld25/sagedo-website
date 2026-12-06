@@ -20,7 +20,10 @@ import {
     type InsertOrderActivity,
     type WallOfFameEntry,
     type InsertWallOfFameEntry,
+    type SiteDraft,
+    type InsertSiteDraftRecord,
 } from "../shared/schema.js";
+import type { SiteDraftSpec } from "../shared/site-draft.js";
 import { IStorage } from "./storage.js";
 import bcrypt from 'bcrypt';
 import { v4 as uuidv4 } from 'uuid';
@@ -36,6 +39,7 @@ export class MemStorage implements IStorage {
     private contactMessages: ContactMessage[] = [];
     private orderActivities: Map<string, OrderActivity[]> = new Map();
     private wallOfFameEntries: WallOfFameEntry[] = [];
+    private siteDrafts: Map<string, SiteDraft> = new Map();
     private usedEmails: Set<string> = new Set();
 
     constructor() {
@@ -324,5 +328,70 @@ export class MemStorage implements IStorage {
         if (!entry) return false;
         entry.approved = true;
         return true;
+    }
+
+    async countRecentSiteDraftsByIp(ipHash: string, since: Date): Promise<number> {
+        let count = 0;
+        for (const row of this.siteDrafts.values()) {
+            if (row.ipHash === ipHash && row.createdAt >= since) count++;
+        }
+        return count;
+    }
+
+    async createSiteDraft(entry: InsertSiteDraftRecord): Promise<SiteDraft> {
+        const record: SiteDraft = {
+            id: entry.id,
+            specJson: entry.specJson,
+            prompt: entry.prompt,
+            city: entry.city ?? null,
+            ipHash: entry.ipHash ?? null,
+            leadName: null,
+            leadEmail: null,
+            leadPhone: null,
+            consent: false,
+            status: "draft",
+            createdAt: new Date(),
+            expiresAt: entry.expiresAt,
+        };
+        this.siteDrafts.set(record.id, record);
+        return record;
+    }
+
+    async getActiveSiteDraftById(id: string): Promise<SiteDraft | undefined> {
+        const row = this.siteDrafts.get(id);
+        if (!row) return undefined;
+        if (row.expiresAt <= new Date()) return undefined;
+        return row;
+    }
+
+    async attachSiteDraftLead(
+        id: string,
+        lead: { leadName: string; leadEmail: string; leadPhone?: string | null; updatedSpec?: SiteDraftSpec }
+    ): Promise<SiteDraft | undefined> {
+        const existing = await this.getActiveSiteDraftById(id);
+        if (!existing) return undefined;
+        const updated: SiteDraft = {
+            ...existing,
+            leadName: lead.leadName.trim(),
+            leadEmail: lead.leadEmail.trim().toLowerCase(),
+            leadPhone: lead.leadPhone?.trim() ? lead.leadPhone.trim() : null,
+            consent: true,
+            status: "lead_submitted",
+            specJson: lead.updatedSpec || existing.specJson,
+        };
+        this.siteDrafts.set(id, updated);
+        return updated;
+    }
+
+    async purgeExpiredSiteDrafts(): Promise<number> {
+        const now = new Date();
+        let count = 0;
+        for (const [id, row] of this.siteDrafts.entries()) {
+            if (row.expiresAt <= now) {
+                this.siteDrafts.delete(id);
+                count++;
+            }
+        }
+        return count;
     }
 }

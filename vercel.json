@@ -44,7 +44,7 @@
         },
         {
           "key": "Permissions-Policy",
-          "value": "accelerometer=(), ambient-light-sensor=(), camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()"
+          "value": "accelerometer=(), ambient-light-sensor=(), camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(self), payment=(), usb=()"
         },
         {
           "key": "Strict-Transport-Security",
@@ -106,6 +106,10 @@
     {
       "source": "/admin/orders/:id",
       "destination": "/admin/index.html"
+    },
+    {
+      "source": "/build-my-site/d/:id",
+      "destination": "/build-my-site/index.html"
     }
   ]
 }
