@@ -424,6 +424,148 @@ export function registerSiteDraftRoutes(
   app: Express,
   limiter: RequestHandler = createSiteDraftLimiter()
 ) {
+  app.get("/api/site-draft-health", async (_req, res) => {
+    res.setHeader("Cache-Control", "no-store");
+    const apiKey = (process.env.OPENROUTER_API_KEY || "").trim();
+    if (!apiKey) {
+      return res.status(200).json({ keyPresent: false, modelsTried: [], results: [] });
+    }
+
+    let rawModels: string[] = [];
+    try {
+      rawModels = await siteDraftDeps.getModelsFn(apiKey);
+    } catch {
+      rawModels = [];
+    }
+    const ordered = orderModelsForSiteDraft(rawModels);
+    const modelsTried =
+      ordered.length > 0
+        ? ordered.slice(0, 3)
+        : ["google/gemini-2.5-flash", "deepseek/deepseek-chat-v3-0324", "openai/gpt-oss-120b"];
+
+    const probePrompt =
+      "Business description: Dental clinic in Mohali Phase 7 offering painless root canal, dental implants, teeth cleaning, and clear aligners.\nCity/Area: Mohali";
+
+    const probeOne = async (model: string, useDeny: boolean) => {
+      const t0 = Date.now();
+      try {
+        const resp = await siteDraftDeps.fetchFn(OPENROUTER_CHAT_URL, {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${apiKey}`,
+            "Content-Type": "application/json",
+            "HTTP-Referer": "https://sagedo.in",
+            "X-Title": "SAGEDO",
+          },
+          body: JSON.stringify({
+            model,
+            messages: [
+              { role: "system", content: buildGeneratorSystemPrompt() },
+              { role: "user", content: probePrompt },
+            ],
+            max_tokens: DRAFT_MAX_OUTPUT_TOKENS,
+            temperature: 0.35,
+            ...(useDeny ? { provider: { data_collection: "deny" } } : {}),
+          }),
+          signal: AbortSignal.timeout(6000),
+        });
+        const latencyMs = Date.now() - t0;
+        const textBody = await resp.text().catch(() => "");
+        let parsedResp: any = null;
+        try {
+          parsedResp = JSON.parse(textBody);
+        } catch {}
+
+        if (!resp.ok) {
+          const msg = parsedResp?.error?.message || textBody || `HTTP ${resp.status}`;
+          return {
+            model,
+            policy: useDeny ? "deny" : "default",
+            httpStatus: resp.status,
+            latencyMs,
+            error: String(msg).replace(/\s+/g, " ").trim().slice(0, 120),
+            jsonParseFailed: false,
+            schemaFailed: false,
+          };
+        }
+
+        const msgObj = parsedResp?.choices?.[0]?.message || {};
+        const finishReason = parsedResp?.choices?.[0]?.finish_reason || "";
+        const content = typeof msgObj.content === "string" ? msgObj.content : "";
+        const hasReasoning = Boolean(msgObj.reasoning || msgObj.reasoning_content);
+
+        if (!content.trim()) {
+          return {
+            model,
+            policy: useDeny ? "deny" : "default",
+            httpStatus: resp.status,
+            latencyMs,
+            error: `empty_content finish=${finishReason} reasoning=${hasReasoning}`.slice(0, 120),
+            jsonParseFailed: true,
+            schemaFailed: false,
+          };
+        }
+
+        const jsonObj = extractJsonObject(content);
+        if (!jsonObj) {
+          return {
+            model,
+            policy: useDeny ? "deny" : "default",
+            httpStatus: resp.status,
+            latencyMs,
+            error: `bad_json(${finishReason}): ${content.replace(/\s+/g, " ").trim()}`.slice(0, 120),
+            jsonParseFailed: true,
+            schemaFailed: false,
+          };
+        }
+
+        const spec = parseAndSanitizeSiteDraftSpec(jsonObj);
+        if (!spec) {
+          return {
+            model,
+            policy: useDeny ? "deny" : "default",
+            httpStatus: resp.status,
+            latencyMs,
+            error: `schema_reject: keys=${Object.keys(jsonObj as object).join(",")}`.slice(0, 120),
+            jsonParseFailed: false,
+            schemaFailed: true,
+          };
+        }
+
+        return {
+          model,
+          policy: useDeny ? "deny" : "default",
+          httpStatus: resp.status,
+          latencyMs,
+          error: null,
+          jsonParseFailed: false,
+          schemaFailed: false,
+        };
+      } catch (err: any) {
+        return {
+          model,
+          policy: useDeny ? "deny" : "default",
+          httpStatus: 0,
+          latencyMs: Date.now() - t0,
+          error: String(err?.name || err?.message || "FetchError").slice(0, 120),
+          jsonParseFailed: false,
+          schemaFailed: false,
+        };
+      }
+    };
+
+    const results = await Promise.all([
+      ...modelsTried.map((m) => probeOne(m, true)),
+      probeOne(modelsTried[0], false),
+    ]);
+
+    return res.status(200).json({
+      keyPresent: true,
+      modelsTried,
+      results,
+    });
+  });
+
   app.post("/api/site-draft", async (req: any, res, next) => {
     // Validate input and guards BEFORE consuming rate limit slots for obvious bad/honeypot requests
     if (hasHoneypotValue(req.body)) {
