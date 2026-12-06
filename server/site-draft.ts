@@ -269,6 +269,22 @@ Rules:
 - Choose a "palette" and "style" that fit the specific industry (e.g. medical_teal for clinics, clean_ivory for boutiques/craft, royal_indigo for coaching/SaaS, obsidian_amber or crimson_slate or emerald_ink for food/B2B/local services).`;
 }
 
+/**
+ * Prioritizes fast non-reasoning chat/flash models ahead of heavy reasoning models
+ * so strict JSON generation completes fast without burning max_tokens on CoT traces.
+ */
+export function orderModelsForSiteDraft(models: string[]): string[] {
+  const unique = Array.from(new Set(models.map((m) => m.trim()).filter(Boolean)));
+  const score = (id: string): number => {
+    const lower = id.toLowerCase();
+    if (/^google\/gemini-.*flash/.test(lower) && !/thinking/.test(lower)) return 0;
+    if ((lower.startsWith("deepseek/") || lower.startsWith("qwen/")) && !/r1|thinking/.test(lower)) return 1;
+    if (lower.startsWith("openai/gpt-oss")) return 2;
+    return 3;
+  };
+  return unique.sort((a, b) => score(a) - score(b)).slice(0, 3);
+}
+
 async function generateViaOpenRouter(
   description: string,
   city?: string
@@ -280,12 +296,12 @@ async function generateViaOpenRouter(
 
   let models: string[] = [];
   try {
-    models = (await siteDraftDeps.getModelsFn(apiKey)).slice(0, 3);
+    models = orderModelsForSiteDraft(await siteDraftDeps.getModelsFn(apiKey));
   } catch {
     models = [];
   }
   if (models.length === 0) {
-    models = ["google/gemini-3.5-flash-lite", "openai/gpt-oss-120b", "google/gemma-4-26b-a4b-it:free"];
+    models = ["google/gemini-2.5-flash", "deepseek/deepseek-chat-v3-0324", "openai/gpt-oss-120b"];
   }
   const cappedModels = models.slice(0, 3);
 
@@ -293,13 +309,27 @@ async function generateViaOpenRouter(
     ? `Business description: ${description}\nCity/Area: ${city}`
     : `Business description: ${description}`;
 
-  const callModel = async (modelList: string[], repairNote?: string): Promise<string | null> => {
+  const callModel = async (
+    modelList: string[],
+    opts: { repairNote?: string; allowStandardProvider?: boolean } = {}
+  ): Promise<string | null> => {
+    const combinedUserPrompt = opts.repairNote
+      ? `${userPrompt}\n\nIMPORTANT: ${opts.repairNote}`
+      : userPrompt;
     const messages = [
       { role: "system", content: buildGeneratorSystemPrompt() },
-      { role: "user", content: userPrompt },
+      { role: "user", content: combinedUserPrompt },
     ];
-    if (repairNote) {
-      messages.push({ role: "user", content: repairNote });
+
+    const payloadBody: Record<string, unknown> = {
+      model: modelList[0],
+      models: modelList,
+      messages,
+      max_tokens: DRAFT_MAX_OUTPUT_TOKENS,
+      temperature: 0.35,
+    };
+    if (!opts.allowStandardProvider) {
+      payloadBody.provider = { data_collection: "deny" };
     }
 
     try {
@@ -311,26 +341,23 @@ async function generateViaOpenRouter(
           "HTTP-Referer": "https://sagedo.in",
           "X-Title": "SAGEDO",
         },
-        body: JSON.stringify({
-          model: modelList[0],
-          models: modelList,
-          messages,
-          max_tokens: DRAFT_MAX_OUTPUT_TOKENS,
-          temperature: 0.35,
-          provider: { data_collection: "deny" },
-        }),
+        body: JSON.stringify(payloadBody),
         signal: AbortSignal.timeout(DRAFT_TIMEOUT_MS),
       });
-      if (!resp.ok) return null;
+      if (!resp.ok) {
+        console.warn(`site_draft_openrouter_http: HTTP_${resp.status} model=${modelList[0]}`);
+        return null;
+      }
       const payload: any = await resp.json().catch(() => ({}));
       const content = payload?.choices?.[0]?.message?.content;
-      return typeof content === "string" ? content : null;
-    } catch {
+      return typeof content === "string" && content.trim() ? content : null;
+    } catch (err) {
+      console.warn(`site_draft_openrouter_err: ${(err as any)?.name || "FetchError"}`);
       return null;
     }
   };
 
-  // Attempt 1
+  // Attempt 1 (privacy data_collection=deny preferred)
   const raw1 = await callModel(cappedModels);
   if (raw1) {
     const parsed1 = extractJsonObject(raw1);
@@ -338,20 +365,23 @@ async function generateViaOpenRouter(
     if (valid1) {
       return { spec: valid1, source: "openrouter", attempts: 1 };
     }
+    console.warn("site_draft_openrouter_schema_retry: Attempt 1 output failed schema parse");
   }
 
-  // Retry ONCE on bad/missing JSON using remaining models in our 3-model cap
+  // Retry ONCE using rotated models + single user turn + relaxed provider policy (matching bruno.ts fallback)
   const retryBatch = cappedModels.length > 1 ? [...cappedModels.slice(1), cappedModels[0]] : cappedModels;
-  const raw2 = await callModel(
-    retryBatch,
-    "Your previous reply was not valid schema JSON. Return ONLY a valid raw JSON object matching every required key, with 3-6 services and 3 benefits."
-  );
+  const raw2 = await callModel(retryBatch, {
+    repairNote:
+      "Your previous reply was not valid schema JSON. Return ONLY a valid raw JSON object matching every required key, with 3-6 services and 3 string benefits.",
+    allowStandardProvider: true,
+  });
   if (raw2) {
     const parsed2 = extractJsonObject(raw2);
     const valid2 = parseAndSanitizeSiteDraftSpec(parsed2);
     if (valid2) {
       return { spec: valid2, source: "openrouter", attempts: 2 };
     }
+    console.warn("site_draft_openrouter_fallback: Attempt 2 output failed schema parse");
   }
 
   return { spec: buildFallbackSiteDraft(description, city), source: "fallback", attempts: 2 };
