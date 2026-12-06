@@ -391,3 +391,19 @@ export type InsertSiteDraftRecord = {
   expiresAt: Date;
 };
 
+// Server-side anonymous funnel events (no PII, RLS public insert only)
+export const funnelEvents = pgTable("funnel_events", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  eventName: varchar("event_name", { length: 64 }).notNull(),
+  page: varchar("page", { length: 120 }).default("/").notNull(),
+  refId: varchar("ref_id", { length: 120 }),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export type FunnelEvent = typeof funnelEvents.$inferSelect;
+export type InsertFunnelEventRecord = {
+  eventName: string;
+  page?: string;
+  refId?: string | null;
+};
+

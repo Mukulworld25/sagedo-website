@@ -13,12 +13,15 @@ import {
 } from "../shared/site-draft.js";
 import { BrunoBrain } from "./bruno.js";
 import { storage } from "./storage.js";
+import { trackFunnelEventServer } from "./funnel.js";
 import { escapeHtml, sendAdminTelegramAlert } from "./email.js";
 import { CONTACT } from "../shared/contact.js";
 
 const OPENROUTER_CHAT_URL = "https://openrouter.ai/api/v1/chat/completions";
 const DRAFT_MAX_OUTPUT_TOKENS = 700;
-const DRAFT_TIMEOUT_MS = 12000;
+const FALLBACK_THINKING_MAX_TOKENS = 1400;
+const PER_MODEL_TIMEOUT_MS = 6000;
+const TOTAL_AI_BUDGET_MS = 8000;
 const DRAFT_TTL_MS = 14 * 24 * 60 * 60 * 1000; // 14 days
 const DRAFTS_PER_HOUR_LIMIT = 3;
 
@@ -270,17 +273,27 @@ Rules:
 }
 
 /**
- * Prioritizes fast non-reasoning chat/flash models ahead of heavy reasoning models
- * so strict JSON generation completes fast without burning max_tokens on CoT traces.
+ * Prioritizes fast non-reasoning flash/chat models ahead of thinking models so
+ * strict JSON completes cleanly well under the 5s p50 target.
  */
 export function orderModelsForSiteDraft(models: string[]): string[] {
   const unique = Array.from(new Set(models.map((m) => m.trim()).filter(Boolean)));
   const score = (id: string): number => {
     const lower = id.toLowerCase();
-    if (/^google\/gemini-.*flash/.test(lower) && !/thinking/.test(lower)) return 0;
-    if ((lower.startsWith("deepseek/") || lower.startsWith("qwen/")) && !/r1|thinking/.test(lower)) return 1;
-    if (lower.startsWith("openai/gpt-oss")) return 2;
-    return 3;
+    if (
+      /(?:glm.*flash|deepseek.*flash|qwen.*flash|gemini-2\..*flash)/i.test(lower) &&
+      !/thinking|r1|batch|vision/i.test(lower)
+    ) {
+      return 0;
+    }
+    if ((lower.startsWith("deepseek/") || lower.startsWith("qwen/")) && !/r1|thinking/i.test(lower)) {
+      return 1;
+    }
+    if (/^google\/gemini-.*flash/i.test(lower) && !/thinking/.test(lower)) {
+      return 2;
+    }
+    if (lower.startsWith("openai/gpt-oss")) return 3;
+    return 4;
   };
   return unique.sort((a, b) => score(a) - score(b)).slice(0, 3);
 }
@@ -294,6 +307,7 @@ async function generateViaOpenRouter(
     return { spec: buildFallbackSiteDraft(description, city), source: "fallback", attempts: 0 };
   }
 
+  const aiBudgetStart = Date.now();
   let models: string[] = [];
   try {
     models = orderModelsForSiteDraft(await siteDraftDeps.getModelsFn(apiKey));
@@ -301,7 +315,7 @@ async function generateViaOpenRouter(
     models = [];
   }
   if (models.length === 0) {
-    models = ["google/gemini-2.5-flash", "deepseek/deepseek-chat-v3-0324", "openai/gpt-oss-120b"];
+    models = ["~z-ai/glm-flash-latest", "google/gemini-3.8-flash", "openai/gpt-oss-120b"];
   }
   const cappedModels = models.slice(0, 3);
 
@@ -309,9 +323,10 @@ async function generateViaOpenRouter(
     ? `Business description: ${description}\nCity/Area: ${city}`
     : `Business description: ${description}`;
 
-  const callModel = async (
-    modelList: string[],
-    opts: { repairNote?: string; allowStandardProvider?: boolean } = {}
+  const callSingleModel = async (
+    modelId: string,
+    slotModels: string[],
+    opts: { timeoutMs: number; maxTokens: number; allowStandardProvider: boolean; repairNote?: string }
   ): Promise<string | null> => {
     const combinedUserPrompt = opts.repairNote
       ? `${userPrompt}\n\nIMPORTANT: ${opts.repairNote}`
@@ -322,10 +337,10 @@ async function generateViaOpenRouter(
     ];
 
     const payloadBody: Record<string, unknown> = {
-      model: modelList[0],
-      models: modelList,
+      model: modelId,
+      models: slotModels,
       messages,
-      max_tokens: DRAFT_MAX_OUTPUT_TOKENS,
+      max_tokens: opts.maxTokens,
       temperature: 0.35,
     };
     if (!opts.allowStandardProvider) {
@@ -342,49 +357,54 @@ async function generateViaOpenRouter(
           "X-Title": "SAGEDO",
         },
         body: JSON.stringify(payloadBody),
-        signal: AbortSignal.timeout(DRAFT_TIMEOUT_MS),
+        signal: AbortSignal.timeout(opts.timeoutMs),
       });
       if (!resp.ok) {
-        console.warn(`site_draft_openrouter_http: HTTP_${resp.status} model=${modelList[0]}`);
+        console.warn(`site_draft_openrouter_http: HTTP_${resp.status} model=${modelId}`);
         return null;
       }
       const payload: any = await resp.json().catch(() => ({}));
       const content = payload?.choices?.[0]?.message?.content;
       return typeof content === "string" && content.trim() ? content : null;
     } catch (err) {
-      console.warn(`site_draft_openrouter_err: ${(err as any)?.name || "FetchError"}`);
+      console.warn(`site_draft_openrouter_err: ${(err as any)?.name || "FetchError"} model=${modelId}`);
       return null;
     }
   };
 
-  // Attempt 1 (privacy data_collection=deny preferred)
-  const raw1 = await callModel(cappedModels);
-  if (raw1) {
-    const parsed1 = extractJsonObject(raw1);
-    const valid1 = parseAndSanitizeSiteDraftSpec(parsed1);
-    if (valid1) {
-      return { spec: valid1, source: "openrouter", attempts: 1 };
+  let attempts = 0;
+  for (let i = 0; i < cappedModels.length; i++) {
+    const remainingBudget = TOTAL_AI_BUDGET_MS - (Date.now() - aiBudgetStart);
+    if (remainingBudget <= 250) {
+      break;
     }
-    console.warn("site_draft_openrouter_schema_retry: Attempt 1 output failed schema parse");
+
+    const currentModel = cappedModels[i];
+    const slotTimeoutMs = Math.min(PER_MODEL_TIMEOUT_MS, remainingBudget);
+    const isThinkingCandidate = /(?:gpt-oss|gemini-3\.)/i.test(currentModel);
+    attempts += 1;
+
+    const raw = await callSingleModel(currentModel, cappedModels.slice(i), {
+      timeoutMs: slotTimeoutMs,
+      maxTokens: isThinkingCandidate && i > 0 ? FALLBACK_THINKING_MAX_TOKENS : DRAFT_MAX_OUTPUT_TOKENS,
+      allowStandardProvider: i > 0,
+      repairNote:
+        i > 0
+          ? "Return ONLY a valid raw JSON object matching every required key, with 3-6 services and 3 string benefits."
+          : undefined,
+    });
+
+    if (raw) {
+      const parsed = extractJsonObject(raw);
+      const valid = parseAndSanitizeSiteDraftSpec(parsed);
+      if (valid) {
+        return { spec: valid, source: "openrouter", attempts };
+      }
+      console.warn(`site_draft_openrouter_schema_skip: model=${currentModel}`);
+    }
   }
 
-  // Retry ONCE using rotated models + single user turn + relaxed provider policy (matching bruno.ts fallback)
-  const retryBatch = cappedModels.length > 1 ? [...cappedModels.slice(1), cappedModels[0]] : cappedModels;
-  const raw2 = await callModel(retryBatch, {
-    repairNote:
-      "Your previous reply was not valid schema JSON. Return ONLY a valid raw JSON object matching every required key, with 3-6 services and 3 string benefits.",
-    allowStandardProvider: true,
-  });
-  if (raw2) {
-    const parsed2 = extractJsonObject(raw2);
-    const valid2 = parseAndSanitizeSiteDraftSpec(parsed2);
-    if (valid2) {
-      return { spec: valid2, source: "openrouter", attempts: 2 };
-    }
-    console.warn("site_draft_openrouter_fallback: Attempt 2 output failed schema parse");
-  }
-
-  return { spec: buildFallbackSiteDraft(description, city), source: "fallback", attempts: 2 };
+  return { spec: buildFallbackSiteDraft(description, city), source: "fallback", attempts };
 }
 
 function withTimeout<T>(promise: Promise<T>, ms: number, label: string): Promise<T> {
@@ -424,148 +444,6 @@ export function registerSiteDraftRoutes(
   app: Express,
   limiter: RequestHandler = createSiteDraftLimiter()
 ) {
-  app.get("/api/site-draft-health", async (_req, res) => {
-    res.setHeader("Cache-Control", "no-store");
-    const apiKey = (process.env.OPENROUTER_API_KEY || "").trim();
-    if (!apiKey) {
-      return res.status(200).json({ keyPresent: false, modelsTried: [], results: [] });
-    }
-
-    let rawModels: string[] = [];
-    try {
-      rawModels = await siteDraftDeps.getModelsFn(apiKey);
-    } catch {
-      rawModels = [];
-    }
-    const ordered = orderModelsForSiteDraft(rawModels);
-    const modelsTried =
-      ordered.length > 0
-        ? ordered.slice(0, 3)
-        : ["google/gemini-2.5-flash", "deepseek/deepseek-chat-v3-0324", "openai/gpt-oss-120b"];
-
-    const probePrompt =
-      "Business description: Dental clinic in Mohali Phase 7 offering painless root canal, dental implants, teeth cleaning, and clear aligners.\nCity/Area: Mohali";
-
-    const probeOne = async (model: string, useDeny: boolean) => {
-      const t0 = Date.now();
-      try {
-        const resp = await siteDraftDeps.fetchFn(OPENROUTER_CHAT_URL, {
-          method: "POST",
-          headers: {
-            Authorization: `Bearer ${apiKey}`,
-            "Content-Type": "application/json",
-            "HTTP-Referer": "https://sagedo.in",
-            "X-Title": "SAGEDO",
-          },
-          body: JSON.stringify({
-            model,
-            messages: [
-              { role: "system", content: buildGeneratorSystemPrompt() },
-              { role: "user", content: probePrompt },
-            ],
-            max_tokens: DRAFT_MAX_OUTPUT_TOKENS,
-            temperature: 0.35,
-            ...(useDeny ? { provider: { data_collection: "deny" } } : {}),
-          }),
-          signal: AbortSignal.timeout(6000),
-        });
-        const latencyMs = Date.now() - t0;
-        const textBody = await resp.text().catch(() => "");
-        let parsedResp: any = null;
-        try {
-          parsedResp = JSON.parse(textBody);
-        } catch {}
-
-        if (!resp.ok) {
-          const msg = parsedResp?.error?.message || textBody || `HTTP ${resp.status}`;
-          return {
-            model,
-            policy: useDeny ? "deny" : "default",
-            httpStatus: resp.status,
-            latencyMs,
-            error: String(msg).replace(/\s+/g, " ").trim().slice(0, 120),
-            jsonParseFailed: false,
-            schemaFailed: false,
-          };
-        }
-
-        const msgObj = parsedResp?.choices?.[0]?.message || {};
-        const finishReason = parsedResp?.choices?.[0]?.finish_reason || "";
-        const content = typeof msgObj.content === "string" ? msgObj.content : "";
-        const hasReasoning = Boolean(msgObj.reasoning || msgObj.reasoning_content);
-
-        if (!content.trim()) {
-          return {
-            model,
-            policy: useDeny ? "deny" : "default",
-            httpStatus: resp.status,
-            latencyMs,
-            error: `empty_content finish=${finishReason} reasoning=${hasReasoning}`.slice(0, 120),
-            jsonParseFailed: true,
-            schemaFailed: false,
-          };
-        }
-
-        const jsonObj = extractJsonObject(content);
-        if (!jsonObj) {
-          return {
-            model,
-            policy: useDeny ? "deny" : "default",
-            httpStatus: resp.status,
-            latencyMs,
-            error: `bad_json(${finishReason}): ${content.replace(/\s+/g, " ").trim()}`.slice(0, 120),
-            jsonParseFailed: true,
-            schemaFailed: false,
-          };
-        }
-
-        const spec = parseAndSanitizeSiteDraftSpec(jsonObj);
-        if (!spec) {
-          return {
-            model,
-            policy: useDeny ? "deny" : "default",
-            httpStatus: resp.status,
-            latencyMs,
-            error: `schema_reject: keys=${Object.keys(jsonObj as object).join(",")}`.slice(0, 120),
-            jsonParseFailed: false,
-            schemaFailed: true,
-          };
-        }
-
-        return {
-          model,
-          policy: useDeny ? "deny" : "default",
-          httpStatus: resp.status,
-          latencyMs,
-          error: null,
-          jsonParseFailed: false,
-          schemaFailed: false,
-        };
-      } catch (err: any) {
-        return {
-          model,
-          policy: useDeny ? "deny" : "default",
-          httpStatus: 0,
-          latencyMs: Date.now() - t0,
-          error: String(err?.name || err?.message || "FetchError").slice(0, 120),
-          jsonParseFailed: false,
-          schemaFailed: false,
-        };
-      }
-    };
-
-    const results = await Promise.all([
-      ...modelsTried.map((m) => probeOne(m, true)),
-      probeOne(modelsTried[0], false),
-    ]);
-
-    return res.status(200).json({
-      keyPresent: true,
-      modelsTried,
-      results,
-    });
-  });
-
   app.post("/api/site-draft", async (req: any, res, next) => {
     // Validate input and guards BEFORE consuming rate limit slots for obvious bad/honeypot requests
     if (hasHoneypotValue(req.body)) {
@@ -609,6 +487,11 @@ export function registerSiteDraftRoutes(
           }
         }
 
+        trackFunnelEventServer(
+          { eventName: "draft_started", page: "/build-my-site" },
+          siteDraftDeps.storage
+        );
+
         const { spec, source } = await generateViaOpenRouter(cleanDesc, cleanCity || undefined);
         const id = crypto.randomBytes(12).toString("base64url");
         const expiresAt = new Date(Date.now() + DRAFT_TTL_MS);
@@ -621,6 +504,11 @@ export function registerSiteDraftRoutes(
           ipHash,
           expiresAt,
         });
+
+        trackFunnelEventServer(
+          { eventName: "draft_completed", page: "/build-my-site", refId: id },
+          siteDraftDeps.storage
+        );
 
         // Purge stale >14 day drafts in background
         const cleanupPromise = siteDraftDeps.storage.purgeExpiredSiteDrafts().catch(() => 0);
@@ -703,6 +591,11 @@ export function registerSiteDraftRoutes(
       if (!updated) {
         return res.status(404).json({ message: "This draft link does not exist or has expired." });
       }
+
+      trackFunnelEventServer(
+        { eventName: "draft_lead_submitted", page: "/build-my-site", refId: id },
+        siteDraftDeps.storage
+      );
 
       const shareUrl = `/build-my-site/d/${id}`;
       const fullShareUrl = `https://sagedo.in${shareUrl}`;

@@ -3,6 +3,7 @@ import rateLimit from "express-rate-limit";
 import { waitUntil } from "@vercel/functions";
 import { insertWallOfFameEntrySchema, type WallOfFameEntry } from "../shared/schema.js";
 import { storage } from "./storage.js";
+import { trackFunnelEventServer } from "./funnel.js";
 import { escapeHtml, sendAdminTelegramAlert } from "./email.js";
 
 export interface PublicWallOfFameEntry {
@@ -118,6 +119,15 @@ export function registerWallOfFameRoutes(
         rating: parsed.data.rating,
         shortText: parsed.data.shortText,
       });
+
+      trackFunnelEventServer(
+        {
+          eventName: "wall_feedback_submitted",
+          page: "/feedback",
+          refId: saved.id,
+        },
+        wallOfFameDeps.storage
+      );
 
       res.status(201).json({
         success: true,
