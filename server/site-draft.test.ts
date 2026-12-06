@@ -6,6 +6,7 @@ import {
   buildFallbackSiteDraft,
   createSiteDraftLimiter,
   isValidBusinessPrompt,
+  orderModelsForSiteDraft,
   registerSiteDraftRoutes,
   siteDraftDeps,
 } from "./site-draft.js";
@@ -355,6 +356,87 @@ test("GET /api/site-draft/:id and POST /api/site-draft/:id/lead enforce consent,
     });
     const expiredRes = await fetch(`${baseUrl}/api/site-draft/expired_draft_999`);
     assert.equal(expiredRes.status, 404);
+  } finally {
+    Object.assign(siteDraftDeps, originalDeps);
+    if (originalKey === undefined) delete process.env.OPENROUTER_API_KEY;
+    else process.env.OPENROUTER_API_KEY = originalKey;
+    await close();
+  }
+});
+
+test("orderModelsForSiteDraft prefers fast Flash/Chat models before reasoning models and retry uses single user message without strict provider block", async () => {
+  const ordered = orderModelsForSiteDraft([
+    "openai/gpt-oss-120b",
+    "google/gemini-2.5-flash-lite",
+    "deepseek/deepseek-chat-v3-0324",
+    "meta-llama/llama-3.3-70b-instruct:free",
+  ]);
+  assert.deepEqual(ordered, [
+    "google/gemini-2.5-flash-lite",
+    "deepseek/deepseek-chat-v3-0324",
+    "openai/gpt-oss-120b",
+  ]);
+
+  const parsedWithObjBenefits = parseAndSanitizeSiteDraftSpec({
+    businessName: "Ludhiana Forgings",
+    tagline: "Precision CNC machined auto components",
+    about: "Trusted ISO supplier in Ludhiana manufacturing precision automotive shafts and housings.",
+    services: [
+      { title: "CNC Turning", description: "High-accuracy shaft turning for OEM batches." },
+      { title: "VMC Milling", description: "Multi-axis aluminum and alloy machining." },
+      { title: "Quality Testing", description: "CMM inspection reports supplied with every lot." },
+    ],
+    benefits: [
+      { title: "24-hour RFQ turnaround" },
+      { title: "Direct factory export dispatch" },
+      { title: "Full dimensional inspection sheets" },
+    ],
+    ctaLabel: "Request Quote",
+    palette: "obsidian_amber",
+    style: "modern_split",
+  });
+  assert.ok(parsedWithObjBenefits);
+  assert.equal(parsedWithObjBenefits.benefits[0], "24-hour RFQ turnaround");
+
+  const originalDeps = { ...siteDraftDeps };
+  const originalKey = process.env.OPENROUTER_API_KEY;
+  process.env.OPENROUTER_API_KEY = "test-openrouter-key";
+  const mem = new MemStorage();
+  const capturedPayloads: any[] = [];
+  let attempt = 0;
+
+  siteDraftDeps.getModelsFn = async () => ["openai/gpt-oss-120b", "google/gemini-2.5-flash-lite"];
+  siteDraftDeps.fetchFn = (async (_url: any, init: any) => {
+    attempt += 1;
+    capturedPayloads.push(JSON.parse(init.body));
+    if (attempt === 1) {
+      return new Response("no ZDR endpoint", { status: 404 });
+    }
+    const fallbackSpec = buildFallbackSiteDraft("Precision CNC auto parts factory in Ludhiana", "Ludhiana");
+    return new Response(JSON.stringify({ choices: [{ message: { content: JSON.stringify(fallbackSpec) } }] }), {
+      status: 200,
+    });
+  }) as any;
+
+  const { baseUrl, close } = await startTestServer(mem);
+  try {
+    const res = await fetch(`${baseUrl}/api/site-draft`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-Forwarded-For": "203.0.113.45" },
+      body: JSON.stringify({ description: "Precision CNC auto parts factory in Ludhiana", city: "Ludhiana" }),
+    });
+    const body: any = await res.json();
+    assert.equal(res.status, 201);
+    assert.equal(body.source, "openrouter");
+    assert.equal(capturedPayloads.length, 2);
+    assert.deepEqual(capturedPayloads[0].models, ["google/gemini-2.5-flash-lite", "openai/gpt-oss-120b"]);
+    assert.equal(capturedPayloads[0].provider?.data_collection, "deny");
+    assert.equal(capturedPayloads[1].provider, undefined);
+    assert.equal(capturedPayloads[1].messages.length, 2);
+    assert.deepEqual(
+      capturedPayloads[1].messages.map((m: any) => m.role),
+      ["system", "user"]
+    );
   } finally {
     Object.assign(siteDraftDeps, originalDeps);
     if (originalKey === undefined) delete process.env.OPENROUTER_API_KEY;

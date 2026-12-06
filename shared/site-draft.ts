@@ -47,9 +47,9 @@ export const siteDraftServiceSchema = z.object({
 export const siteDraftSpecSchema = z.object({
   businessName: z.string().trim().min(2).max(60),
   tagline: z.string().trim().min(6).max(110),
-  about: z.string().trim().min(20).max(360),
+  about: z.string().trim().min(12).max(360),
   services: z.array(siteDraftServiceSchema).min(3).max(6),
-  benefits: z.array(z.string().trim().min(6).max(90)).length(3),
+  benefits: z.array(z.string().trim().min(4).max(90)).length(3),
   ctaLabel: z.string().trim().min(2).max(32),
   palette: z.enum(SITE_PALETTES),
   style: z.enum(SITE_STYLES),
@@ -100,8 +100,15 @@ export function parseAndSanitizeSiteDraftSpec(raw: unknown): SiteDraftSpec | nul
 
   const rawBenefits = Array.isArray(obj.benefits) ? obj.benefits : [];
   const sanitizedBenefits = rawBenefits
-    .map((b) => sanitizePlainText(b, 90))
-    .filter((b) => b.length >= 6)
+    .map((b) => {
+      if (typeof b === "string") return sanitizePlainText(b, 90);
+      if (b && typeof b === "object") {
+        const rec = b as Record<string, unknown>;
+        return sanitizePlainText(rec.title ?? rec.text ?? rec.label ?? rec.description, 90);
+      }
+      return "";
+    })
+    .filter((b) => b.length >= 4)
     .slice(0, 3);
 
   const rawPalette = typeof obj.palette === "string" ? obj.palette.trim() : "";
