@@ -1,19 +1,132 @@
+import https from 'https';
 import { Resend } from 'resend';
 import { CONTACT } from '../shared/contact.js';
 
-// Initialize Resend with API key
-// MOCK: If no key, create a dummy object to safely log emails without crashing
-const resendApiKey = process.env.RESEND_API_KEY;
-const resend = resendApiKey
-  ? new Resend(resendApiKey)
-  : {
-    emails: {
-      send: async (params: any) => {
-        console.log('[MOCK EMAIL] Would send to:', params.to, 'Subject:', params.subject);
-        return { data: { id: 'mock-id' }, error: null };
-      }
+export interface AlertChannelResult {
+  ok: boolean;
+  status: number | null;
+  error: string | null;
+}
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+let cachedResendKey: string | undefined = undefined;
+let cachedResendClient: any = null;
+
+function getResendClient() {
+  const key = (process.env.RESEND_API_KEY || '').trim();
+  if (!key) {
+    return {
+      emails: {
+        send: async (params: any) => {
+          console.log('[MOCK EMAIL] Would send to:', params.to, 'Subject:', params.subject);
+          return { data: { id: 'mock-id' }, error: null };
+        },
+      },
+    } as any;
+  }
+  if (!cachedResendClient || cachedResendKey !== key) {
+    cachedResendKey = key;
+    cachedResendClient = new Resend(key);
+  }
+  return cachedResendClient;
+}
+
+function sanitizeAlertText(raw: unknown, extraSecrets: Array<string | undefined | null> = []): string {
+  let msg = String(raw || 'Unknown error');
+  msg = msg
+    .replace(/bot\d+:[A-Za-z0-9_-]+/gi, 'bot[redacted]')
+    .replace(/\bre_[A-Za-z0-9_-]+/g, 're_[redacted]')
+    .replace(/Bearer\s+\S+/gi, 'Bearer [redacted]');
+  for (const s of extraSecrets) {
+    const clean = (s || '').trim();
+    if (clean && clean.length >= 4) {
+      msg = msg.split(clean).join('[redacted]');
     }
-  } as any;
+  }
+  return msg.replace(/\s+/g, ' ').trim().slice(0, 200) || 'Unknown error';
+}
+
+function logResendFailure(context: string, error: unknown): { status: number | null; message: string } {
+  const anyErr = error as { statusCode?: unknown; status?: unknown; name?: unknown; message?: unknown } | null | undefined;
+  const status =
+    typeof anyErr?.statusCode === 'number'
+      ? anyErr.statusCode
+      : typeof anyErr?.status === 'number'
+      ? anyErr.status
+      : null;
+  const message = sanitizeAlertText(anyErr?.message ?? error, [process.env.RESEND_API_KEY]);
+  console.error(`${context}:`, { status, name: anyErr?.name || null, message });
+  return { status, message };
+}
+
+function defaultTelegramHttpsPost(
+  token: string,
+  chatId: string,
+  text: string,
+  timeoutMs: number
+): Promise<{ status: number; body: string }> {
+  return new Promise((resolve, reject) => {
+    const payload = JSON.stringify({ chat_id: chatId, text });
+    const req = https.request(
+      {
+        hostname: 'api.telegram.org',
+        port: 443,
+        path: `/bot${token}/sendMessage`,
+        method: 'POST',
+        family: 4, // Avoid IPv6 connect stalls on serverless AWS Mumbai (bom1)
+        headers: {
+          'Content-Type': 'application/json',
+          'Content-Length': Buffer.byteLength(payload, 'utf8'),
+        },
+        timeout: timeoutMs,
+      },
+      (res) => {
+        const chunks: Buffer[] = [];
+        res.on('data', (chunk) => chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk)));
+        res.on('end', () => {
+          resolve({
+            status: res.statusCode || 0,
+            body: Buffer.concat(chunks).toString('utf8'),
+          });
+        });
+      }
+    );
+
+    req.on('timeout', () => {
+      req.destroy(new Error(`Telegram request timed out after ${timeoutMs}ms`));
+    });
+    req.on('error', (err) => reject(err));
+    req.write(payload);
+    req.end();
+  });
+}
+
+export const emailDeps = {
+  getResendClient,
+  sendTelegramPost: defaultTelegramHttpsPost,
+  telegramTimeoutMs: 7500,
+};
+
+let loggedStartupMissingTelegram = false;
+function logMissingTelegramOnceOnStartup(token: string, chatId: string): void {
+  if (loggedStartupMissingTelegram) return;
+  loggedStartupMissingTelegram = true;
+  const missing = [
+    !token ? 'TELEGRAM_BOT_TOKEN' : null,
+    !chatId ? 'TELEGRAM_CHAT_ID' : null,
+  ].filter(Boolean);
+  if (missing.length > 0 && process.env.NODE_ENV !== 'test') {
+    console.warn(`Telegram startup check: missing env var(s): ${missing.join(', ')}`);
+  }
+}
+
+// Lazy proxy preserving existing resend.emails.send calls while picking up runtime env keys
+const resend = {
+  emails: {
+    send: (params: any) => emailDeps.getResendClient().emails.send(params),
+  },
+};
 
 // Admin email for notifications
 const ADMIN_EMAIL = process.env.ADMIN_EMAIL || 'mukul@sagedo.in';
@@ -122,15 +235,16 @@ export async function sendOrderConfirmationEmail(data: OrderEmailData) {
     });
 
     if (error) {
-      console.error('Resend error (customer):', error);
-      throw new Error(error.message);
+      const info = logResendFailure('Resend error (customer)', error);
+      throw new Error(info.message);
     }
     console.log('Order confirmation email sent to:', data.customerEmail, 'ID:', result?.id);
 
     if (!data.skipAdminEmail) {
+      const adminTarget = (process.env.ADMIN_EMAIL || ADMIN_EMAIL).trim();
       const { error: adminError } = await resend.emails.send({
         from: 'SAGEDO <noreply@sagedo.in>',
-        to: [ADMIN_EMAIL],
+        to: [adminTarget],
         subject: `New Order #${shortId} - ${data.serviceName} - ${amountText}`,
         html: `
           <div style="font-family: Arial, sans-serif;">
@@ -147,7 +261,7 @@ export async function sendOrderConfirmationEmail(data: OrderEmailData) {
       });
 
       if (adminError) {
-        console.error('Resend error (admin):', adminError);
+        logResendFailure('Resend error (admin)', adminError);
       }
     }
   } catch (error) {
@@ -337,18 +451,23 @@ export async function sendContactEmail(name: string, email: string, subject: str
     const safeEmail = escapeHtml(email);
     const safeSubject = escapeHtml(subject);
     const safeMessage = escapeHtml(message);
+    const trimmedReplyTo = String(email || '').trim();
+    const adminTarget = (process.env.ADMIN_EMAIL || ADMIN_EMAIL).trim();
 
-    const { error } = await resend.emails.send({
+    if (!(process.env.RESEND_API_KEY || '').trim()) {
+      console.warn('Contact email skipped: missing RESEND_API_KEY');
+    }
+
+    const emailPayload: Record<string, unknown> = {
       from: 'SAGEDO Contact <noreply@sagedo.in>',
-      to: [ADMIN_EMAIL],
-      replyTo: email,
-      subject: `📬 New Contact Message: ${safeSubject}`,
+      to: [adminTarget],
+      subject: `New Contact Message: ${safeSubject}`,
       html: `
         <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; border: 1px solid #e1e1e1; padding: 20px; border-radius: 8px;">
           <h2 style="color: #333;">New Contact Message Received</h2>
           <div style="background: #f9f9f9; padding: 15px; border-radius: 5px; margin: 20px 0;">
             <p><strong>Name:</strong> ${safeName}</p>
-            <p><strong>Email:</strong> <a href="mailto:${encodeURIComponent(email || '')}">${safeEmail}</a></p>
+            <p><strong>Email / Contact:</strong> ${safeEmail}</p>
             <p><strong>Subject:</strong> ${safeSubject}</p>
           </div>
           <div style="margin: 20px 0;">
@@ -356,18 +475,23 @@ export async function sendContactEmail(name: string, email: string, subject: str
             <p style="white-space: pre-wrap; color: #555;">${safeMessage}</p>
           </div>
           <hr style="border: none; border-top: 1px solid #eee; margin: 20px 0;">
-          <p style="color: #888; font-size: 12px;">This message was sent via the SAGEDO website contact form.</p>
+          <p style="color: #888; font-size: 12px;">This message was sent via the SAGEDO website.</p>
         </div>
       `,
-    });
+    };
+    if (EMAIL_RE.test(trimmedReplyTo)) {
+      emailPayload.replyTo = trimmedReplyTo;
+    }
+
+    const { error } = await resend.emails.send(emailPayload);
 
     if (error) {
-      console.error('Contact email error:', error);
-      throw new Error(error.message);
+      const info = logResendFailure('Contact email error', error);
+      throw new Error(info.message);
     }
-    console.log('✉️ Contact email sent to admin from:', email);
+    console.log('Contact email sent to admin:', adminTarget);
   } catch (error) {
-    console.error('Failed to send contact email:', error);
+    console.error('Failed to send contact email:', sanitizeAlertText(error, [process.env.RESEND_API_KEY]));
     // Don't throw here, to avoid breaking the user experience if email fails but DB save works
   }
 }
@@ -472,20 +596,82 @@ export async function sendWelcomeEmail(email: string, name: string) {
 // 9. SERVERLESS ADMIN ALERTS (TELEGRAM + EMAIL)
 // Replaces legacy persistent socket admin broadcasts
 // ============================================
-export async function sendAdminTelegramAlert(text: string): Promise<void> {
-  const token = process.env.TELEGRAM_BOT_TOKEN;
-  const chatId = process.env.TELEGRAM_CHAT_ID;
-  if (!token || !chatId) return;
+export async function sendAdminTelegramAlertWithResult(text: string): Promise<AlertChannelResult> {
+  const token = (process.env.TELEGRAM_BOT_TOKEN || '').trim();
+  const chatId = (process.env.TELEGRAM_CHAT_ID || '').trim();
+  logMissingTelegramOnceOnStartup(token, chatId);
+
+  if (!token || !chatId) {
+    const missing = [
+      !token ? 'TELEGRAM_BOT_TOKEN' : null,
+      !chatId ? 'TELEGRAM_CHAT_ID' : null,
+    ].filter(Boolean);
+    const errMsg = `Missing ${missing.join(' and ')}`;
+    console.warn(`Telegram admin alert skipped (per-request): ${errMsg}`);
+    return { ok: false, status: null, error: errMsg };
+  }
 
   try {
-    await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ chat_id: chatId, text }),
-      signal: AbortSignal.timeout(4000),
-    });
+    const resp = await emailDeps.sendTelegramPost(token, chatId, text, emailDeps.telegramTimeoutMs);
+    let parsed: any = null;
+    try {
+      parsed = JSON.parse(resp.body);
+    } catch {}
+
+    if (resp.status !== 200 || parsed?.ok === false) {
+      const desc = sanitizeAlertText(
+        parsed?.description || resp.body || `HTTP ${resp.status}`,
+        [token, chatId]
+      );
+      console.error('Telegram admin alert failed HTTP response:', { status: resp.status, description: desc });
+      return { ok: false, status: resp.status, error: desc };
+    }
+
+    return { ok: true, status: resp.status, error: null };
   } catch (error) {
-    console.error('Telegram admin alert failed:', error);
+    const errMsg = sanitizeAlertText(
+      (error as any)?.message || error,
+      [token, chatId]
+    );
+    console.error('Telegram admin alert failed:', { status: null, error: errMsg });
+    return { ok: false, status: null, error: errMsg };
+  }
+}
+
+export async function sendAdminTelegramAlert(text: string): Promise<void> {
+  await sendAdminTelegramAlertWithResult(text);
+}
+
+export async function sendAdminTestEmail(): Promise<AlertChannelResult> {
+  const apiKey = (process.env.RESEND_API_KEY || '').trim();
+  const adminTarget = (process.env.ADMIN_EMAIL || '').trim();
+  if (!apiKey) {
+    console.warn('Admin test email skipped: missing RESEND_API_KEY');
+    return { ok: false, status: null, error: 'Missing RESEND_API_KEY' };
+  }
+  if (!adminTarget) {
+    console.warn('Admin test email skipped: missing ADMIN_EMAIL');
+    return { ok: false, status: null, error: 'Missing ADMIN_EMAIL' };
+  }
+
+  try {
+    const { data, error } = await resend.emails.send({
+      from: 'SAGEDO <noreply@sagedo.in>',
+      to: [adminTarget],
+      subject: '[TEST ALERT] SAGEDO Admin Alert Self-Test',
+      html: `<div style="font-family: Arial, sans-serif; padding: 16px;"><h2>SAGEDO TEST Alert</h2><p>This is an automated admin alert self-test triggered via POST /api/admin/test-alerts. No order was created.</p><p>Timestamp: ${new Date().toISOString()}</p></div>`,
+    });
+
+    if (error) {
+      const info = logResendFailure('Admin test email error', error);
+      return { ok: false, status: info.status, error: info.message };
+    }
+
+    console.log('Admin test email sent:', { id: data?.id || null });
+    return { ok: true, status: 200, error: null };
+  } catch (error) {
+    const info = logResendFailure('Admin test email exception', error);
+    return { ok: false, status: info.status, error: info.message };
   }
 }
 
