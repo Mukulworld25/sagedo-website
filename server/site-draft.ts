@@ -27,8 +27,8 @@ const DRAFTS_PER_HOUR_LIMIT = 3;
 
 export const PINNED_SITE_DRAFT_MODELS = [
   "~z-ai/glm-flash-latest",
-  "deepseek/deepseek-v4.1-flash",
-  "qwen/qwen3.8-flash",
+  "openai/gpt-4.1-nano",
+  "mistralai/mistral-small-2603",
 ] as const;
 
 const VALID_PALETTES = new Set<string>([
@@ -486,6 +486,9 @@ async function generateViaOpenRouter(
       max_tokens: opts.maxTokens,
       temperature: 0.35,
     };
+    if (/^~?z-ai\/glm/i.test(modelId)) {
+      payloadBody.reasoning = { effort: "none" };
+    }
     if (!opts.allowStandardProvider) {
       payloadBody.provider = { data_collection: "deny" };
     }
@@ -637,165 +640,6 @@ export function registerSiteDraftRoutes(
   app: Express,
   limiter: RequestHandler = createSiteDraftLimiter()
 ) {
-  app.get("/api/site-draft-health", async (_req, res) => {
-    res.setHeader("Cache-Control", "no-store");
-    const apiKey = (process.env.OPENROUTER_API_KEY || "").trim();
-    if (!apiKey) {
-      return res.status(200).json({ keyPresent: false, results: [] });
-    }
-
-    const clinicPrompt =
-      "Business description: Dental clinic in Mohali Phase 7 offering painless root canal, dental implants, teeth cleaning, and clear aligners.\nCity/Area: Mohali";
-    const boutiquePrompt =
-      "Business description: Handcrafted bridal and ethnic wear boutique in Chandigarh Sector 17 specializing in bespoke lehengas, handloom sarees, custom tailoring, and trousseau consultations.\nCity/Area: Chandigarh";
-    const coachingPrompt =
-      "Business description: NEET and JEE coaching institute in Panchkula Sector 11 with small batches, weekly mock tests, and daily doubt sessions.\nCity/Area: Panchkula";
-
-    const probeModel = async (opts: {
-      model: string;
-      promptType: "clinic" | "boutique" | "coaching";
-      prompt: string;
-      useDeny: boolean;
-      maxTokens: number;
-    }) => {
-      const t0 = Date.now();
-      try {
-        const body: Record<string, unknown> = {
-          model: opts.model,
-          messages: [
-            { role: "system", content: buildGeneratorSystemPrompt() },
-            { role: "user", content: opts.prompt },
-          ],
-          max_tokens: opts.maxTokens,
-          temperature: 0.35,
-          ...(opts.useDeny ? { provider: { data_collection: "deny" } } : {}),
-        };
-        const resp = await siteDraftDeps.fetchFn(OPENROUTER_CHAT_URL, {
-          method: "POST",
-          headers: {
-            Authorization: `Bearer ${apiKey}`,
-            "Content-Type": "application/json",
-            "HTTP-Referer": "https://sagedo.in",
-            "X-Title": "SAGEDO",
-          },
-          body: JSON.stringify(body),
-          signal: AbortSignal.timeout(PER_MODEL_TIMEOUT_MS),
-        });
-        const latencyMs = Date.now() - t0;
-        const textBody = await resp.text().catch(() => "");
-        let parsedResp: any = null;
-        try {
-          parsedResp = JSON.parse(textBody);
-        } catch {}
-
-        if (!resp.ok) {
-          const msg = parsedResp?.error?.message || textBody || `HTTP ${resp.status}`;
-          return {
-            model: opts.model,
-            policy: opts.useDeny ? "deny" : "default",
-            promptType: opts.promptType,
-            maxTokens: opts.maxTokens,
-            httpStatus: resp.status,
-            latencyMs,
-            error: String(msg).replace(/\s+/g, " ").trim().slice(0, 120),
-            jsonParseFailed: false,
-            schemaFailed: false,
-          };
-        }
-
-        const msgObj = parsedResp?.choices?.[0]?.message || {};
-        const finishReason = String(parsedResp?.choices?.[0]?.finish_reason || "");
-        const content = typeof msgObj.content === "string" ? msgObj.content : "";
-        if (!content.trim()) {
-          return {
-            model: opts.model,
-            policy: opts.useDeny ? "deny" : "default",
-            promptType: opts.promptType,
-            maxTokens: opts.maxTokens,
-            httpStatus: resp.status,
-            latencyMs,
-            error: `empty finish=${finishReason}`.slice(0, 120),
-            jsonParseFailed: true,
-            schemaFailed: false,
-          };
-        }
-
-        const jsonObj = extractJsonObject(content);
-        if (!jsonObj) {
-          return {
-            model: opts.model,
-            policy: opts.useDeny ? "deny" : "default",
-            promptType: opts.promptType,
-            maxTokens: opts.maxTokens,
-            httpStatus: resp.status,
-            latencyMs,
-            error: `bad_json(${finishReason}): ${content.replace(/\s+/g, " ").trim()}`.slice(0, 120),
-            jsonParseFailed: true,
-            schemaFailed: false,
-          };
-        }
-
-        const normalized = normalizeDraftCandidate(jsonObj);
-        const spec = parseAndSanitizeSiteDraftSpec(normalized);
-        if (!spec) {
-          return {
-            model: opts.model,
-            policy: opts.useDeny ? "deny" : "default",
-            promptType: opts.promptType,
-            maxTokens: opts.maxTokens,
-            httpStatus: resp.status,
-            latencyMs,
-            error: `schema_reject(${finishReason}): keys=${Object.keys(jsonObj as object).join(",")}`.slice(0, 120),
-            jsonParseFailed: false,
-            schemaFailed: true,
-          };
-        }
-
-        return {
-          model: opts.model,
-          policy: opts.useDeny ? "deny" : "default",
-          promptType: opts.promptType,
-          maxTokens: opts.maxTokens,
-          httpStatus: resp.status,
-          latencyMs,
-          error: null,
-          jsonParseFailed: false,
-          schemaFailed: false,
-        };
-      } catch (err: any) {
-        return {
-          model: opts.model,
-          policy: opts.useDeny ? "deny" : "default",
-          promptType: opts.promptType,
-          maxTokens: opts.maxTokens,
-          httpStatus: 0,
-          latencyMs: Date.now() - t0,
-          error: String(err?.name || err?.message || "FetchError").slice(0, 120),
-          jsonParseFailed: false,
-          schemaFailed: false,
-        };
-      }
-    };
-
-    const probes = [
-      probeModel({ model: "~z-ai/glm-flash-latest", promptType: "clinic", prompt: clinicPrompt, useDeny: false, maxTokens: 700 }),
-      probeModel({ model: "~z-ai/glm-flash-latest", promptType: "coaching", prompt: coachingPrompt, useDeny: true, maxTokens: 700 }),
-      probeModel({ model: "mistralai/mistral-small-2603", promptType: "boutique", prompt: boutiquePrompt, useDeny: true, maxTokens: 700 }),
-      probeModel({ model: "mistralai/mistral-small-2603", promptType: "boutique", prompt: boutiquePrompt, useDeny: false, maxTokens: 700 }),
-      probeModel({ model: "openai/gpt-4.1-mini", promptType: "boutique", prompt: boutiquePrompt, useDeny: true, maxTokens: 700 }),
-      probeModel({ model: "openai/gpt-4.1-mini", promptType: "boutique", prompt: boutiquePrompt, useDeny: false, maxTokens: 700 }),
-      probeModel({ model: "openai/gpt-4.1-nano", promptType: "boutique", prompt: boutiquePrompt, useDeny: false, maxTokens: 700 }),
-      probeModel({ model: "deepseek/deepseek-chat-v3-0324", promptType: "boutique", prompt: boutiquePrompt, useDeny: true, maxTokens: 700 }),
-      probeModel({ model: "deepseek/deepseek-chat-v3-0324", promptType: "boutique", prompt: boutiquePrompt, useDeny: false, maxTokens: 700 }),
-      probeModel({ model: "mistralai/mistral-small-3.2-24b-instruct", promptType: "boutique", prompt: boutiquePrompt, useDeny: false, maxTokens: 700 }),
-      probeModel({ model: "meta-llama/llama-4-scout", promptType: "boutique", prompt: boutiquePrompt, useDeny: false, maxTokens: 700 }),
-      probeModel({ model: "meta-llama/llama-3.3-70b-instruct", promptType: "boutique", prompt: boutiquePrompt, useDeny: false, maxTokens: 700 }),
-    ];
-
-    const results = await Promise.all(probes);
-    return res.status(200).json({ keyPresent: true, results });
-  });
-
   app.post("/api/site-draft", async (req: any, res, next) => {
     // Validate input and guards BEFORE consuming rate limit slots for obvious bad/honeypot requests
     if (hasHoneypotValue(req.body)) {
