@@ -648,10 +648,12 @@ export function registerSiteDraftRoutes(
       "Business description: Dental clinic in Mohali Phase 7 offering painless root canal, dental implants, teeth cleaning, and clear aligners.\nCity/Area: Mohali";
     const boutiquePrompt =
       "Business description: Handcrafted bridal and ethnic wear boutique in Chandigarh Sector 17 specializing in bespoke lehengas, handloom sarees, custom tailoring, and trousseau consultations.\nCity/Area: Chandigarh";
+    const coachingPrompt =
+      "Business description: NEET and JEE coaching institute in Panchkula Sector 11 with small batches, weekly mock tests, and daily doubt sessions.\nCity/Area: Panchkula";
 
     const probeModel = async (opts: {
       model: string;
-      promptType: "clinic" | "boutique";
+      promptType: "clinic" | "boutique" | "coaching";
       prompt: string;
       useDeny: boolean;
       maxTokens: number;
@@ -776,16 +778,18 @@ export function registerSiteDraftRoutes(
     };
 
     const probes = [
-      probeModel({ model: "~z-ai/glm-flash-latest", promptType: "clinic", prompt: clinicPrompt, useDeny: true, maxTokens: 700 }),
-      probeModel({ model: "~z-ai/glm-flash-latest", promptType: "boutique", prompt: boutiquePrompt, useDeny: true, maxTokens: 700 }),
-      probeModel({ model: "~z-ai/glm-flash-latest", promptType: "boutique", prompt: boutiquePrompt, useDeny: true, maxTokens: 900 }),
-      probeModel({ model: "deepseek/deepseek-v4.1-flash", promptType: "boutique", prompt: boutiquePrompt, useDeny: true, maxTokens: 700 }),
-      probeModel({ model: "deepseek/deepseek-v4.1-flash", promptType: "boutique", prompt: boutiquePrompt, useDeny: false, maxTokens: 700 }),
-      probeModel({ model: "qwen/qwen3.8-flash", promptType: "boutique", prompt: boutiquePrompt, useDeny: true, maxTokens: 700 }),
-      probeModel({ model: "qwen/qwen3.8-flash", promptType: "boutique", prompt: boutiquePrompt, useDeny: false, maxTokens: 700 }),
-      probeModel({ model: "deepseek/deepseek-v4-flash", promptType: "boutique", prompt: boutiquePrompt, useDeny: false, maxTokens: 700 }),
+      probeModel({ model: "~z-ai/glm-flash-latest", promptType: "clinic", prompt: clinicPrompt, useDeny: false, maxTokens: 700 }),
+      probeModel({ model: "~z-ai/glm-flash-latest", promptType: "coaching", prompt: coachingPrompt, useDeny: true, maxTokens: 700 }),
+      probeModel({ model: "mistralai/mistral-small-2603", promptType: "boutique", prompt: boutiquePrompt, useDeny: true, maxTokens: 700 }),
       probeModel({ model: "mistralai/mistral-small-2603", promptType: "boutique", prompt: boutiquePrompt, useDeny: false, maxTokens: 700 }),
-      probeModel({ model: "qwen/qwen3.7-flash", promptType: "boutique", prompt: boutiquePrompt, useDeny: false, maxTokens: 700 }),
+      probeModel({ model: "openai/gpt-4.1-mini", promptType: "boutique", prompt: boutiquePrompt, useDeny: true, maxTokens: 700 }),
+      probeModel({ model: "openai/gpt-4.1-mini", promptType: "boutique", prompt: boutiquePrompt, useDeny: false, maxTokens: 700 }),
+      probeModel({ model: "openai/gpt-4.1-nano", promptType: "boutique", prompt: boutiquePrompt, useDeny: false, maxTokens: 700 }),
+      probeModel({ model: "deepseek/deepseek-chat-v3-0324", promptType: "boutique", prompt: boutiquePrompt, useDeny: true, maxTokens: 700 }),
+      probeModel({ model: "deepseek/deepseek-chat-v3-0324", promptType: "boutique", prompt: boutiquePrompt, useDeny: false, maxTokens: 700 }),
+      probeModel({ model: "mistralai/mistral-small-3.2-24b-instruct", promptType: "boutique", prompt: boutiquePrompt, useDeny: false, maxTokens: 700 }),
+      probeModel({ model: "meta-llama/llama-4-scout", promptType: "boutique", prompt: boutiquePrompt, useDeny: false, maxTokens: 700 }),
+      probeModel({ model: "meta-llama/llama-3.3-70b-instruct", promptType: "boutique", prompt: boutiquePrompt, useDeny: false, maxTokens: 700 }),
     ];
 
     const results = await Promise.all(probes);
