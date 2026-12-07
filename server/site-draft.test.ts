@@ -386,8 +386,8 @@ test("orderModelsForSiteDraft prioritizes fast non-reasoning flash models like ~
   siteDraftDeps.getModelsFn = async () => ["openai/gpt-oss-120b", "google/gemini-3.8-flash", "~z-ai/glm-flash-latest"];
   siteDraftDeps.pinnedModels = [
     "~z-ai/glm-flash-latest",
-    "deepseek/deepseek-v4.1-flash",
-    "qwen/qwen3.8-flash",
+    "openai/gpt-4.1-nano",
+    "mistralai/mistral-small-2603",
   ];
   let calls = 0;
   siteDraftDeps.fetchFn = (async (url: any) => {
@@ -412,12 +412,8 @@ test("orderModelsForSiteDraft prioritizes fast non-reasoning flash models like ~
   const { baseUrl, close } = await startTestServer(mem);
   try {
     const healthRes = await fetch(`${baseUrl}/api/site-draft-health`);
-    const healthBody: any = await healthRes.json();
-    assert.equal(healthRes.status, 200);
-    assert.equal(healthBody.keyPresent, true);
-    assert.ok(!JSON.stringify(healthBody).includes("test-openrouter-key"));
+    assert.equal(healthRes.status, 404);
 
-    calls = 0;
     const draftRes = await fetch(`${baseUrl}/api/site-draft`, {
       method: "POST",
       headers: { "Content-Type": "application/json", "X-Forwarded-For": "203.0.113.99" },
@@ -476,7 +472,7 @@ test("orderModelsForSiteDraft prefers fast Flash/Chat models before reasoning mo
   const capturedPayloads: any[] = [];
   let attempt = 0;
 
-  siteDraftDeps.pinnedModels = ["~z-ai/glm-flash-latest", "deepseek/deepseek-v4.1-flash", "qwen/qwen3.8-flash"];
+  siteDraftDeps.pinnedModels = ["~z-ai/glm-flash-latest", "openai/gpt-4.1-nano", "mistralai/mistral-small-2603"];
   assert.ok(!PINNED_SITE_DRAFT_MODELS.some((m) => /gemini-3\.8-flash|gpt-oss-120b/i.test(m)));
   assert.equal(PINNED_SITE_DRAFT_MODELS[0], "~z-ai/glm-flash-latest");
 
@@ -504,7 +500,9 @@ test("orderModelsForSiteDraft prefers fast Flash/Chat models before reasoning mo
     assert.equal(body.source, "openrouter");
     assert.equal(capturedPayloads.length, 2);
     assert.equal(capturedPayloads[0].model, "~z-ai/glm-flash-latest");
-    assert.equal(capturedPayloads[1].model, "deepseek/deepseek-v4.1-flash");
+    assert.deepEqual(capturedPayloads[0].reasoning, { effort: "none" });
+    assert.equal(capturedPayloads[1].model, "openai/gpt-4.1-nano");
+    assert.equal(capturedPayloads[1].reasoning, undefined);
     assert.equal(capturedPayloads[0].provider?.data_collection, "deny");
     assert.equal(capturedPayloads[1].provider, undefined);
     assert.equal(capturedPayloads[1].messages.length, 2);
