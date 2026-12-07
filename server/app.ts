@@ -1,28 +1,51 @@
 import express, { type Express, type Request, type Response, type NextFunction } from "express";
 import { registerRoutes } from "./routes.js";
-import { isDatabaseConfigured, pingDatabase } from "./db.js";
+import { isDatabaseConfigured, pingDatabase, type DatabasePingResult } from "./db.js";
 import { storageMode } from "./storage.js";
 
-const HEALTH_CHECK_ENV_KEYS = [
+export const REQUIRED_HEALTH_ENV_KEYS = [
   "DATABASE_URL",
   "SESSION_SECRET",
+  "RESEND_API_KEY",
+  "ADMIN_EMAIL",
+  "OPENROUTER_API_KEY",
+  "RAZORPAY_KEY_ID",
+  "RAZORPAY_KEY_SECRET",
+  "VITE_RAZORPAY_KEY_ID",
+  "RAZORPAY_WEBHOOK_SECRET",
+  "TELEGRAM_BOT_TOKEN",
+  "TELEGRAM_CHAT_ID",
+] as const;
+
+export const HEALTH_CHECK_ENV_KEYS = [
+  ...REQUIRED_HEALTH_ENV_KEYS,
   "SUPABASE_URL",
   "SUPABASE_SERVICE_ROLE_KEY",
   "SUPABASE_KEY",
-  "RAZORPAY_KEY_ID",
-  "RAZORPAY_KEY_SECRET",
-  "RESEND_API_KEY",
-  "GEMINI_API_KEY",
   "ADMIN_PASSWORD_HASH",
-  "TELEGRAM_BOT_TOKEN",
 ] as const;
 
-function getHealthEnvFlags(): Record<(typeof HEALTH_CHECK_ENV_KEYS)[number], boolean> {
+export function getHealthEnvFlags(
+  envSource: Record<string, string | undefined> = process.env
+): Record<(typeof HEALTH_CHECK_ENV_KEYS)[number], boolean> {
   const flags = {} as Record<(typeof HEALTH_CHECK_ENV_KEYS)[number], boolean>;
   for (const key of HEALTH_CHECK_ENV_KEYS) {
-    flags[key] = Boolean(process.env[key]?.trim());
+    flags[key] = Boolean(envSource[key]?.trim());
   }
   return flags;
+}
+
+/**
+ * Evaluates boolean health flags (never secret values) and returns ok vs degraded status.
+ */
+export function evaluateHealthSnapshot(
+  dbPing: DatabasePingResult,
+  envSource: Record<string, string | undefined> = process.env
+) {
+  const env = getHealthEnvFlags(envSource);
+  const missing: string[] = REQUIRED_HEALTH_ENV_KEYS.filter((key) => !env[key]);
+  const status: "ok" | "degraded" = missing.length === 0 && dbPing.ok ? "ok" : "degraded";
+  return { status, missing, env };
 }
 
 const ALLOWED_EXACT_ORIGINS = new Set([
@@ -169,13 +192,15 @@ export async function createApp(): Promise<Express> {
   app.get("/api/health", async (_req, res) => {
     res.setHeader("Cache-Control", "no-store, max-age=0");
     const dbPing = await pingDatabase(2000);
-    return res.json({
-      status: "OK",
+    const snapshot = evaluateHealthSnapshot(dbPing);
+    return res.status(200).json({
+      status: snapshot.status,
+      missing: snapshot.missing,
       runtime: isVercel ? "vercel" : "node",
       environment: process.env.VERCEL_ENV || process.env.NODE_ENV || "development",
       storage: storageMode,
       db: dbPing.status,
-      env: getHealthEnvFlags(),
+      env: snapshot.env,
     });
   });
 

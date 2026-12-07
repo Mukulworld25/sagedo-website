@@ -18,6 +18,8 @@ const {
   extractOrderPhoneAndSummary,
 } = await import("./payment.js");
 const { default: vercelHandler } = await import("../api/index.js");
+const { evaluateHealthSnapshot, REQUIRED_HEALTH_ENV_KEYS } = await import("./app.js");
+const { emailDeps, sendAdminTelegramAlertWithResult, sendAdminTestEmail } = await import("./email.js");
 const { paymentDeps } = await import("./routes.js");
 const { storage: mem } = await import("./storage.js");
 
@@ -443,8 +445,135 @@ test("Payment create-order, verify, idempotency, failure isolation, webhook, and
     assert.ok("serviceName" in adminSummary.orders[0]);
     assert.ok("amountPaid" in adminSummary.orders[0]);
     assert.ok("createdAt" in adminSummary.orders[0]);
+
+    // 9. POST /api/admin/test-alerts auth (401 public, 403 customer, 200 admin) without writing to orders
+    const ordersBefore = (await mem.getAllOrders()).length;
+    const unauthAlerts = await fetch(`${baseUrl}/api/admin/test-alerts`, { method: "POST" });
+    assert.equal(unauthAlerts.status, 401);
+
+    const custAlerts = await fetch(`${baseUrl}/api/admin/test-alerts`, {
+      method: "POST",
+      headers: { Cookie: custCookie },
+    });
+    assert.equal(custAlerts.status, 403);
+
+    paymentDeps.sendAdminTelegramAlertWithResult = async (text: string) => {
+      assert.ok(text.includes("TEST ALERT"));
+      return { ok: true, status: 200, error: null };
+    };
+    paymentDeps.sendAdminTestEmail = async () => ({ ok: true, status: 200, error: null });
+
+    const adminAlertsRes = await fetch(`${baseUrl}/api/admin/test-alerts`, {
+      method: "POST",
+      headers: { Cookie: adminCookie },
+    });
+    const adminAlerts: any = await adminAlertsRes.json();
+    assert.equal(adminAlertsRes.status, 200);
+    assert.equal(adminAlerts.ok, true);
+    assert.equal(adminAlerts.telegram.ok, true);
+    assert.equal(adminAlerts.adminEmail.ok, true);
+    assert.equal((await mem.getAllOrders()).length, ordersBefore);
+
+    // 10. Live /api/health returns 200 with required boolean flags (no values) and degraded status on missing env
+    const healthRes = await fetch(`${baseUrl}/api/health`);
+    const healthBody: any = await healthRes.json();
+    assert.equal(healthRes.status, 200);
+    assert.equal(healthBody.status, "degraded");
+    assert.ok(Array.isArray(healthBody.missing) && healthBody.missing.length > 0);
+    for (const key of REQUIRED_HEALTH_ENV_KEYS) {
+      assert.equal(typeof healthBody.env[key], "boolean", `health.env.${key} must be boolean`);
+    }
+    assert.ok(!JSON.stringify(healthBody).includes("unit_test_razorpay_key_secret"));
   } finally {
     Object.assign(paymentDeps, originalDeps);
     await close();
+  }
+});
+
+test("evaluateHealthSnapshot and alert channels log errors without secrets and never throw", async () => {
+  const fullEnv: Record<string, string> = {};
+  for (const k of REQUIRED_HEALTH_ENV_KEYS) {
+    fullEnv[k] = `val_${k}`;
+  }
+  const okSnap = evaluateHealthSnapshot({ ok: true, status: "ok" }, fullEnv);
+  assert.equal(okSnap.status, "ok");
+  assert.deepEqual(okSnap.missing, []);
+
+  delete fullEnv.TELEGRAM_CHAT_ID;
+  delete fullEnv.RESEND_API_KEY;
+  const degradedSnap = evaluateHealthSnapshot({ ok: true, status: "ok" }, fullEnv);
+  assert.equal(degradedSnap.status, "degraded");
+  assert.deepEqual(degradedSnap.missing, ["RESEND_API_KEY", "TELEGRAM_CHAT_ID"]);
+
+  const origEmailDeps = { ...emailDeps };
+  const origTgToken = process.env.TELEGRAM_BOT_TOKEN;
+  const origTgChat = process.env.TELEGRAM_CHAT_ID;
+  const origResendKey = process.env.RESEND_API_KEY;
+  const origAdminEmail = process.env.ADMIN_EMAIL;
+  const capturedLogs: string[] = [];
+  const origErr = console.error;
+  const origWarn = console.warn;
+  console.error = (...args: any[]) => capturedLogs.push(args.map((a) => JSON.stringify(a)).join(" "));
+  console.warn = (...args: any[]) => capturedLogs.push(args.map((a) => JSON.stringify(a)).join(" "));
+
+  try {
+    // Missing Telegram env logs clearly without leaking secret values
+    delete process.env.TELEGRAM_BOT_TOKEN;
+    delete process.env.TELEGRAM_CHAT_ID;
+    const missingTg = await sendAdminTelegramAlertWithResult("[TEST ALERT]");
+    assert.equal(missingTg.ok, false);
+    assert.ok(missingTg.error?.includes("TELEGRAM_BOT_TOKEN"));
+
+    // Non-200 Telegram response logs status + sanitized description, redacting token/chatId
+    process.env.TELEGRAM_BOT_TOKEN = "999999:SecretTgTokenValue";
+    process.env.TELEGRAM_CHAT_ID = "-100999888777";
+    emailDeps.sendTelegramPost = async () => ({
+      status: 400,
+      body: JSON.stringify({
+        ok: false,
+        error_code: 400,
+        description: "Bad Request: chat -100999888777 not found via bot999999:SecretTgTokenValue",
+      }),
+    });
+    const failedTg = await sendAdminTelegramAlertWithResult("[TEST ALERT]");
+    assert.equal(failedTg.ok, false);
+    assert.equal(failedTg.status, 400);
+    assert.ok(!failedTg.error?.includes("SecretTgTokenValue"));
+    assert.ok(!failedTg.error?.includes("-100999888777"));
+
+    // Resend error logs status & message without exposing RESEND_API_KEY and returns result without throwing
+    process.env.RESEND_API_KEY = "re_SecretResendKeyValue";
+    process.env.ADMIN_EMAIL = "admin@sagedo.in";
+    emailDeps.getResendClient = () => ({
+      emails: {
+        send: async () => ({
+          data: null,
+          error: { statusCode: 422, name: "validation_error", message: "Invalid key re_SecretResendKeyValue" },
+        }),
+      },
+    });
+    const failedEmail = await sendAdminTestEmail();
+    assert.equal(failedEmail.ok, false);
+    assert.equal(failedEmail.status, 422);
+    assert.ok(!failedEmail.error?.includes("re_SecretResendKeyValue"));
+
+    const logDump = capturedLogs.join("\n");
+    assert.ok(!logDump.includes("SecretTgTokenValue"));
+    assert.ok(!logDump.includes("-100999888777"));
+    assert.ok(!logDump.includes("re_SecretResendKeyValue"));
+    assert.ok(logDump.includes("400"));
+    assert.ok(logDump.includes("422"));
+  } finally {
+    console.error = origErr;
+    console.warn = origWarn;
+    Object.assign(emailDeps, origEmailDeps);
+    if (origTgToken === undefined) delete process.env.TELEGRAM_BOT_TOKEN;
+    else process.env.TELEGRAM_BOT_TOKEN = origTgToken;
+    if (origTgChat === undefined) delete process.env.TELEGRAM_CHAT_ID;
+    else process.env.TELEGRAM_CHAT_ID = origTgChat;
+    if (origResendKey === undefined) delete process.env.RESEND_API_KEY;
+    else process.env.RESEND_API_KEY = origResendKey;
+    if (origAdminEmail === undefined) delete process.env.ADMIN_EMAIL;
+    else process.env.ADMIN_EMAIL = origAdminEmail;
   }
 });

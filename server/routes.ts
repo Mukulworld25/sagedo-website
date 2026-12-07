@@ -14,7 +14,20 @@ import {
   formatRazorpayError,
 } from "./payment.js";
 import { CONTACT } from "../shared/contact.js";
-import { sendOrderConfirmationEmail, sendPaymentSuccessEmail, sendOrderDeliveredEmail, sendAccountDeletionEmail, sendContactEmail, sendWelcomeEmail, sendPasswordResetEmail, sendAdminTelegramAlert, notifyAdmins, escapeHtml } from "./email.js";
+import {
+  sendOrderConfirmationEmail,
+  sendPaymentSuccessEmail,
+  sendOrderDeliveredEmail,
+  sendAccountDeletionEmail,
+  sendContactEmail,
+  sendWelcomeEmail,
+  sendPasswordResetEmail,
+  sendAdminTelegramAlert,
+  sendAdminTelegramAlertWithResult,
+  sendAdminTestEmail,
+  notifyAdmins,
+  escapeHtml,
+} from "./email.js";
 import { registerWallOfFameRoutes } from "./wall-of-fame.js";
 import { registerSiteDraftRoutes } from "./site-draft.js";
 import { registerFunnelRoutes, trackFunnelEventServer } from "./funnel.js";
@@ -32,7 +45,7 @@ export const freeDemoNotificationDeps = {
   sendAdminTelegramAlert,
   fetchFn: fetch,
   waitUntilFn: waitUntil,
-  timeoutMs: 3000,
+  timeoutMs: 8000,
 };
 
 export const paymentDeps = {
@@ -43,8 +56,10 @@ export const paymentDeps = {
   sendOrderConfirmationEmail,
   sendContactEmail,
   sendAdminTelegramAlert,
+  sendAdminTelegramAlertWithResult,
+  sendAdminTestEmail,
   waitUntilFn: waitUntil,
-  timeoutMs: 4000,
+  timeoutMs: 8000,
 };
 
 function scheduleBackgroundWork(promise: Promise<unknown>): void {
@@ -1563,6 +1578,35 @@ export async function registerRoutes(app: Express): Promise<void> {
 
 
   // Admin routes (protected with admin role check)
+  app.post('/api/admin/test-alerts', isAuthenticated, isAdmin, async (_req, res) => {
+    try {
+      const testMessage = `[TEST ALERT] SAGEDO alert self-test at ${new Date().toISOString()}. No order created.`;
+      const [tgSettled, emailSettled] = await Promise.allSettled([
+        paymentDeps.sendAdminTelegramAlertWithResult(testMessage),
+        paymentDeps.sendAdminTestEmail(),
+      ]);
+
+      const telegram =
+        tgSettled.status === 'fulfilled'
+          ? tgSettled.value
+          : { ok: false, status: null, error: tgSettled.reason?.message || 'Telegram error' };
+
+      const adminEmail =
+        emailSettled.status === 'fulfilled'
+          ? emailSettled.value
+          : { ok: false, status: null, error: emailSettled.reason?.message || 'Email error' };
+
+      res.status(200).json({
+        ok: Boolean(telegram.ok && adminEmail.ok),
+        telegram,
+        adminEmail,
+      });
+    } catch (error: any) {
+      console.error('Error running admin alert self-test:', error);
+      res.status(500).json({ message: 'Failed to execute alert self-test' });
+    }
+  });
+
   app.get('/api/admin/orders-summary', isAuthenticated, isAdmin, async (_req, res) => {
     try {
       const rows = await paymentDeps.storage.getRecentOrdersSummary(20);
