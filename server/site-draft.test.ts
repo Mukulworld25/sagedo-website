@@ -197,13 +197,45 @@ test("POST /api/site-draft validates input before consuming rate limit and gener
     assert.equal(capturedBodies[0].max_tokens, 700);
     assert.equal(capturedBodies[0].provider.data_collection, "deny");
 
-    // 4th draft within 1 hour from same IP triggers HTTP 429 rate limit
-    const d4Res = await fetch(`${baseUrl}/api/site-draft`, {
+    // Drafts 4-6 within the same hour still succeed (6/hr limit)
+    for (let k = 4; k <= 6; k++) {
+      const okRes = await fetch(`${baseUrl}/api/site-draft`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-Forwarded-For": "203.0.113.10" },
+        body: JSON.stringify({ description: `Bakery and cafe #${k} in Mohali Phase 3` }),
+      });
+      assert.equal(okRes.status, 201);
+    }
+
+    // 7th draft within 1 hour from same IP triggers HTTP 429 hourly rate limit
+    const d7Res = await fetch(`${baseUrl}/api/site-draft`, {
       method: "POST",
       headers: { "Content-Type": "application/json", "X-Forwarded-For": "203.0.113.10" },
-      body: JSON.stringify({ description: "Bakery and cake shop in Mohali Phase 3" }),
+      body: JSON.stringify({ description: "Bakery and cake shop #7 in Mohali Phase 3" }),
     });
-    assert.equal(d4Res.status, 429);
+    assert.equal(d7Res.status, 429);
+
+    // 20/day limit enforced even across different hours inside a 24h window
+    const dailyIp = "203.0.113.77";
+    const dailyIpHash = (await import("crypto")).createHash("sha256").update(dailyIp).digest("hex");
+    for (let i = 0; i < 20; i++) {
+      const rec = await mem.createSiteDraft({
+        id: `daily_${i}_${Date.now()}`,
+        specJson: d1.spec,
+        prompt: "Daily quota seed prompt",
+        city: "Mohali",
+        ipHash: dailyIpHash,
+        expiresAt: new Date(Date.now() + 86400000),
+      });
+      // Spread older than 1 hour ago so hourly count is 0 while 24h daily count is 20
+      rec.createdAt = new Date(Date.now() - 2 * 60 * 60 * 1000);
+    }
+    const dayBlockedRes = await fetch(`${baseUrl}/api/site-draft`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-Forwarded-For": dailyIp },
+      body: JSON.stringify({ description: "Architecture studio in Chandigarh Sector 9" }),
+    });
+    assert.equal(dayBlockedRes.status, 429);
 
     // Listing endpoint must not exist
     const listRes = await fetch(`${baseUrl}/api/site-draft`);

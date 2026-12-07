@@ -150,9 +150,77 @@ export function verifyPaymentSignature(
     .digest('hex');
 
   const expectedBuf = Buffer.from(generatedSignature, 'utf8');
-  const providedBuf = Buffer.from(razorpaySignature.trim(), 'utf8');
+  const providedBuf = Buffer.from(razorpaySignature.trim().toLowerCase(), 'utf8');
   if (expectedBuf.length !== providedBuf.length) {
     return false;
   }
   return crypto.timingSafeEqual(expectedBuf, providedBuf);
+}
+
+/**
+ * Verifies a Razorpay webhook X-Razorpay-Signature header against raw request bytes.
+ */
+export function verifyWebhookSignature(
+  rawBody: Buffer | string,
+  razorpaySignature: string,
+  webhookSecretOverride?: string
+): boolean {
+  const webhookSecret = (webhookSecretOverride ?? process.env.RAZORPAY_WEBHOOK_SECRET ?? '').trim();
+  const sig = (razorpaySignature || '').trim().toLowerCase();
+  if (!webhookSecret || !sig) {
+    return false;
+  }
+  if (Buffer.isBuffer(rawBody) ? rawBody.length === 0 : !rawBody || !rawBody.trim()) {
+    return false;
+  }
+
+  const generatedSignature = crypto
+    .createHmac('sha256', webhookSecret)
+    .update(rawBody)
+    .digest('hex');
+
+  const expectedBuf = Buffer.from(generatedSignature, 'utf8');
+  const providedBuf = Buffer.from(sig, 'utf8');
+  if (expectedBuf.length !== providedBuf.length) {
+    return false;
+  }
+  return crypto.timingSafeEqual(expectedBuf, providedBuf);
+}
+
+/**
+ * Extracts customer phone and a bounded plain-text requirements summary for admin alerts.
+ */
+export function extractOrderPhoneAndSummary(
+  requirements?: string | null,
+  fallbackMobile?: string | null
+): { phone: string; requirementsSummary: string } {
+  const cleanReq = String(requirements || '').replace(/\r\n/g, '\n').trim();
+  let phone = String(fallbackMobile || '').trim();
+
+  if (!phone && cleanReq) {
+    const whatsappMatch = cleanReq.match(/WhatsApp\s*\(([^)]+)\)/i);
+    if (whatsappMatch?.[1]) {
+      phone = whatsappMatch[1].trim();
+    } else {
+      const mobileMatch = cleanReq.match(/(?:\+91[\s-]?)?[6-9]\d{9}\b/);
+      if (mobileMatch?.[0]) {
+        phone = mobileMatch[0].trim();
+      }
+    }
+  }
+
+  const stripped = cleanReq
+    .replace(/---\s*DELIVERY PREFERENCE:[\s\S]*?---/gi, ' ')
+    .replace(/---\s*PAYMENT PLAN[\s\S]*?---/gi, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+  const requirementsSummary = stripped
+    ? stripped.slice(0, 240) + (stripped.length > 240 ? '...' : '')
+    : 'None provided';
+
+  return {
+    phone: phone || 'Not provided',
+    requirementsSummary,
+  };
 }

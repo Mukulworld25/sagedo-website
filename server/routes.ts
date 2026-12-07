@@ -3,7 +3,16 @@ import crypto from "crypto";
 import { waitUntil } from "@vercel/functions";
 import { storage } from "./storage.js";
 import { setupAuth, registerCustomer, loginUser, isAuthenticated, isAdmin, generate2FASecret, generate2FAQRCode, verify2FAToken } from "./auth.js";
-import { createPaymentOrder, verifyPaymentSignature, getPublicRazorpayKeyId, getRazorpayKeyMode, isRazorpayProductionEnv, formatRazorpayError } from "./payment.js";
+import {
+  createPaymentOrder,
+  verifyPaymentSignature,
+  verifyWebhookSignature,
+  extractOrderPhoneAndSummary,
+  getPublicRazorpayKeyId,
+  getRazorpayKeyMode,
+  isRazorpayProductionEnv,
+  formatRazorpayError,
+} from "./payment.js";
 import { CONTACT } from "../shared/contact.js";
 import { sendOrderConfirmationEmail, sendPaymentSuccessEmail, sendOrderDeliveredEmail, sendAccountDeletionEmail, sendContactEmail, sendWelcomeEmail, sendPasswordResetEmail, sendAdminTelegramAlert, notifyAdmins, escapeHtml } from "./email.js";
 import { registerWallOfFameRoutes } from "./wall-of-fame.js";
@@ -25,6 +34,144 @@ export const freeDemoNotificationDeps = {
   waitUntilFn: waitUntil,
   timeoutMs: 3000,
 };
+
+export const paymentDeps = {
+  storage,
+  createPaymentOrder,
+  verifyPaymentSignature,
+  verifyWebhookSignature,
+  sendOrderConfirmationEmail,
+  sendContactEmail,
+  sendAdminTelegramAlert,
+  waitUntilFn: waitUntil,
+  timeoutMs: 4000,
+};
+
+function scheduleBackgroundWork(promise: Promise<unknown>): void {
+  try {
+    paymentDeps.waitUntilFn(promise);
+  } catch {
+    void promise;
+  }
+}
+
+async function triggerPaidOrderFulfilment(order: any, paymentId: string): Promise<void> {
+  const user = order.userId
+    ? await paymentDeps.storage.getUser(order.userId).catch(() => undefined)
+    : undefined;
+  const { phone, requirementsSummary } = extractOrderPhoneAndSummary(
+    order.requirements,
+    user?.mobileNumber
+  );
+  const shortId = String(order.id || '').slice(0, 8);
+  const customerName = String(order.customerName || user?.name || 'Customer').trim() || 'Customer';
+  const amountRupees = Number(order.amountPaid ?? 0);
+  const orderDate = (order.createdAt ? new Date(order.createdAt) : new Date()).toLocaleDateString('en-IN');
+
+  const adminSubject = `Paid Order Confirmed #${shortId} - ${order.serviceName} - INR ${amountRupees}`;
+  const adminBody = [
+    `Order ID: ${order.id}`,
+    `Package: ${order.serviceName}`,
+    `Amount: INR ${amountRupees}`,
+    `Payment ID: ${paymentId}`,
+    `Customer: ${customerName}`,
+    `Email: ${order.customerEmail}`,
+    `Phone: ${phone}`,
+    `Requirements: ${requirementsSummary}`,
+    `Date: ${orderDate}`,
+  ].join('\n');
+
+  const stepTimeout = paymentDeps.timeoutMs;
+  const work = Promise.allSettled([
+    runBoundedStep(
+      order.id,
+      'paid_telegram',
+      () => paymentDeps.sendAdminTelegramAlert(`NEW PAID ORDER #${shortId}\n${adminBody}`),
+      stepTimeout
+    ),
+    runBoundedStep(
+      order.id,
+      'paid_admin_email',
+      () => paymentDeps.sendContactEmail(customerName, order.customerEmail, adminSubject, adminBody),
+      stepTimeout
+    ),
+    runBoundedStep(
+      order.id,
+      'paid_customer_email',
+      () =>
+        paymentDeps.sendOrderConfirmationEmail({
+          customerName,
+          customerEmail: order.customerEmail,
+          orderId: order.id,
+          serviceName: order.serviceName,
+          amount: amountRupees,
+          orderDate,
+          isFree: false,
+          paymentId,
+          phone,
+          requirementsSummary,
+          skipAdminEmail: true,
+        }),
+      stepTimeout
+    ),
+  ]);
+
+  scheduleBackgroundWork(work);
+}
+
+async function triggerPaymentIssueAdminAlert(
+  order: any,
+  issueStatus: 'failed' | 'abandoned',
+  paymentId?: string | null,
+  reason?: string | null
+): Promise<void> {
+  const user = order.userId
+    ? await paymentDeps.storage.getUser(order.userId).catch(() => undefined)
+    : undefined;
+  const { phone, requirementsSummary } = extractOrderPhoneAndSummary(
+    order.requirements,
+    user?.mobileNumber
+  );
+  const shortId = String(order.id || '').slice(0, 8);
+  const customerName = String(order.customerName || user?.name || 'Customer').trim() || 'Customer';
+  const amountRupees = Number(order.amountPaid ?? 0);
+  const statusLabel = issueStatus === 'failed' ? 'Payment Failed' : 'Checkout Abandoned';
+  const safeReason = reason ? String(reason).replace(/\s+/g, ' ').trim().slice(0, 120) : '';
+
+  const adminSubject = `${statusLabel} #${shortId} - ${order.serviceName} - INR ${amountRupees}`;
+  const adminBody = [
+    `Order ID: ${order.id}`,
+    `Status: ${issueStatus}`,
+    `Package: ${order.serviceName}`,
+    `Amount: INR ${amountRupees}`,
+    paymentId ? `Payment ID: ${paymentId}` : null,
+    safeReason ? `Reason: ${safeReason}` : null,
+    `Customer: ${customerName}`,
+    `Email: ${order.customerEmail}`,
+    `Phone: ${phone}`,
+    `Requirements: ${requirementsSummary}`,
+  ]
+    .filter(Boolean)
+    .join('\n');
+
+  const stepTimeout = paymentDeps.timeoutMs;
+  const work = Promise.allSettled([
+    runBoundedStep(
+      order.id,
+      `issue_telegram_${issueStatus}`,
+      () => paymentDeps.sendAdminTelegramAlert(`${statusLabel.toUpperCase()} #${shortId}\n${adminBody}`),
+      stepTimeout
+    ),
+    runBoundedStep(
+      order.id,
+      `issue_admin_email_${issueStatus}`,
+      () => paymentDeps.sendContactEmail(customerName, order.customerEmail, adminSubject, adminBody),
+      stepTimeout
+    ),
+  ]);
+
+  scheduleBackgroundWork(work);
+}
 
 async function runBoundedStep(
   requestId: string,
@@ -733,7 +880,7 @@ export async function registerRoutes(app: Express): Promise<void> {
         return res.status(400).json({ message: 'orderId is required' });
       }
 
-      const order = await storage.getOrderById(resolvedOrderId);
+      const order = await paymentDeps.storage.getOrderById(resolvedOrderId);
       if (!order) {
         return res.status(404).json({ message: 'Order not found' });
       }
@@ -762,8 +909,18 @@ export async function registerRoutes(app: Express): Promise<void> {
         });
       }
 
-      const razorpayOrder = await createPaymentOrder(authoritativeRupees, order.id);
+      const razorpayOrder = await paymentDeps.createPaymentOrder(authoritativeRupees, order.id);
       const publicKeyId = getPublicRazorpayKeyId();
+
+      // Bind Razorpay order ID to internal order ID so verify and webhooks cannot substitute orders
+      await paymentDeps.storage.createOrderActivity({
+        orderId: order.id,
+        type: 'payment_initiated',
+        title: `Checkout Started (${razorpayOrder.id})`,
+        message: razorpayOrder.id,
+        createdBy: 'system',
+      }).catch((err) => console.error('Order initiated activity log failed:', err));
+
       trackFunnelEventServer({
         eventName: 'checkout_opened',
         page: '/orders',
@@ -794,7 +951,7 @@ export async function registerRoutes(app: Express): Promise<void> {
     }
   });
 
-  // Payment verification route (verifies HMAC SHA-256 signature, marks order paid, triggers emails)
+  // Payment verification route (verifies HMAC SHA-256 signature + order ownership, atomic idempotent fulfilment)
   app.post('/api/payment/verify', async (req: any, res) => {
     try {
       const razorpayOrderId = (req.body.razorpayOrderId || req.body.razorpay_order_id || '').toString().trim();
@@ -806,71 +963,58 @@ export async function registerRoutes(app: Express): Promise<void> {
         return res.status(400).json({ success: false, message: 'Missing payment verification fields' });
       }
 
-      const order = await storage.getOrderById(resolvedOrderId);
+      const order = await paymentDeps.storage.getOrderById(resolvedOrderId);
       if (!order) {
         return res.status(404).json({ success: false, message: 'Order not found' });
       }
 
-      if (order.paymentStatus === 'paid') {
-        return res.json({
-          success: true,
-          verified: true,
-          idempotent: true,
-          order,
-          message: 'Payment already verified',
-        });
+      const linkedByRpId = await paymentDeps.storage.findOrderByRazorpayOrderId(razorpayOrderId);
+      if (linkedByRpId && linkedByRpId.id !== order.id) {
+        return res.status(400).json({ success: false, verified: false, message: 'Razorpay order ID belongs to another order' });
       }
 
-      const isValid = verifyPaymentSignature(razorpayOrderId, razorpayPaymentId, razorpaySignature);
+      const existingActivities = await paymentDeps.storage.getOrderActivities(order.id).catch(() => []);
+      const initiatedIds = existingActivities
+        .filter((a) => a.type === 'payment_initiated' && a.message)
+        .map((a) => String(a.message).trim());
+      if (initiatedIds.length > 0 && !initiatedIds.includes(razorpayOrderId)) {
+        return res.status(400).json({ success: false, verified: false, message: 'Razorpay order ID does not match order session' });
+      }
+
+      const isValid = paymentDeps.verifyPaymentSignature(razorpayOrderId, razorpayPaymentId, razorpaySignature);
       if (!isValid) {
         return res.status(400).json({ success: false, verified: false, message: 'Invalid payment signature' });
       }
 
-      const updatedOrder = await storage.markOrderPaid(order.id, razorpayPaymentId);
+      const { order: updatedOrder, transitioned } = await paymentDeps.storage.markOrderPaidIdempotent(
+        order.id,
+        razorpayPaymentId
+      );
 
-      await storage.createOrderActivity({
+      if (!transitioned) {
+        return res.json({
+          success: true,
+          verified: true,
+          idempotent: true,
+          order: updatedOrder,
+          message: 'Payment already verified',
+        });
+      }
+
+      await paymentDeps.storage.createOrderActivity({
         orderId: order.id,
         type: 'payment_verified',
         title: 'Payment Confirmed via Razorpay',
-        message: `Razorpay payment ${razorpayPaymentId} verified for ₹${order.amountPaid || 0}.`,
+        message: `Razorpay payment ${razorpayPaymentId} verified for INR ${order.amountPaid || 0}.`,
         createdBy: 'system',
       }).catch(err => console.error('Order activity log failed:', err));
 
-      const orderDate = (updatedOrder.createdAt ? new Date(updatedOrder.createdAt) : new Date()).toLocaleDateString('en-IN');
-      const emailTasks = [
-        sendOrderConfirmationEmail({
-          customerName: updatedOrder.customerName || 'Customer',
-          customerEmail: updatedOrder.customerEmail,
-          orderId: updatedOrder.id,
-          serviceName: updatedOrder.serviceName,
-          amount: updatedOrder.amountPaid || 0,
-          orderDate,
-          isFree: false,
-          paymentId: razorpayPaymentId,
-        }),
-        sendPaymentSuccessEmail({
-          customerName: updatedOrder.customerName || 'Customer',
-          customerEmail: updatedOrder.customerEmail,
-          orderId: updatedOrder.id,
-          serviceName: updatedOrder.serviceName,
-          amount: updatedOrder.amountPaid || 0,
-          orderDate,
-          paymentMethod: 'Razorpay',
-          paymentId: razorpayPaymentId,
-        }),
-      ];
-
-      await Promise.allSettled(emailTasks).then((results) => {
-        for (const result of results) {
-          if (result.status === 'rejected') {
-            console.error('Post-payment confirmation email failed (non-blocking):', result.reason);
-          }
-        }
-      });
+      await triggerPaidOrderFulfilment(updatedOrder, razorpayPaymentId);
 
       res.json({
         success: true,
         verified: true,
+        idempotent: false,
         order: updatedOrder,
         emailTriggered: true,
         message: 'Payment verified successfully',
@@ -878,6 +1022,210 @@ export async function registerRoutes(app: Express): Promise<void> {
     } catch (error: any) {
       console.error('Payment verification error:', error);
       res.status(500).json({ success: false, message: error?.message || 'Payment verification failed' });
+    }
+  });
+
+  // Record failed or abandoned checkout cleanly and alert admin once (zero customer email spam)
+  app.post('/api/payment/failed', async (req: any, res) => {
+    try {
+      const resolvedOrderId = (req.body.orderId || req.body.order_id || '').toString().trim();
+      const paymentId = (req.body.paymentId || req.body.payment_id || '').toString().trim() || null;
+      const reason = (req.body.reason || req.body.description || '').toString().trim() || null;
+
+      if (!resolvedOrderId) {
+        return res.status(400).json({ message: 'orderId is required' });
+      }
+
+      const order = await paymentDeps.storage.getOrderById(resolvedOrderId);
+      if (!order) {
+        return res.status(404).json({ message: 'Order not found' });
+      }
+
+      const { order: updatedOrder, transitioned } = await paymentDeps.storage.recordOrderPaymentIssueIdempotent(
+        order.id,
+        'failed',
+        paymentId
+      );
+
+      if (transitioned) {
+        await paymentDeps.storage.createOrderActivity({
+          orderId: order.id,
+          type: 'payment_failed',
+          title: 'Payment Failed',
+          message: reason || 'Checkout payment failed.',
+          createdBy: 'system',
+        }).catch(err => console.error('Order failed activity log error:', err));
+
+        await triggerPaymentIssueAdminAlert(updatedOrder, 'failed', paymentId, reason);
+      }
+
+      return res.status(200).json({
+        recorded: true,
+        status: updatedOrder.paymentStatus,
+        alerted: transitioned,
+      });
+    } catch (error: any) {
+      console.error('Error recording payment failure:', error);
+      return res.status(500).json({ message: 'Failed to record payment status' });
+    }
+  });
+
+  app.post('/api/payment/abandoned', async (req: any, res) => {
+    try {
+      const resolvedOrderId = (req.body.orderId || req.body.order_id || '').toString().trim();
+      if (!resolvedOrderId) {
+        return res.status(400).json({ message: 'orderId is required' });
+      }
+
+      const order = await paymentDeps.storage.getOrderById(resolvedOrderId);
+      if (!order) {
+        return res.status(404).json({ message: 'Order not found' });
+      }
+
+      const { order: updatedOrder, transitioned } = await paymentDeps.storage.recordOrderPaymentIssueIdempotent(
+        order.id,
+        'abandoned'
+      );
+
+      if (transitioned) {
+        await paymentDeps.storage.createOrderActivity({
+          orderId: order.id,
+          type: 'checkout_abandoned',
+          title: 'Checkout Closed Before Payment',
+          message: 'Customer dismissed Razorpay modal before completing payment.',
+          createdBy: 'system',
+        }).catch(err => console.error('Order abandoned activity log error:', err));
+
+        await triggerPaymentIssueAdminAlert(updatedOrder, 'abandoned');
+      }
+
+      return res.status(200).json({
+        recorded: true,
+        status: updatedOrder.paymentStatus,
+        alerted: transitioned,
+      });
+    } catch (error: any) {
+      console.error('Error recording abandoned checkout:', error);
+      return res.status(500).json({ message: 'Failed to record checkout dismissal' });
+    }
+  });
+
+  // Razorpay server-to-server webhook (verifies X-Razorpay-Signature via RAZORPAY_WEBHOOK_SECRET)
+  app.post('/api/payment/webhook', async (req: any, res) => {
+    try {
+      const signature = String(req.headers['x-razorpay-signature'] || '').trim();
+      if (!signature) {
+        return res.status(401).json({ message: 'Missing Razorpay webhook signature' });
+      }
+
+      const rawBody: Buffer | string = Buffer.isBuffer(req.rawBody)
+        ? req.rawBody
+        : typeof req.rawBody === 'string'
+        ? req.rawBody
+        : Buffer.isBuffer(req.body)
+        ? req.body
+        : typeof req.body === 'string'
+        ? req.body
+        : JSON.stringify(req.body || {});
+
+      if (!paymentDeps.verifyWebhookSignature(rawBody, signature)) {
+        return res.status(401).json({ message: 'Invalid webhook signature' });
+      }
+
+      let eventPayload: any = req.body;
+      if (!eventPayload || typeof eventPayload !== 'object' || Buffer.isBuffer(eventPayload)) {
+        try {
+          eventPayload = JSON.parse(Buffer.isBuffer(rawBody) ? rawBody.toString('utf8') : rawBody);
+        } catch {
+          return res.status(400).json({ message: 'Invalid webhook JSON payload' });
+        }
+      }
+
+      const eventName = String(eventPayload?.event || '').trim();
+      const paymentEntity = eventPayload?.payload?.payment?.entity || {};
+      const orderEntity = eventPayload?.payload?.order?.entity || {};
+      const rpPaymentId = String(paymentEntity?.id || '').trim();
+      const rpOrderId = String(paymentEntity?.order_id || orderEntity?.id || '').trim();
+      const notedOrderId = String(paymentEntity?.notes?.orderId || orderEntity?.notes?.orderId || '').trim();
+
+      let order = notedOrderId ? await paymentDeps.storage.getOrderById(notedOrderId) : undefined;
+      if (!order && rpOrderId) {
+        order = await paymentDeps.storage.findOrderByRazorpayOrderId(rpOrderId);
+      }
+
+      if (!order) {
+        return res.status(200).json({ received: true, ignored: 'order_not_found' });
+      }
+
+      if (eventName === 'payment.captured' || eventName === 'order.paid') {
+        const expectedPaise = Math.round(Number(order.amountPaid ?? 0) * 100);
+        const actualPaise = Number(paymentEntity?.amount ?? orderEntity?.amount ?? 0);
+        if (expectedPaise > 0 && actualPaise > 0 && actualPaise < expectedPaise) {
+          console.warn(`Webhook underpayment rejected for order ${order.id}: got ${actualPaise}, expected ${expectedPaise}`);
+          return res.status(400).json({ message: 'Captured payment amount is below order total' });
+        }
+
+        const effectivePaymentId = rpPaymentId || rpOrderId || 'webhook_captured';
+        const { order: updatedOrder, transitioned } = await paymentDeps.storage.markOrderPaidIdempotent(
+          order.id,
+          effectivePaymentId
+        );
+
+        if (transitioned) {
+          await paymentDeps.storage.createOrderActivity({
+            orderId: order.id,
+            type: 'payment_verified',
+            title: 'Payment Confirmed via Razorpay Webhook',
+            message: `Webhook ${eventName} (${effectivePaymentId}) verified for INR ${order.amountPaid || 0}.`,
+            createdBy: 'system',
+          }).catch(err => console.error('Webhook order activity failed:', err));
+
+          await triggerPaidOrderFulfilment(updatedOrder, effectivePaymentId);
+        }
+
+        return res.status(200).json({
+          received: true,
+          status: 'paid',
+          idempotent: !transitioned,
+          orderId: updatedOrder.id,
+        });
+      }
+
+      if (eventName === 'payment.failed') {
+        const failReason = String(
+          paymentEntity?.error_description || paymentEntity?.error_reason || 'Razorpay payment.failed webhook'
+        ).trim();
+
+        const { order: updatedOrder, transitioned } = await paymentDeps.storage.recordOrderPaymentIssueIdempotent(
+          order.id,
+          'failed',
+          rpPaymentId || null
+        );
+
+        if (transitioned) {
+          await paymentDeps.storage.createOrderActivity({
+            orderId: order.id,
+            type: 'payment_failed',
+            title: 'Payment Failed via Webhook',
+            message: failReason,
+            createdBy: 'system',
+          }).catch(err => console.error('Webhook failed activity error:', err));
+
+          await triggerPaymentIssueAdminAlert(updatedOrder, 'failed', rpPaymentId || null, failReason);
+        }
+
+        return res.status(200).json({
+          received: true,
+          status: updatedOrder.paymentStatus,
+          idempotent: !transitioned,
+          orderId: updatedOrder.id,
+        });
+      }
+
+      return res.status(200).json({ received: true, ignored: eventName || 'unknown' });
+    } catch (error: any) {
+      console.error('Razorpay webhook error:', error);
+      return res.status(500).json({ message: 'Webhook processing failed' });
     }
   });
 
@@ -1215,6 +1563,16 @@ export async function registerRoutes(app: Express): Promise<void> {
 
 
   // Admin routes (protected with admin role check)
+  app.get('/api/admin/orders-summary', isAuthenticated, isAdmin, async (_req, res) => {
+    try {
+      const rows = await paymentDeps.storage.getRecentOrdersSummary(20);
+      res.json({ orders: rows, count: rows.length });
+    } catch (error) {
+      console.error("Error fetching admin orders summary:", error);
+      res.status(500).json({ message: "Failed to fetch orders summary" });
+    }
+  });
+
   app.get('/api/admin/orders', isAuthenticated, isAdmin, async (req, res) => {
     try {
       const orders = await storage.getAllOrdersWithDetails();
