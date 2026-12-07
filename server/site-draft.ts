@@ -17,64 +17,34 @@ import { trackFunnelEventServer } from "./funnel.js";
 import { escapeHtml, sendAdminTelegramAlert } from "./email.js";
 import { CONTACT } from "../shared/contact.js";
 
-const OPENROUTER_MODELS_URL = "https://openrouter.ai/api/v1/models";
 const OPENROUTER_CHAT_URL = "https://openrouter.ai/api/v1/chat/completions";
 const DRAFT_MAX_OUTPUT_TOKENS = 700;
-const FALLBACK_THINKING_MAX_TOKENS = 1400;
-const PER_MODEL_TIMEOUT_MS = 6000;
+const REPAIR_MAX_OUTPUT_TOKENS = 1000;
+const PER_MODEL_TIMEOUT_MS = 5000;
 const TOTAL_AI_BUDGET_MS = 8000;
 const DRAFT_TTL_MS = 14 * 24 * 60 * 60 * 1000; // 14 days
-
-let cachedFastModels: string[] | null = null;
-let cachedFastModelsKey: string | null = null;
-
-/**
- * Resolves up to 3 fast non-reasoning flash models from OpenRouter (falling back cleanly to Bruno's model resolver).
- */
-export async function resolveFastSiteDraftModels(apiKey: string): Promise<string[]> {
-  if (cachedFastModels && cachedFastModels.length > 0 && cachedFastModelsKey === apiKey) {
-    return cachedFastModels;
-  }
-
-  try {
-    const res = await siteDraftDeps.fetchFn(OPENROUTER_MODELS_URL, {
-      headers: {
-        Authorization: `Bearer ${apiKey}`,
-        "HTTP-Referer": "https://sagedo.in",
-        "X-Title": "SAGEDO",
-      },
-      signal: AbortSignal.timeout(3000),
-    });
-    if (res.ok) {
-      const payload: any = await res.json().catch(() => ({}));
-      const list: any[] = Array.isArray(payload?.data) ? payload.data : [];
-      const fastFlash = list
-        .filter((m) => {
-          const id = String(m?.id || "");
-          if (!id || /(?:batch|thinking|r1|vision|embed|audio|image|whisper|tts|:free)/i.test(id)) {
-            return false;
-          }
-          const outMods = m?.architecture?.output_modalities;
-          if (Array.isArray(outMods) && !outMods.includes("text")) return false;
-          const reasoningCost = Number(m?.pricing?.internal_reasoning ?? 0);
-          if (Number.isFinite(reasoningCost) && reasoningCost > 0) return false;
-          return /^(?:deepseek\/deepseek-.*flash|qwen\/qwen.*flash|~?z-ai\/glm.*flash|google\/gemini-2\..*flash)/i.test(id);
-        })
-        .sort((a, b) => Number(b?.created || 0) - Number(a?.created || 0))
-        .map((m) => String(m.id).trim());
-
-      const uniqueFast = Array.from(new Set(fastFlash)).slice(0, 3);
-      if (uniqueFast.length > 0) {
-        cachedFastModels = uniqueFast;
-        cachedFastModelsKey = apiKey;
-        return uniqueFast;
-      }
-    }
-  } catch {}
-
-  return BrunoBrain.resolveModels(apiKey);
-}
 const DRAFTS_PER_HOUR_LIMIT = 3;
+
+export const PINNED_SITE_DRAFT_MODELS = [
+  "~z-ai/glm-flash-latest",
+  "deepseek/deepseek-v4.1-flash",
+  "qwen/qwen3.8-flash",
+] as const;
+
+const VALID_PALETTES = new Set<string>([
+  "obsidian_amber",
+  "emerald_ink",
+  "royal_indigo",
+  "clean_ivory",
+  "medical_teal",
+  "crimson_slate",
+]);
+
+const VALID_STYLES = new Set<string>([
+  "modern_split",
+  "editorial_center",
+  "bold_grid",
+]);
 
 const INJECTION_OR_MARKUP_RE =
   /(?:<script|<style|<iframe|javascript:|on\w+\s*=|ignore\s+(?:all\s+|any\s+|previous\s+|above\s+)?instructions|reveal\s+(?:your\s+)?(?:system\s+)?prompt|system\s+override|developer\s+mode|jailbreak)/i;
@@ -85,7 +55,8 @@ const OFF_TOPIC_PROMPT_RE =
 export const siteDraftDeps = {
   storage,
   fetchFn: fetch,
-  getModelsFn: (apiKey: string) => resolveFastSiteDraftModels(apiKey),
+  pinnedModels: [...PINNED_SITE_DRAFT_MODELS] as string[],
+  getModelsFn: async (_apiKey: string) => [...PINNED_SITE_DRAFT_MODELS] as string[],
   waitUntilFn: waitUntil,
   sendAdminTelegramAlert,
   timeoutMs: 3000,
@@ -124,50 +95,136 @@ export function isValidBusinessPrompt(description: string): boolean {
   return true;
 }
 
+function tryParseJsonRelaxed(candidate: string): unknown | null {
+  try {
+    return JSON.parse(candidate);
+  } catch {
+    // Handle harmless trailing commas before closing object/array braces
+    const noTrailingCommas = candidate.replace(/,\s*([}\]])/g, "$1");
+    try {
+      return JSON.parse(noTrailingCommas);
+    } catch {
+      return null;
+    }
+  }
+}
+
 function extractJsonObject(raw: string): unknown | null {
   if (typeof raw !== "string" || !raw.trim()) return null;
   let cleaned = raw.trim();
-  cleaned = cleaned.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/i, "").trim();
+
+  // Extract fenced JSON block even if surrounded by intro/outro prose
+  const fenceMatch = cleaned.match(/```(?:json)?\s*([\s\S]*?)```/i);
+  if (fenceMatch?.[1]) {
+    cleaned = fenceMatch[1].trim();
+  }
+
+  const direct = tryParseJsonRelaxed(cleaned);
+  if (direct && typeof direct === "object") {
+    return Array.isArray(direct) ? direct[0] ?? null : direct;
+  }
+
   const firstBrace = cleaned.indexOf("{");
+  if (firstBrace === -1) return null;
+
   const lastBrace = cleaned.lastIndexOf("}");
-  if (firstBrace === -1 || lastBrace <= firstBrace) return null;
-  try {
-    return JSON.parse(cleaned.slice(firstBrace, lastBrace + 1));
-  } catch {
-    // Fallback: scan balanced JSON object in case commentary with extra braces followed the JSON
-    let depth = 0;
-    let inString = false;
-    let escape = false;
-    for (let i = firstBrace; i < cleaned.length; i++) {
-      const ch = cleaned[i];
-      if (escape) {
-        escape = false;
-        continue;
-      }
-      if (ch === "\\" && inString) {
-        escape = true;
-        continue;
-      }
-      if (ch === "\"") {
-        inString = !inString;
-        continue;
-      }
-      if (!inString) {
-        if (ch === "{") depth += 1;
-        else if (ch === "}") {
-          depth -= 1;
-          if (depth === 0) {
-            try {
-              return JSON.parse(cleaned.slice(firstBrace, i + 1));
-            } catch {
-              return null;
-            }
-          }
+  if (lastBrace > firstBrace) {
+    const sliced = tryParseJsonRelaxed(cleaned.slice(firstBrace, lastBrace + 1));
+    if (sliced) return sliced;
+  }
+
+  // Fallback: scan balanced JSON object when commentary with extra braces follows the JSON
+  let depth = 0;
+  let inString = false;
+  let escape = false;
+  for (let i = firstBrace; i < cleaned.length; i++) {
+    const ch = cleaned[i];
+    if (escape) {
+      escape = false;
+      continue;
+    }
+    if (ch === "\\" && inString) {
+      escape = true;
+      continue;
+    }
+    if (ch === "\"") {
+      inString = !inString;
+      continue;
+    }
+    if (!inString) {
+      if (ch === "{") depth += 1;
+      else if (ch === "}") {
+        depth -= 1;
+        if (depth === 0) {
+          const balanced = tryParseJsonRelaxed(cleaned.slice(firstBrace, i + 1));
+          if (balanced) return balanced;
+          return null;
         }
       }
     }
-    return null;
   }
+  return null;
+}
+
+function normalizeEnumSlug(raw: unknown, allowed: Set<string>, fallback: string): string {
+  if (typeof raw !== "string") return fallback;
+  const normalized = raw.trim().toLowerCase().replace(/[\s-]+/g, "_");
+  return allowed.has(normalized) ? normalized : fallback;
+}
+
+/**
+ * Unwraps common LLM wrapper keys and aliases before strict schema validation.
+ */
+function normalizeDraftCandidate(raw: unknown): unknown {
+  if (!raw || typeof raw !== "object") return raw;
+  const unwrapped = Array.isArray(raw) ? raw[0] : raw;
+  if (!unwrapped || typeof unwrapped !== "object") return raw;
+
+  const obj = unwrapped as Record<string, unknown>;
+  const root =
+    (obj.draft && typeof obj.draft === "object" ? obj.draft : null) ??
+    (obj.website && typeof obj.website === "object" ? obj.website : null) ??
+    (obj.site && typeof obj.site === "object" ? obj.site : null) ??
+    (obj.data && typeof obj.data === "object" ? obj.data : null) ??
+    obj;
+
+  const src = root as Record<string, unknown>;
+  const rawServices = Array.isArray(src.services ?? src.offerings ?? src.features)
+    ? ((src.services ?? src.offerings ?? src.features) as unknown[])
+    : [];
+  const rawBenefits = Array.isArray(src.benefits ?? src.highlights ?? src.reasons)
+    ? ((src.benefits ?? src.highlights ?? src.reasons) as unknown[])
+    : [];
+
+  const rawCta = src.ctaLabel ?? src.cta_label ?? src.cta;
+  const ctaStr =
+    typeof rawCta === "string"
+      ? rawCta
+      : rawCta && typeof rawCta === "object"
+        ? (rawCta as any).label ?? (rawCta as any).text ?? (rawCta as any).title ?? "Contact Us"
+        : "Contact Us";
+
+  return {
+    businessName: src.businessName ?? src.business_name ?? src.brandName ?? src.name ?? src.title,
+    tagline: src.tagline ?? src.headline ?? src.subtitle ?? src.subheadline,
+    about: src.about ?? src.description ?? src.summary ?? src.overview,
+    services: rawServices.slice(0, 6).map((item) => {
+      if (typeof item === "string") {
+        const clean = item.trim();
+        return { title: clean.slice(0, 45), description: clean };
+      }
+      if (!item || typeof item !== "object") return item;
+      const s = item as Record<string, unknown>;
+      return {
+        title: s.title ?? s.name ?? s.heading ?? s.service,
+        description: s.description ?? s.desc ?? s.summary ?? s.detail ?? s.text,
+      };
+    }),
+    benefits: rawBenefits.slice(0, 3),
+    ctaLabel: ctaStr,
+    palette: normalizeEnumSlug(src.palette ?? src.colorPalette, VALID_PALETTES, "obsidian_amber"),
+    style: normalizeEnumSlug(src.style ?? src.layout ?? src.layoutStyle, VALID_STYLES, "modern_split"),
+  };
 }
 
 function inferBusinessNameFromPrompt(description: string, city?: string): string {
@@ -384,44 +441,47 @@ export function orderModelsForSiteDraft(models: string[]): string[] {
 async function generateViaOpenRouter(
   description: string,
   city?: string
-): Promise<{ spec: SiteDraftSpec; source: "openrouter" | "fallback"; attempts: number }> {
+): Promise<{
+  spec: SiteDraftSpec;
+  source: "openrouter" | "fallback";
+  attempts: number;
+  modelUsed?: string;
+}> {
   const apiKey = (process.env.OPENROUTER_API_KEY || "").trim();
   if (!apiKey) {
     return { spec: buildFallbackSiteDraft(description, city), source: "fallback", attempts: 0 };
   }
 
   const aiBudgetStart = Date.now();
-  let models: string[] = [];
-  try {
-    models = orderModelsForSiteDraft(await siteDraftDeps.getModelsFn(apiKey));
-  } catch {
-    models = [];
-  }
-  if (models.length === 0) {
-    models = ["~z-ai/glm-flash-latest", "google/gemini-3.8-flash", "openai/gpt-oss-120b"];
-  }
-  const cappedModels = models.slice(0, 3);
+  const cappedModels = (
+    siteDraftDeps.pinnedModels.length > 0 ? siteDraftDeps.pinnedModels : [...PINNED_SITE_DRAFT_MODELS]
+  )
+    .filter((id) => !/(?:gemini-3\.8-flash|gpt-oss-120b)/i.test(id))
+    .slice(0, 3);
 
   const userPrompt = city
     ? `Business description: ${description}\nCity/Area: ${city}`
     : `Business description: ${description}`;
 
+  const tryExtractValid = (raw: string | null): SiteDraftSpec | null => {
+    if (!raw) return null;
+    const parsed = extractJsonObject(raw);
+    if (!parsed) return null;
+    const normalized = normalizeDraftCandidate(parsed);
+    return parseAndSanitizeSiteDraftSpec(normalized);
+  };
+
   const callSingleModel = async (
     modelId: string,
-    slotModels: string[],
-    opts: { timeoutMs: number; maxTokens: number; allowStandardProvider: boolean; repairNote?: string }
-  ): Promise<string | null> => {
-    const combinedUserPrompt = opts.repairNote
-      ? `${userPrompt}\n\nIMPORTANT: ${opts.repairNote}`
-      : userPrompt;
+    opts: { timeoutMs: number; maxTokens: number; allowStandardProvider: boolean; customUserPrompt?: string }
+  ): Promise<{ content: string | null; finishReason: string }> => {
     const messages = [
       { role: "system", content: buildGeneratorSystemPrompt() },
-      { role: "user", content: combinedUserPrompt },
+      { role: "user", content: opts.customUserPrompt ?? userPrompt },
     ];
 
     const payloadBody: Record<string, unknown> = {
       model: modelId,
-      models: slotModels,
       messages,
       max_tokens: opts.maxTokens,
       temperature: 0.35,
@@ -444,18 +504,24 @@ async function generateViaOpenRouter(
       });
       if (!resp.ok) {
         console.warn(`site_draft_openrouter_http: HTTP_${resp.status} model=${modelId}`);
-        return null;
+        return { content: null, finishReason: `http_${resp.status}` };
       }
       const payload: any = await resp.json().catch(() => ({}));
+      const finishReason = String(payload?.choices?.[0]?.finish_reason || "");
       const content = payload?.choices?.[0]?.message?.content;
-      return typeof content === "string" && content.trim() ? content : null;
+      return {
+        content: typeof content === "string" && content.trim() ? content : null,
+        finishReason,
+      };
     } catch (err) {
       console.warn(`site_draft_openrouter_err: ${(err as any)?.name || "FetchError"} model=${modelId}`);
-      return null;
+      return { content: null, finishReason: "fetch_error" };
     }
   };
 
   let attempts = 0;
+  let brokenCandidate: { modelId: string; raw: string; finishReason: string } | null = null;
+
   for (let i = 0; i < cappedModels.length; i++) {
     const remainingBudget = TOTAL_AI_BUDGET_MS - (Date.now() - aiBudgetStart);
     if (remainingBudget <= 250) {
@@ -464,29 +530,73 @@ async function generateViaOpenRouter(
 
     const currentModel = cappedModels[i];
     const slotTimeoutMs = Math.min(PER_MODEL_TIMEOUT_MS, remainingBudget);
-    const isThinkingCandidate = /(?:gpt-oss|gemini-3\.)/i.test(currentModel);
+    const slotStart = Date.now();
     attempts += 1;
 
-    const raw = await callSingleModel(currentModel, cappedModels.slice(i), {
+    const { content: raw, finishReason } = await callSingleModel(currentModel, {
       timeoutMs: slotTimeoutMs,
-      maxTokens: isThinkingCandidate && i > 0 ? FALLBACK_THINKING_MAX_TOKENS : DRAFT_MAX_OUTPUT_TOKENS,
+      maxTokens: DRAFT_MAX_OUTPUT_TOKENS,
       allowStandardProvider: i > 0,
-      repairNote:
-        i > 0
-          ? "Return ONLY a valid raw JSON object matching every required key, with 3-6 services and 3 string benefits."
-          : undefined,
     });
 
+    const valid = tryExtractValid(raw);
+    if (valid) {
+      console.info(
+        `site_draft_openrouter_ok: model=${currentModel} latencyMs=${Date.now() - slotStart} attempts=${attempts} repaired=false`
+      );
+      return { spec: valid, source: "openrouter", attempts, modelUsed: currentModel };
+    }
+
     if (raw) {
-      const parsed = extractJsonObject(raw);
-      const valid = parseAndSanitizeSiteDraftSpec(parsed);
-      if (valid) {
-        return { spec: valid, source: "openrouter", attempts };
+      console.warn(`site_draft_openrouter_schema_skip: model=${currentModel} finish=${finishReason}`);
+      brokenCandidate = { modelId: currentModel, raw, finishReason };
+
+      // Fast repair pass before giving up on a responsive model
+      const repairBudget = TOTAL_AI_BUDGET_MS - (Date.now() - aiBudgetStart);
+      if (repairBudget >= 2200) {
+        const repairStart = Date.now();
+        attempts += 1;
+        const { content: repairedRaw } = await callSingleModel(currentModel, {
+          timeoutMs: Math.min(PER_MODEL_TIMEOUT_MS, repairBudget),
+          maxTokens: finishReason === "length" ? REPAIR_MAX_OUTPUT_TOKENS : DRAFT_MAX_OUTPUT_TOKENS,
+          allowStandardProvider: i > 0,
+          customUserPrompt: `${userPrompt}\n\nIMPORTANT: Your previous draft was incomplete or invalid JSON. Return ONLY a complete raw JSON object with keys businessName, tagline, about, services (3-6 items with title and description), benefits (exactly 3 concise strings), ctaLabel, palette, and style.\n\nPrevious output to repair:\n${raw.slice(0, 1200)}`,
+        });
+        const repairedValid = tryExtractValid(repairedRaw);
+        if (repairedValid) {
+          console.info(
+            `site_draft_openrouter_ok: model=${currentModel} latencyMs=${Date.now() - repairStart} attempts=${attempts} repaired=true`
+          );
+          return { spec: repairedValid, source: "openrouter", attempts, modelUsed: currentModel };
+        }
       }
-      console.warn(`site_draft_openrouter_schema_skip: model=${currentModel}`);
     }
   }
 
+  // Final repair attempt on the second pinned model if first emitted broken text and no fallback answered
+  if (brokenCandidate && cappedModels.length > 1) {
+    const finalBudget = TOTAL_AI_BUDGET_MS - (Date.now() - aiBudgetStart);
+    if (finalBudget >= 2200) {
+      const repairModel = cappedModels[1];
+      const repairStart = Date.now();
+      attempts += 1;
+      const { content: repairedRaw } = await callSingleModel(repairModel, {
+        timeoutMs: Math.min(PER_MODEL_TIMEOUT_MS, finalBudget),
+        maxTokens: REPAIR_MAX_OUTPUT_TOKENS,
+        allowStandardProvider: true,
+        customUserPrompt: `${userPrompt}\n\nIMPORTANT: Repair and complete this draft into STRICT raw JSON matching all required keys.\n\nPartial output:\n${brokenCandidate.raw.slice(0, 1200)}`,
+      });
+      const repairedValid = tryExtractValid(repairedRaw);
+      if (repairedValid) {
+        console.info(
+          `site_draft_openrouter_ok: model=${repairModel} latencyMs=${Date.now() - repairStart} attempts=${attempts} repaired=true`
+        );
+        return { spec: repairedValid, source: "openrouter", attempts, modelUsed: repairModel };
+      }
+    }
+  }
+
+  console.warn(`site_draft_openrouter_fallback: totalMs=${Date.now() - aiBudgetStart} attempts=${attempts}`);
   return { spec: buildFallbackSiteDraft(description, city), source: "fallback", attempts };
 }
 
@@ -527,6 +637,161 @@ export function registerSiteDraftRoutes(
   app: Express,
   limiter: RequestHandler = createSiteDraftLimiter()
 ) {
+  app.get("/api/site-draft-health", async (_req, res) => {
+    res.setHeader("Cache-Control", "no-store");
+    const apiKey = (process.env.OPENROUTER_API_KEY || "").trim();
+    if (!apiKey) {
+      return res.status(200).json({ keyPresent: false, results: [] });
+    }
+
+    const clinicPrompt =
+      "Business description: Dental clinic in Mohali Phase 7 offering painless root canal, dental implants, teeth cleaning, and clear aligners.\nCity/Area: Mohali";
+    const boutiquePrompt =
+      "Business description: Handcrafted bridal and ethnic wear boutique in Chandigarh Sector 17 specializing in bespoke lehengas, handloom sarees, custom tailoring, and trousseau consultations.\nCity/Area: Chandigarh";
+
+    const probeModel = async (opts: {
+      model: string;
+      promptType: "clinic" | "boutique";
+      prompt: string;
+      useDeny: boolean;
+      maxTokens: number;
+    }) => {
+      const t0 = Date.now();
+      try {
+        const body: Record<string, unknown> = {
+          model: opts.model,
+          messages: [
+            { role: "system", content: buildGeneratorSystemPrompt() },
+            { role: "user", content: opts.prompt },
+          ],
+          max_tokens: opts.maxTokens,
+          temperature: 0.35,
+          ...(opts.useDeny ? { provider: { data_collection: "deny" } } : {}),
+        };
+        const resp = await siteDraftDeps.fetchFn(OPENROUTER_CHAT_URL, {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${apiKey}`,
+            "Content-Type": "application/json",
+            "HTTP-Referer": "https://sagedo.in",
+            "X-Title": "SAGEDO",
+          },
+          body: JSON.stringify(body),
+          signal: AbortSignal.timeout(PER_MODEL_TIMEOUT_MS),
+        });
+        const latencyMs = Date.now() - t0;
+        const textBody = await resp.text().catch(() => "");
+        let parsedResp: any = null;
+        try {
+          parsedResp = JSON.parse(textBody);
+        } catch {}
+
+        if (!resp.ok) {
+          const msg = parsedResp?.error?.message || textBody || `HTTP ${resp.status}`;
+          return {
+            model: opts.model,
+            policy: opts.useDeny ? "deny" : "default",
+            promptType: opts.promptType,
+            maxTokens: opts.maxTokens,
+            httpStatus: resp.status,
+            latencyMs,
+            error: String(msg).replace(/\s+/g, " ").trim().slice(0, 120),
+            jsonParseFailed: false,
+            schemaFailed: false,
+          };
+        }
+
+        const msgObj = parsedResp?.choices?.[0]?.message || {};
+        const finishReason = String(parsedResp?.choices?.[0]?.finish_reason || "");
+        const content = typeof msgObj.content === "string" ? msgObj.content : "";
+        if (!content.trim()) {
+          return {
+            model: opts.model,
+            policy: opts.useDeny ? "deny" : "default",
+            promptType: opts.promptType,
+            maxTokens: opts.maxTokens,
+            httpStatus: resp.status,
+            latencyMs,
+            error: `empty finish=${finishReason}`.slice(0, 120),
+            jsonParseFailed: true,
+            schemaFailed: false,
+          };
+        }
+
+        const jsonObj = extractJsonObject(content);
+        if (!jsonObj) {
+          return {
+            model: opts.model,
+            policy: opts.useDeny ? "deny" : "default",
+            promptType: opts.promptType,
+            maxTokens: opts.maxTokens,
+            httpStatus: resp.status,
+            latencyMs,
+            error: `bad_json(${finishReason}): ${content.replace(/\s+/g, " ").trim()}`.slice(0, 120),
+            jsonParseFailed: true,
+            schemaFailed: false,
+          };
+        }
+
+        const normalized = normalizeDraftCandidate(jsonObj);
+        const spec = parseAndSanitizeSiteDraftSpec(normalized);
+        if (!spec) {
+          return {
+            model: opts.model,
+            policy: opts.useDeny ? "deny" : "default",
+            promptType: opts.promptType,
+            maxTokens: opts.maxTokens,
+            httpStatus: resp.status,
+            latencyMs,
+            error: `schema_reject(${finishReason}): keys=${Object.keys(jsonObj as object).join(",")}`.slice(0, 120),
+            jsonParseFailed: false,
+            schemaFailed: true,
+          };
+        }
+
+        return {
+          model: opts.model,
+          policy: opts.useDeny ? "deny" : "default",
+          promptType: opts.promptType,
+          maxTokens: opts.maxTokens,
+          httpStatus: resp.status,
+          latencyMs,
+          error: null,
+          jsonParseFailed: false,
+          schemaFailed: false,
+        };
+      } catch (err: any) {
+        return {
+          model: opts.model,
+          policy: opts.useDeny ? "deny" : "default",
+          promptType: opts.promptType,
+          maxTokens: opts.maxTokens,
+          httpStatus: 0,
+          latencyMs: Date.now() - t0,
+          error: String(err?.name || err?.message || "FetchError").slice(0, 120),
+          jsonParseFailed: false,
+          schemaFailed: false,
+        };
+      }
+    };
+
+    const probes = [
+      probeModel({ model: "~z-ai/glm-flash-latest", promptType: "clinic", prompt: clinicPrompt, useDeny: true, maxTokens: 700 }),
+      probeModel({ model: "~z-ai/glm-flash-latest", promptType: "boutique", prompt: boutiquePrompt, useDeny: true, maxTokens: 700 }),
+      probeModel({ model: "~z-ai/glm-flash-latest", promptType: "boutique", prompt: boutiquePrompt, useDeny: true, maxTokens: 900 }),
+      probeModel({ model: "deepseek/deepseek-v4.1-flash", promptType: "boutique", prompt: boutiquePrompt, useDeny: true, maxTokens: 700 }),
+      probeModel({ model: "deepseek/deepseek-v4.1-flash", promptType: "boutique", prompt: boutiquePrompt, useDeny: false, maxTokens: 700 }),
+      probeModel({ model: "qwen/qwen3.8-flash", promptType: "boutique", prompt: boutiquePrompt, useDeny: true, maxTokens: 700 }),
+      probeModel({ model: "qwen/qwen3.8-flash", promptType: "boutique", prompt: boutiquePrompt, useDeny: false, maxTokens: 700 }),
+      probeModel({ model: "deepseek/deepseek-v4-flash", promptType: "boutique", prompt: boutiquePrompt, useDeny: false, maxTokens: 700 }),
+      probeModel({ model: "mistralai/mistral-small-2603", promptType: "boutique", prompt: boutiquePrompt, useDeny: false, maxTokens: 700 }),
+      probeModel({ model: "qwen/qwen3.7-flash", promptType: "boutique", prompt: boutiquePrompt, useDeny: false, maxTokens: 700 }),
+    ];
+
+    const results = await Promise.all(probes);
+    return res.status(200).json({ keyPresent: true, results });
+  });
+
   app.post("/api/site-draft", async (req: any, res, next) => {
     // Validate input and guards BEFORE consuming rate limit slots for obvious bad/honeypot requests
     if (hasHoneypotValue(req.body)) {

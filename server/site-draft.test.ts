@@ -7,6 +7,7 @@ import {
   createSiteDraftLimiter,
   isValidBusinessPrompt,
   orderModelsForSiteDraft,
+  PINNED_SITE_DRAFT_MODELS,
   registerSiteDraftRoutes,
   siteDraftDeps,
 } from "./site-draft.js";
@@ -190,8 +191,9 @@ test("POST /api/site-draft validates input before consuming rate limit and gener
     assert.equal(d3Res.status, 201);
     assert.equal(d3.spec.style, "bold_grid");
 
-    // Verify OpenRouter payload caps (max 3 models, max_tokens 700, deny data collection)
-    assert.equal(capturedBodies[0].models.length, 3);
+    // Verify OpenRouter payload uses pinned primary model, exact diagnostic max_tokens 700, deny data collection
+    assert.equal(capturedBodies[0].model, PINNED_SITE_DRAFT_MODELS[0]);
+    assert.equal(capturedBodies[0].models, undefined);
     assert.equal(capturedBodies[0].max_tokens, 700);
     assert.equal(capturedBodies[0].provider.data_collection, "deny");
 
@@ -264,7 +266,7 @@ test("POST /api/site-draft retries once on bad JSON and falls back cleanly when 
     assert.equal(fallbackRes.status, 201);
     assert.equal(fallbackBody.source, "fallback");
     assert.equal(fallbackBody.spec.palette, "medical_teal");
-    assert.equal(callCount, 2);
+    assert.equal(callCount, PINNED_SITE_DRAFT_MODELS.length);
   } finally {
     Object.assign(siteDraftDeps, originalDeps);
     if (originalKey === undefined) delete process.env.OPENROUTER_API_KEY;
@@ -382,22 +384,40 @@ test("orderModelsForSiteDraft prioritizes fast non-reasoning flash models like ~
   const mem = new MemStorage();
 
   siteDraftDeps.getModelsFn = async () => ["openai/gpt-oss-120b", "google/gemini-3.8-flash", "~z-ai/glm-flash-latest"];
+  siteDraftDeps.pinnedModels = [
+    "~z-ai/glm-flash-latest",
+    "deepseek/deepseek-v4.1-flash",
+    "qwen/qwen3.8-flash",
+  ];
   let calls = 0;
-  siteDraftDeps.fetchFn = (async () => {
+  siteDraftDeps.fetchFn = (async (url: any) => {
+    const urlStr = String(url || "");
+    if (urlStr.includes("/api/v1/models")) {
+      throw new Error("Dynamic /api/v1/models call must not happen during site-draft generation");
+    }
     calls += 1;
     if (calls === 1) {
-      // Simulate truncated/empty first model; loop must immediately advance to next model slot cleanly
+      // Simulate truncated/empty first model; loop must immediately advance to next pinned model cleanly
       return new Response(JSON.stringify({ choices: [{ message: { content: "" }, finish_reason: "length" }] }), { status: 200 });
     }
     const valid = buildFallbackSiteDraft("Dental clinic in Mohali Phase 7", "Mohali");
-    return new Response(JSON.stringify({ choices: [{ message: { content: JSON.stringify(valid) } }] }), { status: 200 });
+    return new Response(
+      JSON.stringify({
+        choices: [{ message: { content: `Here is your draft:\n\`\`\`json\n${JSON.stringify({ draft: valid })}\n\`\`\`` } }],
+      }),
+      { status: 200 }
+    );
   }) as any;
 
   const { baseUrl, close } = await startTestServer(mem);
   try {
     const healthRes = await fetch(`${baseUrl}/api/site-draft-health`);
-    assert.equal(healthRes.status, 404);
+    const healthBody: any = await healthRes.json();
+    assert.equal(healthRes.status, 200);
+    assert.equal(healthBody.keyPresent, true);
+    assert.ok(!JSON.stringify(healthBody).includes("test-openrouter-key"));
 
+    calls = 0;
     const draftRes = await fetch(`${baseUrl}/api/site-draft`, {
       method: "POST",
       headers: { "Content-Type": "application/json", "X-Forwarded-For": "203.0.113.99" },
@@ -456,7 +476,10 @@ test("orderModelsForSiteDraft prefers fast Flash/Chat models before reasoning mo
   const capturedPayloads: any[] = [];
   let attempt = 0;
 
-  siteDraftDeps.getModelsFn = async () => ["openai/gpt-oss-120b", "google/gemini-2.5-flash-lite"];
+  siteDraftDeps.pinnedModels = ["~z-ai/glm-flash-latest", "deepseek/deepseek-v4.1-flash", "qwen/qwen3.8-flash"];
+  assert.ok(!PINNED_SITE_DRAFT_MODELS.some((m) => /gemini-3\.8-flash|gpt-oss-120b/i.test(m)));
+  assert.equal(PINNED_SITE_DRAFT_MODELS[0], "~z-ai/glm-flash-latest");
+
   siteDraftDeps.fetchFn = (async (_url: any, init: any) => {
     attempt += 1;
     capturedPayloads.push(JSON.parse(init.body));
@@ -480,7 +503,8 @@ test("orderModelsForSiteDraft prefers fast Flash/Chat models before reasoning mo
     assert.equal(res.status, 201);
     assert.equal(body.source, "openrouter");
     assert.equal(capturedPayloads.length, 2);
-    assert.deepEqual(capturedPayloads[0].models, ["google/gemini-2.5-flash-lite", "openai/gpt-oss-120b"]);
+    assert.equal(capturedPayloads[0].model, "~z-ai/glm-flash-latest");
+    assert.equal(capturedPayloads[1].model, "deepseek/deepseek-v4.1-flash");
     assert.equal(capturedPayloads[0].provider?.data_collection, "deny");
     assert.equal(capturedPayloads[1].provider, undefined);
     assert.equal(capturedPayloads[1].messages.length, 2);
