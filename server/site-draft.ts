@@ -23,7 +23,8 @@ const REPAIR_MAX_OUTPUT_TOKENS = 1000;
 const PER_MODEL_TIMEOUT_MS = 5000;
 const TOTAL_AI_BUDGET_MS = 8000;
 const DRAFT_TTL_MS = 14 * 24 * 60 * 60 * 1000; // 14 days
-const DRAFTS_PER_HOUR_LIMIT = 3;
+const DRAFTS_PER_HOUR_LIMIT = 6;
+const DRAFTS_PER_DAY_LIMIT = 20;
 
 export const PINNED_SITE_DRAFT_MODELS = [
   "~z-ai/glm-flash-latest",
@@ -620,17 +621,37 @@ function withTimeout<T>(promise: Promise<T>, ms: number, label: string): Promise
 }
 
 export function createSiteDraftLimiter(): RequestHandler {
-  return rateLimit({
+  const skipCheck = (req: any) =>
+    Boolean(process.env.TEST_SECRET && req.headers["x-bypass-ratelimit"] === process.env.TEST_SECRET);
+
+  const hourlyLimiter = rateLimit({
     windowMs: 60 * 60 * 1000, // 1 hour
     max: DRAFTS_PER_HOUR_LIMIT,
     standardHeaders: true,
     legacyHeaders: false,
-    skip: (req: any) =>
-      Boolean(process.env.TEST_SECRET && req.headers["x-bypass-ratelimit"] === process.env.TEST_SECRET),
+    skip: skipCheck,
     message: {
-      message: "You have created 3 draft websites this hour. Please save your draft link or message us on WhatsApp to continue.",
+      message: "You have created 6 draft websites this hour. Please save your draft link or message us on WhatsApp to continue.",
     },
   });
+
+  const dailyLimiter = rateLimit({
+    windowMs: 24 * 60 * 60 * 1000, // 24 hours
+    max: DRAFTS_PER_DAY_LIMIT,
+    standardHeaders: true,
+    legacyHeaders: false,
+    skip: skipCheck,
+    message: {
+      message: "You have reached today's limit of 20 draft websites. Please message us on WhatsApp to continue.",
+    },
+  });
+
+  return (req, res, next) => {
+    hourlyLimiter(req, res, (err) => {
+      if (err) return next(err);
+      return dailyLimiter(req, res, next);
+    });
+  };
 }
 
 /**
@@ -671,14 +692,22 @@ export function registerSiteDraftRoutes(
         const ip = getClientIp(req);
         const ipHash = hashIp(ip);
 
-        // Enforce persistent 3-drafts-per-hour limit across serverless containers (unless bypass test secret)
+        // Enforce persistent 6/hr + 20/day limits per IP across serverless containers (unless bypass test secret)
         const bypass = Boolean(process.env.TEST_SECRET && req.headers["x-bypass-ratelimit"] === process.env.TEST_SECRET);
         if (!bypass) {
           const oneHourAgo = new Date(Date.now() - 60 * 60 * 1000);
-          const recentCount = await siteDraftDeps.storage.countRecentSiteDraftsByIp(ipHash, oneHourAgo);
-          if (recentCount >= DRAFTS_PER_HOUR_LIMIT) {
+          const recentHourCount = await siteDraftDeps.storage.countRecentSiteDraftsByIp(ipHash, oneHourAgo);
+          if (recentHourCount >= DRAFTS_PER_HOUR_LIMIT) {
             return res.status(429).json({
-              message: "You have reached the limit of 3 free website drafts per hour. Use one of your saved drafts or message us on WhatsApp.",
+              message: "You have reached the limit of 6 free website drafts per hour. Use one of your saved drafts or message us on WhatsApp.",
+            });
+          }
+
+          const oneDayAgo = new Date(Date.now() - 24 * 60 * 60 * 1000);
+          const recentDayCount = await siteDraftDeps.storage.countRecentSiteDraftsByIp(ipHash, oneDayAgo);
+          if (recentDayCount >= DRAFTS_PER_DAY_LIMIT) {
+            return res.status(429).json({
+              message: "You have reached the daily limit of 20 free website drafts per day. Use one of your saved drafts or message us on WhatsApp.",
             });
           }
         }

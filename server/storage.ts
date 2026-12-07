@@ -39,6 +39,18 @@ import type { SiteDraftSpec } from "../shared/site-draft.js";
 import { db, isDatabaseConfigured } from "./db.js";
 import { eq, desc, sql, gte, and, gt, lt } from "drizzle-orm";
 
+export interface OrderSummaryItem {
+  id: string;
+  status: string;
+  paymentStatus: string | null;
+  serviceId: string | null;
+  serviceName: string;
+  amountPaid: number | null;
+  customerName: string | null;
+  customerEmail: string;
+  createdAt: Date | null;
+}
+
 export interface IStorage {
   // User operations
   getUser(id: string): Promise<User | undefined>;
@@ -60,11 +72,19 @@ export interface IStorage {
   // Order operations
   getAllOrders(): Promise<Order[]>;
   getAllOrdersWithDetails(): Promise<any[]>;
+  getRecentOrdersSummary(limit?: number): Promise<OrderSummaryItem[]>;
   getOrderById(id: string): Promise<Order | undefined>;
   getOrdersByUserId(userId: string): Promise<Order[]>;
+  findOrderByRazorpayOrderId(razorpayOrderId: string): Promise<Order | undefined>;
   createOrder(order: InsertOrder): Promise<Order>;
   updateOrderStatus(id: string, status: string, deliveryNotes?: string): Promise<Order>;
   markOrderPaid(id: string, paymentId: string): Promise<Order>;
+  markOrderPaidIdempotent(id: string, paymentId: string): Promise<{ order: Order; transitioned: boolean }>;
+  recordOrderPaymentIssueIdempotent(
+    id: string,
+    issueStatus: 'failed' | 'abandoned',
+    paymentId?: string | null
+  ): Promise<{ order: Order; transitioned: boolean }>;
 
   // Token operations
   getUserTokenBalance(userId: string): Promise<number>;
@@ -355,23 +375,100 @@ export class DatabaseStorage implements IStorage {
   }
 
   async markOrderPaid(id: string, paymentId: string): Promise<Order> {
-    const existing = await this.getOrderById(id);
-    if (!existing) {
-      throw new Error("Order not found");
-    }
+    const result = await this.markOrderPaidIdempotent(id, paymentId);
+    return result.order;
+  }
 
-    const nextStatus = existing.status === 'pending' ? 'processing' : existing.status;
+  async markOrderPaidIdempotent(id: string, paymentId: string): Promise<{ order: Order; transitioned: boolean }> {
     const [updatedOrder] = await db
       .update(orders)
       .set({
         paymentStatus: 'paid',
         paymentId,
-        status: nextStatus,
+        status: sql`CASE WHEN ${orders.status} IN ('pending', 'cancelled', 'failed') THEN 'processing' ELSE ${orders.status} END`,
         updatedAt: new Date(),
       })
-      .where(eq(orders.id, id))
+      .where(and(eq(orders.id, id), sql`COALESCE(${orders.paymentStatus}, 'pending') <> 'paid'`))
       .returning();
-    return updatedOrder;
+
+    if (updatedOrder) {
+      return { order: updatedOrder, transitioned: true };
+    }
+
+    const existing = await this.getOrderById(id);
+    if (!existing) {
+      throw new Error("Order not found");
+    }
+    return { order: existing, transitioned: false };
+  }
+
+  async recordOrderPaymentIssueIdempotent(
+    id: string,
+    issueStatus: 'failed' | 'abandoned',
+    paymentId?: string | null
+  ): Promise<{ order: Order; transitioned: boolean }> {
+    const updateValues: Record<string, unknown> = {
+      paymentStatus: issueStatus,
+      updatedAt: new Date(),
+    };
+    if (paymentId && paymentId.trim()) {
+      updateValues.paymentId = paymentId.trim();
+    }
+
+    const [updatedOrder] = await db
+      .update(orders)
+      .set(updateValues)
+      .where(
+        and(
+          eq(orders.id, id),
+          sql`COALESCE(${orders.paymentStatus}, 'pending') NOT IN ('paid', ${issueStatus})`
+        )
+      )
+      .returning();
+
+    if (updatedOrder) {
+      return { order: updatedOrder, transitioned: true };
+    }
+
+    const existing = await this.getOrderById(id);
+    if (!existing) {
+      throw new Error("Order not found");
+    }
+    return { order: existing, transitioned: false };
+  }
+
+  async findOrderByRazorpayOrderId(razorpayOrderId: string): Promise<Order | undefined> {
+    const cleanRpId = String(razorpayOrderId || '').trim();
+    if (!cleanRpId) return undefined;
+
+    const [activity] = await db
+      .select()
+      .from(orderActivities)
+      .where(and(eq(orderActivities.type, 'payment_initiated'), eq(orderActivities.message, cleanRpId)))
+      .orderBy(desc(orderActivities.createdAt))
+      .limit(1);
+
+    if (!activity?.orderId) return undefined;
+    return this.getOrderById(activity.orderId);
+  }
+
+  async getRecentOrdersSummary(limit: number = 20): Promise<OrderSummaryItem[]> {
+    const safeLimit = Math.min(Math.max(1, Math.floor(limit)), 100);
+    return await db
+      .select({
+        id: orders.id,
+        status: orders.status,
+        paymentStatus: orders.paymentStatus,
+        serviceId: orders.serviceId,
+        serviceName: orders.serviceName,
+        amountPaid: orders.amountPaid,
+        customerName: orders.customerName,
+        customerEmail: orders.customerEmail,
+        createdAt: orders.createdAt,
+      })
+      .from(orders)
+      .orderBy(desc(orders.createdAt))
+      .limit(safeLimit);
   }
 
   // Token operations

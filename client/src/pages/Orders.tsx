@@ -308,6 +308,13 @@ export default function Orders() {
         },
         modal: {
           ondismiss: function () {
+            fetch('/api/payment/abandoned', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              credentials: 'include',
+              keepalive: true,
+              body: JSON.stringify({ orderId }),
+            }).catch(() => {});
             toast({
               title: "Payment Cancelled",
               description: "Your order is saved. You can complete payment anytime.",
@@ -317,6 +324,24 @@ export default function Orders() {
       };
 
       const razorpay = new (RazorpayCtor || window.Razorpay)(options);
+      if (typeof razorpay.on === 'function') {
+        razorpay.on('payment.failed', (failedEvent: any) => {
+          const paymentId = failedEvent?.error?.metadata?.payment_id || '';
+          const reason = failedEvent?.error?.description || failedEvent?.error?.reason || 'Payment failed';
+          fetch('/api/payment/failed', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            credentials: 'include',
+            keepalive: true,
+            body: JSON.stringify({ orderId, paymentId, reason }),
+          }).catch(() => {});
+          toast({
+            title: "Payment Not Completed",
+            description: "Your order is saved. You can retry payment or contact us on WhatsApp.",
+            variant: "destructive",
+          });
+        });
+      }
       razorpay.open();
     } catch (error: any) {
       console.error('Payment initiation error:', error);

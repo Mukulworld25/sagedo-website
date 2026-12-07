@@ -25,7 +25,7 @@ import {
 } from "../shared/schema.js";
 import type { FunnelEvent, InsertFunnelEventRecord } from "../shared/schema.js";
 import type { SiteDraftSpec } from "../shared/site-draft.js";
-import { IStorage } from "./storage.js";
+import { IStorage, type OrderSummaryItem } from "./storage.js";
 import bcrypt from 'bcrypt';
 import { v4 as uuidv4 } from 'uuid';
 
@@ -212,17 +212,77 @@ export class MemStorage implements IStorage {
         return o;
     }
     async markOrderPaid(id: string, paymentId: string): Promise<Order> {
+        const result = await this.markOrderPaidIdempotent(id, paymentId);
+        return result.order;
+    }
+
+    async markOrderPaidIdempotent(id: string, paymentId: string): Promise<{ order: Order; transitioned: boolean }> {
         const o = this.orders.get(id);
         if (!o) throw new Error('Order not found');
+        if (o.paymentStatus === 'paid') {
+            return { order: o, transitioned: false };
+        }
+        const nextStatus = o.status === 'pending' || o.status === 'cancelled' || o.status === 'failed'
+            ? 'processing'
+            : o.status;
         const updated: Order = {
             ...o,
             paymentStatus: 'paid',
             paymentId,
-            status: o.status === 'pending' ? 'processing' : o.status,
+            status: nextStatus,
             updatedAt: new Date(),
         };
         this.orders.set(id, updated);
-        return updated;
+        return { order: updated, transitioned: true };
+    }
+
+    async recordOrderPaymentIssueIdempotent(
+        id: string,
+        issueStatus: 'failed' | 'abandoned',
+        paymentId?: string | null
+    ): Promise<{ order: Order; transitioned: boolean }> {
+        const o = this.orders.get(id);
+        if (!o) throw new Error('Order not found');
+        if (o.paymentStatus === 'paid' || o.paymentStatus === issueStatus) {
+            return { order: o, transitioned: false };
+        }
+        const updated: Order = {
+            ...o,
+            paymentStatus: issueStatus,
+            paymentId: paymentId && paymentId.trim() ? paymentId.trim() : o.paymentId,
+            updatedAt: new Date(),
+        };
+        this.orders.set(id, updated);
+        return { order: updated, transitioned: true };
+    }
+
+    async findOrderByRazorpayOrderId(razorpayOrderId: string): Promise<Order | undefined> {
+        const cleanRpId = String(razorpayOrderId || '').trim();
+        if (!cleanRpId) return undefined;
+        for (const [orderId, list] of this.orderActivities.entries()) {
+            if (list.some((a) => a.type === 'payment_initiated' && a.message === cleanRpId)) {
+                return this.orders.get(orderId);
+            }
+        }
+        return undefined;
+    }
+
+    async getRecentOrdersSummary(limit: number = 20): Promise<OrderSummaryItem[]> {
+        const safeLimit = Math.min(Math.max(1, Math.floor(limit)), 100);
+        return Array.from(this.orders.values())
+            .sort((a, b) => (b.createdAt ? new Date(b.createdAt).getTime() : 0) - (a.createdAt ? new Date(a.createdAt).getTime() : 0))
+            .slice(0, safeLimit)
+            .map((o) => ({
+                id: o.id,
+                status: o.status,
+                paymentStatus: o.paymentStatus,
+                serviceId: o.serviceId,
+                serviceName: o.serviceName,
+                amountPaid: o.amountPaid,
+                customerName: o.customerName,
+                customerEmail: o.customerEmail,
+                createdAt: o.createdAt,
+            }));
     }
 
     // Tokens

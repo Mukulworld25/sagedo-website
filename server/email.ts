@@ -42,6 +42,9 @@ interface OrderEmailData {
   orderDate: string;
   isFree?: boolean;
   paymentId?: string;
+  phone?: string;
+  requirementsSummary?: string;
+  skipAdminEmail?: boolean;
 }
 
 interface DeliveryEmailData extends OrderEmailData {
@@ -58,11 +61,11 @@ interface PaymentEmailData extends OrderEmailData {
 // ============================================
 export async function sendOrderConfirmationEmail(data: OrderEmailData) {
   const shortId = data.orderId.slice(0, 8);
-  const amountText = data.isFree ? 'FREE (Golden Ticket Used)' : `₹${data.amount}`;
+  const amountText = data.isFree ? 'FREE (Golden Ticket Used)' : `INR ${data.amount}`;
 
   const subject = data.isFree
     ? `Order Confirmed (Golden Ticket) #${shortId} - SAGEDO`
-    : `Order & Payment Confirmed #${shortId} - SAGEDO`;
+    : `Order Confirmed #${shortId} - SAGEDO`;
 
   const customerHtml = `
     <div style="font-family: 'Segoe UI', Arial, sans-serif; max-width: 600px; margin: 0 auto; background: #1a1a2e; color: #ffffff; padding: 30px; border-radius: 16px;">
@@ -70,36 +73,40 @@ export async function sendOrderConfirmationEmail(data: OrderEmailData) {
         <img src="https://sagedo.in/sagedo_logo_pro_clean.png" alt="SAGEDO" style="width: 60px; height: 60px;" />
         <p style="color: #f43f5e; font-weight: bold; margin: 8px 0 0 0; font-size: 18px;">SAGEDO</p>
       </div>
-      <h1 style="color: #f43f5e; font-size: 28px; margin-bottom: 20px;">
-        ${data.isFree ? '🎫 You Just Used a GOLDEN TICKET!' : '💸 Money Gone, Magic Incoming!'}
+      <h1 style="color: #10b981; font-size: 24px; margin-bottom: 16px;">
+        ${data.isFree ? 'Your Golden Ticket Order Is Confirmed' : 'Payment Received and Order Confirmed'}
       </h1>
-      
-      <p style="font-size: 16px; color: #e2e8f0;">Hey ${sanitize(data.customerName)}! 👋</p>
-      
-      <p style="font-size: 16px; color: #e2e8f0;">
-        ${data.isFree
-      ? 'You clever human! Using that Golden Ticket like a boss! ✨'
-      : 'Your wallet just got lighter, but your life\'s about to get easier! 🚀'}
+
+      <p style="font-size: 16px; color: #e2e8f0;">Hi ${sanitize(data.customerName || 'Customer')},</p>
+
+      <p style="font-size: 15px; color: #e2e8f0; line-height: 1.6;">
+        Thank you for ordering with SAGEDO. Your order details are recorded below and our team has started reviewing your brief.
       </p>
-      
-      <div style="background: #2d2d44; padding: 24px; border-radius: 12px; margin: 24px 0; border-left: 4px solid #f43f5e;">
-        <p style="margin: 8px 0; color: #e2e8f0;"><strong>🎯 Order ID:</strong> #${shortId}</p>
-        <p style="margin: 8px 0; color: #e2e8f0;"><strong>✨ Service:</strong> ${sanitize(data.serviceName)}</p>
-        <p style="margin: 8px 0; color: #e2e8f0;"><strong>💰 Amount:</strong> ${sanitize(amountText)}</p>
-        ${data.paymentId ? `<p style="margin: 8px 0; color: #e2e8f0;"><strong>💳 Payment:</strong> Via Razorpay ✓</p>` : ''}
-        <p style="margin: 8px 0; color: #e2e8f0;"><strong>📅 Date:</strong> ${data.orderDate}</p>
+
+      <div style="background: #2d2d44; padding: 20px; border-radius: 12px; margin: 20px 0; border-left: 4px solid #10b981;">
+        <p style="margin: 6px 0; color: #e2e8f0;"><strong>Order ID:</strong> ${sanitize(data.orderId)} (#${shortId})</p>
+        <p style="margin: 6px 0; color: #e2e8f0;"><strong>Package:</strong> ${sanitize(data.serviceName)}</p>
+        <p style="margin: 6px 0; color: #e2e8f0;"><strong>Amount:</strong> ${sanitize(amountText)}</p>
+        ${data.paymentId ? `<p style="margin: 6px 0; color: #e2e8f0;"><strong>Payment Reference:</strong> ${sanitize(data.paymentId)}</p>` : ''}
+        <p style="margin: 6px 0; color: #e2e8f0;"><strong>Date:</strong> ${sanitize(data.orderDate)}</p>
       </div>
-      
-      <p style="font-size: 16px; color: #e2e8f0;">
-        🔗 <a href="https://sagedo.vercel.app/track?orderId=${data.orderId}" style="color: #f43f5e;">Track your order</a>
+
+      <div style="background: #23233a; padding: 18px; border-radius: 12px; margin: 20px 0;">
+        <p style="margin: 0 0 8px 0; color: #ffffff; font-weight: bold;">What happens next</p>
+        <ol style="margin: 0; padding-left: 18px; color: #cbd5e1; font-size: 14px; line-height: 1.6;">
+          <li>Our specialist reviews your requirements within 2 business hours.</li>
+          <li>If anything needs clarification, we reach out by email or WhatsApp at ${CONTACT.phone}.</li>
+          <li>Completed work and milestone updates appear directly in your dashboard.</li>
+        </ol>
+      </div>
+
+      <p style="font-size: 14px; color: #e2e8f0;">
+        Track your order: <a href="https://sagedo.in/dashboard" style="color: #f43f5e;">https://sagedo.in/dashboard</a><br>
+        Refund policy: <a href="https://sagedo.in/refund-policy" style="color: #f43f5e;">https://sagedo.in/refund-policy</a>
       </p>
-      
-      <p style="font-size: 16px; color: #94a3b8; margin-top: 24px;">
-        ${data.isFree ? 'Free stuff tastes the best, doesn\'t it? 😏' : 'Sit back, relax, we\'ve got this! 💪'}
-      </p>
-      
-      <p style="margin-top: 32px; color: #94a3b8; font-size: 14px;">
-        — The ${CONTACT.brandName} Team 🤖<br>
+
+      <p style="margin-top: 28px; color: #94a3b8; font-size: 14px;">
+        The ${CONTACT.brandName} Team<br>
         WhatsApp: ${CONTACT.phone}
       </p>
     </div>
@@ -118,27 +125,30 @@ export async function sendOrderConfirmationEmail(data: OrderEmailData) {
       console.error('Resend error (customer):', error);
       throw new Error(error.message);
     }
-    console.log('✉️ Order confirmation email sent to:', data.customerEmail, 'ID:', result?.id);
+    console.log('Order confirmation email sent to:', data.customerEmail, 'ID:', result?.id);
 
-    // Admin notification
-    const { error: adminError } = await resend.emails.send({
-      from: 'SAGEDO <noreply@sagedo.in>',
-      to: [ADMIN_EMAIL],
-      subject: `🆕 New Order #${shortId} - ${data.serviceName} - ₹${data.amount}`,
-      html: `
-        <div style="font-family: Arial, sans-serif;">
-          <h2>New Order Received!</h2>
-          <p><strong>Order ID:</strong> ${data.orderId}</p>
-          <p><strong>Customer:</strong> ${sanitize(data.customerName)} (${sanitize(data.customerEmail)})</p>
-          <p><strong>Service:</strong> ${sanitize(data.serviceName)}</p>
-          <p><strong>Amount:</strong> ${sanitize(amountText)}</p>
-          <p><strong>Date:</strong> ${data.orderDate}</p>
-        </div>
-      `,
-    });
+    if (!data.skipAdminEmail) {
+      const { error: adminError } = await resend.emails.send({
+        from: 'SAGEDO <noreply@sagedo.in>',
+        to: [ADMIN_EMAIL],
+        subject: `New Order #${shortId} - ${data.serviceName} - ${amountText}`,
+        html: `
+          <div style="font-family: Arial, sans-serif;">
+            <h2>New Order Received</h2>
+            <p><strong>Order ID:</strong> ${sanitize(data.orderId)}</p>
+            <p><strong>Customer:</strong> ${sanitize(data.customerName)} (${sanitize(data.customerEmail)})</p>
+            ${data.phone ? `<p><strong>Phone:</strong> ${sanitize(data.phone)}</p>` : ''}
+            <p><strong>Service:</strong> ${sanitize(data.serviceName)}</p>
+            <p><strong>Amount:</strong> ${sanitize(amountText)}</p>
+            ${data.requirementsSummary ? `<p><strong>Requirements:</strong> ${sanitize(data.requirementsSummary)}</p>` : ''}
+            <p><strong>Date:</strong> ${sanitize(data.orderDate)}</p>
+          </div>
+        `,
+      });
 
-    if (adminError) {
-      console.error('Resend error (admin):', adminError);
+      if (adminError) {
+        console.error('Resend error (admin):', adminError);
+      }
     }
   } catch (error) {
     console.error('Failed to send order confirmation email:', error);
