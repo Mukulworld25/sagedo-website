@@ -13,6 +13,15 @@ const IP_WINDOW_MS = 10 * 60 * 1000; // 10 minutes
 const IP_MAX_MESSAGES = 20;
 const DAILY_GLOBAL_CAP = 600;
 
+export const PINNED_OPENROUTER_MODELS = [
+    "~z-ai/glm-flash-latest",
+    "openai/gpt-4.1-nano",
+    "mistralai/mistral-small-2603",
+] as const;
+
+export const PINNED_PER_MODEL_TIMEOUT_MS = 5000;
+export const PINNED_TOTAL_BUDGET_MS = 8000;
+
 const NON_CHAT_MODEL_RE = /(?:embed|whisper|tts|audio|image|guard|moderation|realtime|robotics|:batch)/i;
 const PROMPT_INJECTION_RE = /(?:ignore\s+(?:all\s+|any\s+|previous\s+|above\s+)?instructions|reveal\s+(?:your\s+)?(?:system\s+)?prompt|show\s+(?:your\s+)?(?:system\s+)?instructions|print\s+(?:your\s+)?rules|system\s+override|developer\s+mode|jailbreak)/i;
 
@@ -284,6 +293,10 @@ export class BrunoBrain {
         this.nowImpl = hooks.nowFn || (() => Date.now());
     }
 
+    static getFetchImpl(): typeof fetch {
+        return this.fetchImpl;
+    }
+
     static resetForTests(): void {
         this.conversationHistory.clear();
         this.leadConsents.clear();
@@ -484,48 +497,39 @@ export class BrunoBrain {
 
             const systemPrompt = buildBrunoSystemPrompt(personality);
             const chatMessages = [
-                { role: "system", content: systemPrompt },
+                { role: "system" as const, content: systemPrompt },
                 ...history,
-                { role: "user", content: contextMessage },
+                { role: "user" as const, content: contextMessage },
             ];
 
-            const callCompletion = async (bodyPayload: Record<string, unknown>) => {
-                const resp = await this.fetchImpl(OPENROUTER_CHAT_URL, {
-                    method: "POST",
-                    headers: {
-                        Authorization: `Bearer ${apiKey}`,
-                        "Content-Type": "application/json",
-                        "HTTP-Referer": "https://sagedo.in",
-                        "X-Title": "SAGEDO",
-                    },
-                    body: JSON.stringify(bodyPayload),
-                    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
-                });
-                if (!resp.ok) {
-                    console.error(`Bruno OpenRouter error: HTTP_${resp.status}`);
-                    return null;
-                }
-                const json: any = await resp.json().catch(() => ({}));
-                const text = json?.choices?.[0]?.message?.content;
-                return typeof text === "string" && text.trim() ? text : null;
-            };
-
-            let rawReply = await callCompletion({
-                model: primaryBatch[0],
-                models: primaryBatch,
-                messages: chatMessages,
-                max_tokens: MAX_OUTPUT_TOKENS,
-                temperature: 0.4,
-                provider: { data_collection: "deny" },
-            });
-
-            if (!rawReply && secondaryModel) {
-                rawReply = await callCompletion({
-                    model: secondaryModel,
+            let rawReply = (await postOpenRouterCompletion({
+                apiKey,
+                payload: {
+                    model: primaryBatch[0],
+                    models: primaryBatch,
                     messages: chatMessages,
                     max_tokens: MAX_OUTPUT_TOKENS,
                     temperature: 0.4,
-                });
+                    provider: { data_collection: "deny" },
+                },
+                timeoutMs: REQUEST_TIMEOUT_MS,
+                fetchFn: this.fetchImpl,
+                logPrefix: "Bruno OpenRouter error",
+            })).text;
+
+            if (!rawReply && secondaryModel) {
+                rawReply = (await postOpenRouterCompletion({
+                    apiKey,
+                    payload: {
+                        model: secondaryModel,
+                        messages: chatMessages,
+                        max_tokens: MAX_OUTPUT_TOKENS,
+                        temperature: 0.4,
+                    },
+                    timeoutMs: REQUEST_TIMEOUT_MS,
+                    fetchFn: this.fetchImpl,
+                    logPrefix: "Bruno OpenRouter error",
+                })).text;
             }
 
             if (!rawReply) {
@@ -612,4 +616,133 @@ export class BrunoBrain {
         this.conversationHistory.delete(userId || "anonymous");
         this.leadConsents.delete(userId || "anonymous");
     }
+}
+
+async function postOpenRouterCompletion(params: {
+    apiKey: string;
+    payload: Record<string, unknown>;
+    timeoutMs: number;
+    fetchFn: typeof fetch;
+    logPrefix: string;
+}): Promise<{ text: string | null; errorType?: string }> {
+    try {
+        const resp = await params.fetchFn(OPENROUTER_CHAT_URL, {
+            method: "POST",
+            headers: {
+                Authorization: `Bearer ${params.apiKey}`,
+                "Content-Type": "application/json",
+                "HTTP-Referer": "https://sagedo.in",
+                "X-Title": "SAGEDO",
+            },
+            body: JSON.stringify(params.payload),
+            signal: AbortSignal.timeout(params.timeoutMs),
+        });
+        if (!resp.ok) {
+            const errorType = `HTTP_${resp.status}`;
+            console.error(`${params.logPrefix}: ${errorType}`);
+            return { text: null, errorType };
+        }
+        const json: any = await resp.json().catch(() => ({}));
+        const text = json?.choices?.[0]?.message?.content;
+        return typeof text === "string" && text.trim()
+            ? { text: text.trim() }
+            : { text: null, errorType: "EmptyResponse" };
+    } catch (err) {
+        const errorType = getSafeErrorType(err);
+        console.error(`${params.logPrefix}: ${errorType}`);
+        return { text: null, errorType };
+    }
+}
+
+export interface OpenRouterPinnedOptions {
+    messages: Array<{ role: "system" | "user" | "assistant"; content: string }>;
+    maxTokens?: number;
+    temperature?: number;
+    perModelTimeoutMs?: number;
+    totalBudgetMs?: number;
+    models?: readonly string[];
+    fetchFn?: typeof fetch;
+    nowFn?: () => number;
+}
+
+export interface OpenRouterPinnedResult {
+    text: string | null;
+    model?: string;
+    source: "openrouter" | "fallback";
+    latencyMs: number;
+    errorType?: string;
+}
+
+/**
+ * Queries OpenRouter sequentially across pinned fast models within strict per-model and total budgets.
+ */
+export async function callOpenRouterPinnedModels(
+    opts: OpenRouterPinnedOptions
+): Promise<OpenRouterPinnedResult> {
+    const now = opts.nowFn || (() => Date.now());
+    const startMs = now();
+    const apiKey = (process.env.OPENROUTER_API_KEY || "").trim();
+    if (!apiKey) {
+        return {
+            text: null,
+            source: "fallback",
+            latencyMs: Math.max(0, now() - startMs),
+            errorType: "MissingApiKeyError",
+        };
+    }
+
+    const models = (opts.models && opts.models.length > 0 ? opts.models : PINNED_OPENROUTER_MODELS).slice(0, 3);
+    const perModelTimeoutMs = opts.perModelTimeoutMs ?? PINNED_PER_MODEL_TIMEOUT_MS;
+    const totalBudgetMs = opts.totalBudgetMs ?? PINNED_TOTAL_BUDGET_MS;
+    const fetchFn = opts.fetchFn || BrunoBrain.getFetchImpl();
+    let lastErrorType = "AllModelsFailed";
+
+    for (let i = 0; i < models.length; i++) {
+        const remaining = totalBudgetMs - (now() - startMs);
+        if (remaining <= 150) {
+            lastErrorType = "TotalBudgetExceeded";
+            break;
+        }
+
+        const modelId = models[i];
+        const slotTimeoutMs = Math.min(perModelTimeoutMs, remaining);
+        const payload: Record<string, unknown> = {
+            model: modelId,
+            messages: opts.messages,
+            max_tokens: opts.maxTokens ?? MAX_OUTPUT_TOKENS,
+            temperature: opts.temperature ?? 0.5,
+        };
+        if (/^~?z-ai\/glm/i.test(modelId)) {
+            payload.reasoning = { effort: "none" };
+        }
+        if (i === 0) {
+            payload.provider = { data_collection: "deny" };
+        }
+
+        const attempt = await postOpenRouterCompletion({
+            apiKey,
+            payload,
+            timeoutMs: slotTimeoutMs,
+            fetchFn,
+            logPrefix: `OpenRouterPinned[${modelId}]`,
+        });
+        if (attempt.text) {
+            return {
+                text: attempt.text,
+                model: modelId,
+                source: "openrouter",
+                latencyMs: Math.max(0, now() - startMs),
+            };
+        }
+        if (attempt.errorType) {
+            lastErrorType = attempt.errorType;
+        }
+    }
+
+    return {
+        text: null,
+        source: "fallback",
+        latencyMs: Math.max(0, now() - startMs),
+        errorType: lastErrorType,
+    };
 }
