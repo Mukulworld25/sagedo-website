@@ -31,6 +31,7 @@ import {
 import { registerWallOfFameRoutes } from "./wall-of-fame.js";
 import { registerSiteDraftRoutes } from "./site-draft.js";
 import { registerFunnelRoutes, trackFunnelEventServer } from "./funnel.js";
+import { registerMobileChatRoutes } from "./mobile-chat.js";
 import { BrunoBrain } from "./bruno.js";
 import { insertContactMessageSchema } from "../shared/schema.js";
 import { getPricingPackage, calculateDueToday, normalizePaymentPlan, validateOrderSubmissionPrice } from "../shared/pricing.js";
@@ -2124,70 +2125,10 @@ export async function registerRoutes(app: Express): Promise<void> {
   app.post('/api/bruno/chat', handleBrunoPost);
 
   // ═══════════════════════════════════════════════
-  // MOBILE APP - Server-Side Gemini Proxy
-  // Keeps GEMINI_API_KEY secure on server
+  // MOBILE APP - OpenRouter Proxy (replaces Gemini)
+  // Preserves exact { text, groundingMetadata: null } contract
   // ═══════════════════════════════════════════════
-
-  app.post('/api/mobile/chat', async (req: any, res) => {
-    try {
-      const { message, history, image, mode, location, userPrefs } = req.body;
-      if (!message && !image) return res.status(400).json({ message: "Message or image required" });
-
-      if (!process.env.GEMINI_API_KEY) {
-        return res.status(503).json({ text: "AI service is not configured. Please contact support." });
-      }
-
-      const { GoogleGenerativeAI } = await import('@google/generative-ai');
-      const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
-
-      const personaMap: Record<string, string> = {
-        pro: "a sharp productivity consultant focused on efficiency, career growth, and executive communication",
-        business: "a growth strategist specialized in marketing psychology, conversion, and business scaling",
-        creative: "an imaginative partner for boundary-pushing content, scripting, and visual storytelling"
-      };
-
-      const baseInstruction = `You are Sage, the core intelligence of SAGE DO. You are not a bot; you are an AI Operating System.`;
-      const namePart = userPrefs?.name ? ` User: ${userPrefs.name}.` : "";
-      const personaText = userPrefs?.persona ? ` Persona: ${personaMap[userPrefs.persona] || personaMap.business}.` : ` Persona: ${personaMap.business}.`;
-      const toneText = userPrefs?.tone ? ` Tone: ${userPrefs.tone}.` : "";
-      const systemInstruction = `${baseInstruction}${namePart}${personaText}${toneText} Use professional Markdown. Be brilliant, concise, and helpful. Always provide actionable next steps.`;
-
-      let modelName = 'gemini-1.5-flash';
-      const chatMode = mode || 'standard';
-
-      if (chatMode === 'thinking') modelName = 'gemini-1.5-pro';
-
-      const model = genAI.getGenerativeModel({
-        model: modelName,
-        systemInstruction,
-      });
-
-      // Build conversation history
-      const contents: any[] = (history || []).map((msg: any) => ({
-        role: msg.role,
-        parts: [
-          ...(msg.image ? [{ inlineData: { mimeType: 'image/jpeg', data: msg.image.split(',')[1] || msg.image } }] : []),
-          { text: msg.text }
-        ]
-      }));
-
-      // Add current message
-      const currentParts: any[] = [];
-      if (image) {
-        currentParts.push({ inlineData: { mimeType: 'image/jpeg', data: image.split(',')[1] || image } });
-      }
-      currentParts.push({ text: message || "Analyze this image." });
-      contents.push({ role: 'user', parts: currentParts });
-
-      const result = await model.generateContent({ contents });
-      const responseText = result.response.text();
-
-      res.json({ text: responseText, groundingMetadata: null });
-    } catch (error: any) {
-      console.error("Mobile chat proxy error:", error);
-      res.status(500).json({ text: "Sorry, something went wrong. Please try again." });
-    }
-  });
+  registerMobileChatRoutes(app);
 
 
 
