@@ -1,5 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
 import http from "node:http";
 import express from "express";
 import {
@@ -13,8 +15,14 @@ import { REQUIRED_HEALTH_ENV_KEYS, HEALTH_CHECK_ENV_KEYS } from "./app.js";
 import {
   MOBILE_CHAT_IP_MAX_REQUESTS,
   MOBILE_CHAT_MAX_INPUT_CHARS,
+  MOBILE_VOICE_MAX_INPUT_CHARS,
   registerMobileChatRoutes,
 } from "./mobile-chat.js";
+import {
+  ALLOWED_CLIENT_VITE_VARS,
+  auditClientViteEnvUsage,
+  findDisallowedViteEnvReadsInSource,
+} from "../scripts/check-client-env.mjs";
 
 async function withMobileChatServer<T>(
   run: (baseUrl: string) => Promise<T>
@@ -279,4 +287,140 @@ test("POST /api/mobile/chat rejects bad/oversized inputs with 400 and enforces p
 test("GEMINI_API_KEY is removed from /api/health required and reported env keys", () => {
   assert.ok(!REQUIRED_HEALTH_ENV_KEYS.includes("GEMINI_API_KEY" as any));
   assert.ok(!HEALTH_CHECK_ENV_KEYS.includes("GEMINI_API_KEY" as any));
+});
+
+test("POST /api/mobile/voice succeeds via OpenRouter pinned models and strips Markdown for speech", async () => {
+  const origOpenRouter = process.env.OPENROUTER_API_KEY;
+  process.env.OPENROUTER_API_KEY = "or-voice-test";
+  BrunoBrain.resetForTests();
+
+  const capturedBodies: any[] = [];
+  BrunoBrain.setTestHooks({
+    fetchFn: async (_url, init) => {
+      capturedBodies.push(JSON.parse(String(init?.body || "{}")));
+      return new Response(
+        JSON.stringify({
+          choices: [
+            {
+              message: {
+                content: "**SEO Fix** starts at Rs 499 — message us on WhatsApp.",
+              },
+            },
+          ],
+        }),
+        { status: 200 }
+      );
+    },
+  });
+
+  try {
+    await withMobileChatServer(async (baseUrl) => {
+      const resp = await fetch(`${baseUrl}/api/mobile/voice`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-Forwarded-For": "203.0.113.150" },
+        body: JSON.stringify({
+          transcript: "What does SEO Fix cost?",
+          history: [{ role: "user", text: "Hi Sage" }],
+        }),
+      });
+      assert.equal(resp.status, 200);
+      assert.equal(resp.headers.get("x-voice-source"), "openrouter");
+      const json: any = await resp.json();
+      assert.equal(json.source, "openrouter");
+      assert.equal(json.groundingMetadata, null);
+      assert.equal(json.reply, json.transcription);
+      assert.equal(json.reply, json.text);
+      assert.ok(!json.reply.includes("**"));
+      assert.ok(!json.reply.includes("\u2014"));
+      assert.match(json.reply, /SEO Fix starts at Rs 499/);
+      assert.equal(capturedBodies[0].model, PINNED_OPENROUTER_MODELS[0]);
+      assert.equal(capturedBodies[0].max_tokens, 220);
+    });
+  } finally {
+    BrunoBrain.resetForTests();
+    if (origOpenRouter === undefined) delete process.env.OPENROUTER_API_KEY;
+    else process.env.OPENROUTER_API_KEY = origOpenRouter;
+  }
+});
+
+test("POST /api/mobile/voice returns 200 fallback on upstream error, 400 on bad input, and 429 on rate limit", async () => {
+  const origOpenRouter = process.env.OPENROUTER_API_KEY;
+  process.env.OPENROUTER_API_KEY = "or-voice-test";
+  BrunoBrain.resetForTests();
+
+  let failUpstream = true;
+  BrunoBrain.setTestHooks({
+    fetchFn: async () => {
+      if (failUpstream) return new Response("down", { status: 502 });
+      return new Response(JSON.stringify({ choices: [{ message: { content: "Ready." } }] }), { status: 200 });
+    },
+  });
+
+  try {
+    await withMobileChatServer(async (baseUrl) => {
+      // 1. Upstream failure -> HTTP 200 friendly fallback (never 5xx)
+      const fallbackRes = await fetch(`${baseUrl}/api/mobile/voice`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-Forwarded-For": "203.0.113.151" },
+        body: JSON.stringify({ transcript: "Tell me pricing" }),
+      });
+      assert.equal(fallbackRes.status, 200);
+      assert.equal(fallbackRes.headers.get("x-voice-source"), "fallback");
+      const fallbackJson: any = await fallbackRes.json();
+      assert.equal(fallbackJson.source, "fallback");
+      assert.match(fallbackJson.reply, /Rs 499/);
+
+      // 2. Bad inputs -> 400
+      for (const bad of [{}, { transcript: "  " }, { transcript: 99 }, { transcript: "hi", history: "bad" }, { transcript: "x".repeat(MOBILE_VOICE_MAX_INPUT_CHARS + 1) }]) {
+        const badRes = await fetch(`${baseUrl}/api/mobile/voice`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "X-Forwarded-For": "203.0.113.152" },
+          body: JSON.stringify(bad),
+        });
+        assert.equal(badRes.status, 400);
+      }
+
+      // 3. Rate limit -> 429 after 20 req / 10min per IP
+      failUpstream = false;
+      for (let i = 0; i < MOBILE_CHAT_IP_MAX_REQUESTS; i++) {
+        const ok = await fetch(`${baseUrl}/api/mobile/voice`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "X-Forwarded-For": "203.0.113.153" },
+          body: JSON.stringify({ transcript: `voice ping ${i}` }),
+        });
+        assert.equal(ok.status, 200);
+      }
+      const rateLimited = await fetch(`${baseUrl}/api/mobile/voice`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-Forwarded-For": "203.0.113.153" },
+        body: JSON.stringify({ transcript: "voice over limit" }),
+      });
+      assert.equal(rateLimited.status, 429);
+    });
+  } finally {
+    BrunoBrain.resetForTests();
+    if (origOpenRouter === undefined) delete process.env.OPENROUTER_API_KEY;
+    else process.env.OPENROUTER_API_KEY = origOpenRouter;
+  }
+});
+
+test("Client bundle only reads allowlisted import.meta.env.VITE_* vars and has no Gemini SDK dependencies", () => {
+  const report = auditClientViteEnvUsage(process.cwd());
+  assert.ok(report.filesScanned > 10);
+  assert.deepEqual(report.violations, []);
+  for (const read of report.allowedReads) {
+    assert.ok(ALLOWED_CLIENT_VITE_VARS.has(read.varName));
+  }
+
+  // Verify the guard catches any accidental client secret leak like VITE_GEMINI_API_KEY
+  const caught = findDisallowedViteEnvReadsInSource(
+    "const k = import.meta.env.VITE_GEMINI_API_KEY || '';",
+    "client/src/fake.tsx"
+  );
+  assert.deepEqual(caught, [{ file: "client/src/fake.tsx", varName: "VITE_GEMINI_API_KEY" }]);
+
+  // Verify @google/genai and @google/generative-ai are removed from package.json
+  const pkg = JSON.parse(fs.readFileSync(path.join(process.cwd(), "package.json"), "utf8"));
+  assert.equal(pkg.dependencies?.["@google/genai"], undefined);
+  assert.equal(pkg.dependencies?.["@google/generative-ai"], undefined);
 });

@@ -8,10 +8,12 @@ import {
 import { CONTACT } from "../shared/contact.js";
 
 export const MOBILE_CHAT_MAX_INPUT_CHARS = 2000;
+export const MOBILE_VOICE_MAX_INPUT_CHARS = 1000;
 export const MOBILE_CHAT_MAX_HISTORY_ITEMS = 10;
 export const MOBILE_CHAT_MAX_HISTORY_CHARS = 800;
 export const MOBILE_CHAT_STANDARD_MAX_TOKENS = 400;
 export const MOBILE_CHAT_THINKING_MAX_TOKENS = 500;
+export const MOBILE_VOICE_MAX_OUTPUT_TOKENS = 220;
 export const MOBILE_CHAT_MAX_IMAGE_CHARS = 7_000_000;
 export const MOBILE_CHAT_IP_WINDOW_MS = 10 * 60 * 1000;
 export const MOBILE_CHAT_IP_MAX_REQUESTS = 20;
@@ -84,7 +86,7 @@ export function buildMobileFallbackReply(message: string, hasImage = false): str
       `or chat with our human team anytime on WhatsApp at ${CONTACT.phone}.`
     );
   }
-  if (/(price|cost|seo|whatsapp|crm|quote|package)/i.test(lower)) {
+  if (/(price|pricing|cost|seo|whatsapp|crm|quote|package)/i.test(lower)) {
     return (
       `Quick start options: SEO Fix Rs 499, WhatsApp Auto-Reply Setup Rs 999, Full Visibility Fix (SEO + AEO + GEO) Rs 1,500, ` +
       `and full websites starting at Rs 10,000. Message our team on WhatsApp at ${CONTACT.phone} for a quick human reply.`
@@ -112,6 +114,36 @@ export function createMobileChatLimiter(maxRequests = MOBILE_CHAT_IP_MAX_REQUEST
       });
     },
   });
+}
+
+function sanitizeConversationHistory(
+  history: unknown
+): Array<{ role: "user" | "assistant"; content: string }> {
+  if (!Array.isArray(history)) return [];
+  return history
+    .slice(-MOBILE_CHAT_MAX_HISTORY_ITEMS)
+    .map((item: any) => {
+      const role: "user" | "assistant" =
+        item?.role === "model" || item?.role === "assistant" ? "assistant" : "user";
+      const rawText =
+        typeof item?.text === "string"
+          ? item.text
+          : typeof item?.content === "string"
+            ? item.content
+            : "";
+      const trimmed = rawText.trim().slice(0, MOBILE_CHAT_MAX_HISTORY_CHARS);
+      return trimmed ? { role, content: trimmed } : null;
+    })
+    .filter((item): item is { role: "user" | "assistant"; content: string } => item !== null);
+}
+
+function stripMarkdownForSpeech(text: string): string {
+  return text
+    .replace(/\u2014/g, "-")
+    .replace(/```[\s\S]*?```/g, " ")
+    .replace(/[*_`#>]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
 }
 
 export async function handleMobileChatPost(req: any, res: any) {
@@ -149,19 +181,7 @@ export async function handleMobileChatPost(req: any, res: any) {
 
     const sessionUser = req.session?.user;
     const systemInstruction = buildMobileSystemInstruction(userPrefs, location, sessionUser?.name);
-
-    const sanitizedHistory: Array<{ role: "user" | "assistant"; content: string }> = Array.isArray(history)
-      ? history
-          .slice(-MOBILE_CHAT_MAX_HISTORY_ITEMS)
-          .map((item: any) => {
-            const role: "user" | "assistant" =
-              item?.role === "model" || item?.role === "assistant" ? "assistant" : "user";
-            const rawText = typeof item?.text === "string" ? item.text : typeof item?.content === "string" ? item.content : "";
-            const trimmed = rawText.trim().slice(0, MOBILE_CHAT_MAX_HISTORY_CHARS);
-            return trimmed ? { role, content: trimmed } : null;
-          })
-          .filter((item): item is { role: "user" | "assistant"; content: string } => item !== null)
-      : [];
+    const sanitizedHistory = sanitizeConversationHistory(history);
 
     const userContent = hasImage
       ? trimmedMessage
@@ -238,6 +258,124 @@ export async function handleMobileChatPost(req: any, res: any) {
   }
 }
 
-export function registerMobileChatRoutes(app: Express, limiter = createMobileChatLimiter()): void {
-  app.post("/api/mobile/chat", limiter, handleMobileChatPost);
+export async function handleMobileVoicePost(req: any, res: any) {
+  const reqStartMs = Date.now();
+  try {
+    const body = req.body && typeof req.body === "object" && !Array.isArray(req.body) ? req.body : {};
+    const rawTranscript = body.transcript !== undefined ? body.transcript : body.message;
+    const history = body.history;
+
+    if (rawTranscript !== undefined && rawTranscript !== null && typeof rawTranscript !== "string") {
+      return res.status(400).json({ message: "Invalid transcript format" });
+    }
+    if (history !== undefined && history !== null && !Array.isArray(history)) {
+      return res.status(400).json({ message: "Invalid history format" });
+    }
+
+    const trimmedTranscript = typeof rawTranscript === "string" ? rawTranscript.trim() : "";
+    if (!trimmedTranscript) {
+      return res.status(400).json({ message: "Voice transcript required" });
+    }
+    if (trimmedTranscript.length > MOBILE_VOICE_MAX_INPUT_CHARS) {
+      return res.status(400).json({
+        message: `Transcript too long (max ${MOBILE_VOICE_MAX_INPUT_CHARS} characters)`,
+      });
+    }
+
+    const sessionUser = req.session?.user;
+    const systemInstruction =
+      `You are Sage, SAGEDO's voice assistant.${sessionUser?.name ? ` User: ${sanitizeHeaderString(sessionUser.name, 60)}.` : ""} ` +
+      `Reply in 1 to 3 clear spoken sentences in plain English. Do not use Markdown formatting, bullet points, or em dashes. ` +
+      `When asked about prices, quote SEO Fix at Rs 499, WhatsApp Auto-Reply Setup at Rs 999, Full Visibility Fix at Rs 1,500, websites starting at Rs 10,000, and custom CRM at Rs 30,000, and offer human help on WhatsApp at ${CONTACT.phone}.`;
+
+    const sanitizedHistory = sanitizeConversationHistory(history);
+    const messages: Array<{ role: "system" | "user" | "assistant"; content: string }> = [
+      { role: "system", content: systemInstruction },
+      ...sanitizedHistory,
+      { role: "user", content: trimmedTranscript },
+    ];
+
+    const aiResult = await mobileChatDeps.callOpenRouterPinnedModels({
+      messages,
+      maxTokens: MOBILE_VOICE_MAX_OUTPUT_TOKENS,
+      temperature: 0.5,
+      perModelTimeoutMs: PINNED_PER_MODEL_TIMEOUT_MS,
+      totalBudgetMs: PINNED_TOTAL_BUDGET_MS,
+    });
+
+    const latencyMs = Math.max(0, Date.now() - reqStartMs);
+    if (aiResult.text) {
+      const cleanReply = stripMarkdownForSpeech(aiResult.text);
+      res.setHeader("X-Voice-Source", "openrouter");
+      res.setHeader("X-Voice-Latency-Ms", String(latencyMs));
+      console.info(
+        JSON.stringify({
+          event: "mobile_voice_complete",
+          source: "openrouter",
+          model: aiResult.model,
+          latencyMs,
+          authenticated: Boolean(sessionUser?.id),
+        })
+      );
+      return res.status(200).json({
+        reply: cleanReply,
+        transcription: cleanReply,
+        text: cleanReply,
+        source: "openrouter",
+        groundingMetadata: null,
+      });
+    }
+
+    const fallbackReply = stripMarkdownForSpeech(buildMobileFallbackReply(trimmedTranscript, false));
+    res.setHeader("X-Voice-Source", "fallback");
+    res.setHeader("X-Voice-Latency-Ms", String(latencyMs));
+    console.warn(
+      JSON.stringify({
+        event: "mobile_voice_complete",
+        source: "fallback",
+        errorType: aiResult.errorType || "AllModelsFailed",
+        latencyMs,
+        authenticated: Boolean(sessionUser?.id),
+      })
+    );
+    return res.status(200).json({
+      reply: fallbackReply,
+      transcription: fallbackReply,
+      text: fallbackReply,
+      source: "fallback",
+      groundingMetadata: null,
+    });
+  } catch (err: any) {
+    const latencyMs = Math.max(0, Date.now() - reqStartMs);
+    const errorType = err?.name && err.name !== "Error" ? err.name : err?.code || "MobileVoiceError";
+    console.error(
+      JSON.stringify({
+        event: "mobile_voice_complete",
+        source: "fallback",
+        errorType,
+        latencyMs,
+      })
+    );
+    if (!res.headersSent) {
+      res.setHeader("X-Voice-Source", "fallback");
+      res.setHeader("X-Voice-Latency-Ms", String(latencyMs));
+      const safeReply = stripMarkdownForSpeech(buildMobileFallbackReply("", false));
+      return res.status(200).json({
+        reply: safeReply,
+        transcription: safeReply,
+        text: safeReply,
+        source: "fallback",
+        groundingMetadata: null,
+      });
+    }
+  }
+}
+
+export function registerMobileChatRoutes(
+  app: Express,
+  chatLimiter = createMobileChatLimiter(),
+  voiceLimiter = createMobileChatLimiter()
+): void {
+  app.post("/api/mobile/chat", chatLimiter, handleMobileChatPost);
+  app.post("/api/mobile/voice", voiceLimiter, handleMobileVoicePost);
 }
