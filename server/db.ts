@@ -48,6 +48,7 @@ export const db = isDatabaseConfigured
 export interface DatabasePingResult {
     ok: boolean;
     status: 'ok' | `error: ${string}`;
+    latencyMs?: number;
 }
 
 function sanitizeDbErrorMessage(err: unknown): string {
@@ -69,14 +70,24 @@ function sanitizeDbErrorMessage(err: unknown): string {
 }
 
 let inFlightPing: Promise<DatabasePingResult> | null = null;
+let lastHealthyPing: { atMs: number; result: DatabasePingResult } | null = null;
 
 /**
  * Verifies PostgreSQL connectivity with a bounded SELECT 1 query and coalesces
  * concurrent calls so warm serverless instances do not exhaust small pool limits.
  */
-export async function pingDatabase(timeoutMs = 2000): Promise<DatabasePingResult> {
+export async function pingDatabase(timeoutMs = 2000, maxCacheMs = 0): Promise<DatabasePingResult> {
     if (!isDatabaseConfigured || !pool) {
         return { ok: false, status: 'error: DATABASE_URL missing or placeholder' };
+    }
+
+    const now = Date.now();
+    if (
+        maxCacheMs > 0 &&
+        lastHealthyPing &&
+        now - lastHealthyPing.atMs <= maxCacheMs
+    ) {
+        return { ...lastHealthyPing.result, latencyMs: 0 };
     }
 
     if (inFlightPing) {
@@ -84,6 +95,7 @@ export async function pingDatabase(timeoutMs = 2000): Promise<DatabasePingResult
     }
 
     inFlightPing = (async (): Promise<DatabasePingResult> => {
+        const startedAt = Date.now();
         let timer: ReturnType<typeof setTimeout> | undefined;
         try {
             const queryPromise = pool.query('SELECT 1');
@@ -97,9 +109,20 @@ export async function pingDatabase(timeoutMs = 2000): Promise<DatabasePingResult
             });
 
             await Promise.race([queryPromise, timeoutPromise]);
-            return { ok: true, status: 'ok' };
+            const result: DatabasePingResult = {
+                ok: true,
+                status: 'ok',
+                latencyMs: Math.max(0, Date.now() - startedAt),
+            };
+            lastHealthyPing = { atMs: Date.now(), result };
+            return result;
         } catch (err) {
-            return { ok: false, status: `error: ${sanitizeDbErrorMessage(err)}` };
+            lastHealthyPing = null;
+            return {
+                ok: false,
+                status: `error: ${sanitizeDbErrorMessage(err)}`,
+                latencyMs: Math.max(0, Date.now() - startedAt),
+            };
         } finally {
             if (timer !== undefined) {
                 clearTimeout(timer);

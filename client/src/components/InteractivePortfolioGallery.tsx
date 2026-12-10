@@ -827,6 +827,8 @@ export function InteractivePortfolioGallery() {
                         alt={`${selectedProject.title} Desktop View`}
                         width={800}
                         height={500}
+                        loading="lazy"
+                        decoding="async"
                         className="w-full h-auto object-cover object-top"
                       />
                     </div>
@@ -840,6 +842,10 @@ export function InteractivePortfolioGallery() {
                       <img
                         src={selectedProject.mobileImage}
                         alt={`${selectedProject.title} Mobile View`}
+                        width={340}
+                        height={440}
+                        loading="lazy"
+                        decoding="async"
                         className="w-full h-auto object-cover object-top"
                       />
                     </div>

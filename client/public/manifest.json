@@ -3,21 +3,15 @@
     "name": "SAGEDO - AI Assistant",
     "icons": [
         {
-            "src": "/sagedo_logo_transparent.png",
-            "type": "image/png",
+            "src": "/sagedo_logo_mobile.webp",
+            "type": "image/webp",
             "sizes": "192x192",
             "purpose": "any"
         },
         {
-            "src": "/sagedo_logo_transparent.png",
-            "type": "image/png",
-            "sizes": "512x512",
-            "purpose": "any"
-        },
-        {
-            "src": "/sagedo_logo_transparent.png",
-            "sizes": "64x64 32x32 24x24 16x16",
-            "type": "image/png"
+            "src": "/sagedo_logo_sm.webp",
+            "type": "image/webp",
+            "sizes": "64x64 32x32 24x24 16x16"
         }
     ],
     "start_url": "/",
