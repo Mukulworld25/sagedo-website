@@ -1002,6 +1002,13 @@ const routes = [
     title: "Partner Program Portal | SAGEDO",
     description: "Partner with SAGEDO as your NDA-backed white-label build arm for client websites, apps, and AI systems.",
     content: `<h1>Agency Partner Program</h1><p>Visit <a href="/agency-partner">White-Label Agency Partner Program</a> to apply.</p>`,
+  },
+  {
+    path: '/app',
+    noindex: true,
+    title: "SAGEDO AI Workspace | Mobile Assistant & Orders",
+    description: "Use Sage chat, voice assistant, and quick order tracking in the SAGEDO web app.",
+    content: `<h1>SAGEDO AI Workspace</h1><p>Interactive web app for Sage AI assistant and quick SAGEDO service orders.</p>`,
   }
 ];
 

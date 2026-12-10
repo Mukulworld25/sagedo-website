@@ -110,6 +110,10 @@
     {
       "source": "/build-my-site/d/:id",
       "destination": "/build-my-site/index.html"
+    },
+    {
+      "source": "/app/:path*",
+      "destination": "/app/index.html"
     }
   ]
 }
