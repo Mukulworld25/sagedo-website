@@ -1,4 +1,4 @@
-import { useState } from "react";
+import React, { Suspense, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Link } from "wouter";
@@ -8,8 +8,8 @@ import { useCurrency } from "@/contexts/CurrencyContext";
 import { apiRequest } from "@/lib/queryClient";
 import { allServices, ServiceDetail } from "@/data/serviceData";
 import { SMB_LAUNCHPAD_PACKAGES, ENTERPRISE_SOVEREIGN_SUITES } from "@/config/pricing";
-import ServiceDetailModal from "@/components/ServiceDetailModal";
-import ShowroomSection from "@/components/ShowroomSection";
+const ServiceDetailModal = React.lazy(() => import("@/components/ServiceDetailModal"));
+const ShowroomSection = React.lazy(() => import("@/components/ShowroomSection"));
 import { motion, AnimatePresence } from "framer-motion";
 import { clsx } from "clsx";
 import { Helmet } from "react-helmet-async";
@@ -186,7 +186,11 @@ export default function Services() {
           ]
         })}</script>
       </Helmet>
-      <ServiceDetailModal service={selectedService} isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} />
+      <Suspense fallback={null}>
+        {isModalOpen && (
+          <ServiceDetailModal service={selectedService} isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} />
+        )}
+      </Suspense>
 
       {/* HERO SECTION */}
       <div className="relative pt-20 pb-6 px-4 overflow-hidden">
@@ -358,6 +362,10 @@ export default function Services() {
                   <img
                     src={service.imageUrl}
                     alt={service.name}
+                    width={400}
+                    height={160}
+                    loading="lazy"
+                    decoding="async"
                     className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
                   />
                   <div className="absolute bottom-4 left-4 z-20">
@@ -633,6 +641,10 @@ export default function Services() {
                               <img
                                 src={service.imageUrl}
                                 alt={service.name}
+                                width={400}
+                                height={300}
+                                loading="lazy"
+                                decoding="async"
                                 className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
                               />
                               {service.badge && (
@@ -996,7 +1008,9 @@ export default function Services() {
 
                   {/* SAGEDO MASTER SHOWROOM (All Categories & 3-5 Design Samples) */}
                   <div className="mb-14">
-                    <ShowroomSection />
+                    <Suspense fallback={<div className="h-64 rounded-2xl bg-white/[0.02] border border-white/5" />}>
+                      <ShowroomSection />
+                    </Suspense>
                   </div>
 
                   {/* 1. TURNKEY COMBOS */}
@@ -1035,6 +1049,10 @@ export default function Services() {
                             <img
                               src={service.imageUrl}
                               alt={service.name}
+                              width={400}
+                              height={160}
+                              loading="lazy"
+                              decoding="async"
                               className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
                             />
                             <div className="absolute bottom-4 left-4 z-20">

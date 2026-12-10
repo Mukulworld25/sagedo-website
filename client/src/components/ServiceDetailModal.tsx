@@ -22,6 +22,10 @@ export default function ServiceDetailModal({ service, isOpen, onClose }: Service
                     <img
                         src={service.imageUrl}
                         alt={service.name}
+                        width={800}
+                        height={224}
+                        loading="lazy"
+                        decoding="async"
                         className="w-full h-full object-cover"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-black via-black/50 to-transparent" />

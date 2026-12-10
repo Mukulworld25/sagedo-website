@@ -38,3 +38,6 @@ scripts/prepare_git_scrub.py
 
 # Confidential client invoices
 invoices/
+
+# Local read-only audit reports
+audit/

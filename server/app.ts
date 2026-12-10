@@ -191,7 +191,7 @@ export async function createApp(): Promise<Express> {
 
   app.get("/api/health", async (_req, res) => {
     res.setHeader("Cache-Control", "no-store, max-age=0");
-    const dbPing = await pingDatabase(2000);
+    const dbPing = await pingDatabase(2000, 0);
     const snapshot = evaluateHealthSnapshot(dbPing);
     return res.status(200).json({
       status: snapshot.status,
@@ -200,6 +200,7 @@ export async function createApp(): Promise<Express> {
       environment: process.env.VERCEL_ENV || process.env.NODE_ENV || "development",
       storage: storageMode,
       db: dbPing.status,
+      dbLatencyMs: dbPing.latencyMs ?? null,
       env: snapshot.env,
     });
   });
@@ -229,7 +230,7 @@ export async function createApp(): Promise<Express> {
       if (!isDatabaseConfigured) {
         return res.status(503).json({ message: "Service unavailable" });
       }
-      const dbPing = await pingDatabase(2000);
+      const dbPing = await pingDatabase(2000, 15000);
       if (!dbPing.ok) {
         console.error(`Production DB guard blocked ${req.method} ${req.path}: ${dbPing.status}`);
         return res.status(503).json({ message: "Service unavailable" });
