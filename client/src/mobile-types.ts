@@ -1,45 +1,16 @@
+import type { PricingPackage } from "@shared/pricing";
 
-export interface User {
-  name: string;
-  email: string;
-  plan: 'Free' | 'Pro' | 'Enterprise';
-  walletBalance: number;
-  stats: {
-    documents: number;
-    streak: number;
-    words: number;
-  };
-}
+export type MobileTab = "home" | "bruno" | "orders" | "services" | "more";
 
-export interface Notification {
+export interface BrunoChatMessage {
   id: string;
-  title: string;
-  message: string;
-  time: string;
-  isRead: boolean;
-  type: 'order' | 'promo' | 'system';
-}
-
-export interface ChatMessage {
-  id: string;
-  role: 'user' | 'model';
+  role: "user" | "model";
   text: string;
-  image?: string; 
-  timestamp: Date;
+  options?: string[];
   isError?: boolean;
-  groundingMetadata?: any;
 }
 
-export enum AppRoute {
-  ONBOARDING = 'onboarding',
-  HOME = 'home',
-  SERVICES = 'services',
-  PLACE_ORDER = 'place_order',
-  TRACK = 'track',
-  PROFILE = 'profile',
-  CHAT = 'chat',
-  TOOL_IMAGE_EDITOR = 'tool_image_editor',
-  NOTIFICATIONS = 'notifications'
+export interface OrderSheetTarget {
+  pkg: PricingPackage;
+  initialRequirements?: string;
 }
-
-export type ChatMode = 'standard' | 'thinking' | 'search' | 'maps';

@@ -217,53 +217,56 @@ export const SageVoice: React.FC<SageVoiceProps> = ({ onClose }) => {
             : 'Type to Talk to Sage';
 
   return (
-    <div className="fixed inset-0 z-[300] bg-black/90 backdrop-blur-3xl flex flex-col items-center justify-between py-12 px-6 animate-in fade-in duration-300">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="Bruno Voice Assistant"
+      className="fixed inset-0 z-[300] bg-black/95 backdrop-blur-2xl flex flex-col items-center justify-between py-8 px-5 overflow-y-auto"
+    >
       <div className="w-full max-w-md flex justify-between items-center">
         <div className="flex items-center gap-2">
-          <Sparkles className="w-5 h-5 text-brand-accent animate-pulse" />
-          <span className="text-[10px] font-black uppercase tracking-[0.25em] text-brand-accent">
-            Sage Voice Link
+          <Sparkles className="w-5 h-5 text-red-400 animate-pulse" />
+          <span className="text-[11px] font-black uppercase tracking-[0.2em] text-red-400">
+            Bruno Voice
           </span>
         </div>
         <button
           type="button"
           onClick={handleClose}
-          aria-label="Close voice link"
-          className="p-3 bg-white/5 rounded-full text-white border border-white/10 active:scale-90 transition-all"
+          aria-label="Close voice assistant"
+          className="min-w-[44px] min-h-[44px] flex items-center justify-center bg-white/10 rounded-full text-white border border-white/15 active:scale-90 transition-all"
         >
           <X className="w-5 h-5" />
         </button>
       </div>
 
-      <div className="flex flex-col items-center justify-center relative my-4">
+      <div className="flex flex-col items-center justify-center relative my-3">
         <div
-          className={`neural-orb transition-all duration-700 ${
+          className={`w-24 h-24 rounded-full flex items-center justify-center border-2 transition-all duration-500 ${
             status === 'listening'
-              ? 'animate-orb-listening'
+              ? 'bg-red-500/20 border-red-400 shadow-[0_0_40px_rgba(239,68,68,0.4)] animate-pulse'
               : status === 'speaking'
-                ? 'animate-orb-speaking'
-                : 'animate-orb-pulse'
+                ? 'bg-emerald-500/20 border-emerald-400 shadow-[0_0_40px_rgba(16,185,129,0.35)] animate-pulse'
+                : 'bg-white/5 border-white/15'
           }`}
-        />
-
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-center pointer-events-none">
+        >
           {status === 'thinking' ? (
-            <Loader2 className="w-8 h-8 text-white animate-spin opacity-80" />
+            <Loader2 className="w-8 h-8 text-white animate-spin" />
           ) : (
-            <Volume2 className="w-8 h-8 text-white opacity-80" />
+            <Volume2 className="w-8 h-8 text-white" />
           )}
         </div>
 
-        <div className="mt-14 text-center space-y-2">
-          <h2 className="text-2xl font-black text-white tracking-tight">{headline}</h2>
-          <p className="text-brand-accent/70 font-mono text-[11px] uppercase tracking-widest">
-            {speechSupported ? 'Browser Speech + Server AI' : 'Speech recognition unavailable on this device'}
+        <div className="mt-5 text-center space-y-1.5">
+          <h2 className="text-xl font-black text-white tracking-tight">{headline}</h2>
+          <p className="text-neutral-400 font-mono text-[11px] uppercase tracking-wider">
+            {speechSupported ? 'Tap mic or type below' : 'Type below to ask by voice API'}
           </p>
         </div>
       </div>
 
       <div className="w-full max-w-md space-y-4">
-        <div className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-3xl p-5 min-h-[100px] flex items-center justify-center text-center">
+        <div className="bg-white/5 border border-white/10 rounded-2xl p-4 min-h-[88px] flex items-center justify-center text-center">
           <p className="text-gray-200 text-sm font-medium whitespace-pre-line">
             {transcription || "Ask 'What does SEO Fix cost?' or 'How do I get more leads?'"}
           </p>
@@ -276,40 +279,40 @@ export const SageVoice: React.FC<SageVoiceProps> = ({ onClose }) => {
             onChange={(e) => setPromptInput(e.target.value)}
             maxLength={1000}
             placeholder="Or type your question here..."
-            className="flex-1 rounded-full bg-white/10 border border-white/15 px-4 py-2.5 text-sm text-white placeholder:text-gray-400 focus:outline-none focus:border-brand-accent"
+            className="flex-1 min-h-[44px] rounded-full bg-white/10 border border-white/15 px-4 py-2.5 text-sm text-white placeholder:text-gray-400 focus:outline-none focus:border-red-400"
           />
           <button
             type="submit"
             disabled={!promptInput.trim() || status === 'thinking'}
             aria-label="Send voice question"
-            className="px-4 py-2.5 rounded-full bg-brand-accent text-white disabled:opacity-40 flex items-center justify-center"
+            className="min-w-[44px] min-h-[44px] px-4 rounded-full bg-red-600 text-white disabled:opacity-40 flex items-center justify-center"
           >
             <Send className="w-4 h-4" />
           </button>
         </form>
 
-        <div className="flex justify-center gap-5 pt-1">
+        <div className="flex justify-center gap-4 pt-1">
           <button
             type="button"
             onClick={toggleMic}
             disabled={!speechSupported || status === 'thinking'}
             aria-label={status === 'listening' ? 'Stop microphone' : 'Start microphone'}
-            className="w-14 h-14 rounded-full bg-white/5 flex items-center justify-center text-gray-200 border border-white/10 disabled:opacity-40"
+            className="w-12 h-12 rounded-full bg-white/10 flex items-center justify-center text-gray-200 border border-white/15 disabled:opacity-40"
           >
-            {status === 'listening' ? <Mic className="w-5 h-5 text-brand-accent" /> : <MicOff className="w-5 h-5" />}
+            {status === 'listening' ? <Mic className="w-5 h-5 text-red-400" /> : <MicOff className="w-5 h-5" />}
           </button>
           <button
             type="button"
             onClick={handleClose}
-            className="px-10 rounded-full bg-brand-error text-white font-black text-xs uppercase tracking-widest shadow-2xl shadow-brand-error/30"
+            className="min-h-[48px] px-8 rounded-full bg-red-600 text-white font-bold text-xs uppercase tracking-wider"
           >
-            End Link
+            End Voice
           </button>
           <button
             type="button"
             onClick={toggleMute}
             aria-label={isMuted ? 'Unmute voice output' : 'Mute voice output'}
-            className="w-14 h-14 rounded-full bg-white/5 flex items-center justify-center text-gray-200 border border-white/10"
+            className="w-12 h-12 rounded-full bg-white/10 flex items-center justify-center text-gray-200 border border-white/15"
           >
             {isMuted ? <VolumeX className="w-5 h-5" /> : <Volume2 className="w-5 h-5" />}
           </button>
