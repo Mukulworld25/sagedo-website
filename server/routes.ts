@@ -856,6 +856,16 @@ export async function registerRoutes(app: Express): Promise<void> {
 
       // Order created successfully
       console.log('New order created:', order.id, 'amountPaid:', dueToday, 'plan:', normalizedPlan);
+      await storage.createOrderActivity({
+        orderId: order.id,
+        type: 'status_change',
+        title: 'Order Received',
+        message: secureIsFree
+          ? 'Free starter credit order confirmed.'
+          : `Order created for ${serviceName} (INR ${dueToday}).`,
+        createdBy: 'system',
+      }).catch((err) => console.error('Initial order activity log failed:', err));
+
       trackFunnelEventServer({
         eventName: 'order_started',
         page: '/orders',
@@ -1246,54 +1256,59 @@ export async function registerRoutes(app: Express): Promise<void> {
   });
 
 
-  app.get('/api/orders/:id', async (req, res) => {
+  const resolveAuthorizedOrder = async (
+    req: any,
+    res: any,
+    orderId: string,
+    opts: { allowAdmin?: boolean } = { allowAdmin: true }
+  ) => {
+    const sessionUser = req.session?.user || (req.user as any);
+    const currentUserId = sessionUser?.id;
+    const isAdminUser = Boolean(sessionUser?.isAdmin);
+
+    if (!currentUserId && !(opts.allowAdmin !== false && isAdminUser)) {
+      res.status(401).json({ message: "Unauthorized" });
+      return null;
+    }
+
+    const order = await storage.getOrderById(orderId);
+    if (!order) {
+      res.status(404).json({ message: "Order not found" });
+      return null;
+    }
+
+    const allowedByAdmin = opts.allowAdmin !== false && isAdminUser;
+    if (!allowedByAdmin && (!currentUserId || order.userId !== currentUserId)) {
+      res.status(403).json({ message: "Access denied" });
+      return null;
+    }
+
+    return { order, currentUserId, isAdminUser };
+  };
+
+  app.get('/api/orders/:id', async (req: any, res) => {
     try {
-      const order = await storage.getOrderById(req.params.id);
-      if (!order) {
-        return res.status(404).json({ message: "Order not found" });
-      }
+      const authOrder = await resolveAuthorizedOrder(req, res, req.params.id);
+      if (!authOrder) return;
 
-      // SECURITY: IDOR Protection
-      // Only allow if Admin OR if Order belongs to current user
-      const currentUserId = req.session?.user?.id;
-      const isAdminUser = req.session?.user?.isAdmin;
-
-      if (!isAdminUser && (!currentUserId || order.userId !== currentUserId)) {
-        // If guest (no session), they can't view orders by ID securely via API
-        // They must use the email link? (Email link usually has a token, but this endpoint relies on session)
-        return res.status(403).json({ message: "Access denied" });
-      }
-
-      res.json(order);
+      res.json(authOrder.order);
     } catch (error) {
       console.error("Error fetching order:", error);
       res.status(500).json({ message: "Failed to fetch order" });
     }
   });
 
-  // Order Activities routes - for transparent order tracking
+  // Order Activities routes - for transparent order tracking (strictly owner or admin)
   app.get('/api/orders/:id/activities', async (req: any, res) => {
     try {
       const orderId = req.params.id;
-
-      // Verify order exists
-      const order = await storage.getOrderById(orderId);
-      if (!order) {
-        return res.status(404).json({ message: "Order not found" });
-      }
-
-      // Check if user owns this order (unless admin)
-      const userId = req.session?.user?.id;
-      const isAdmin = req.session?.user?.isAdmin;
-
-      if (!isAdmin && order.userId !== userId) {
-        return res.status(403).json({ message: "Access denied" });
-      }
+      const authOrder = await resolveAuthorizedOrder(req, res, orderId);
+      if (!authOrder) return;
 
       const activities = await storage.getOrderActivities(orderId);
 
       // Mark as read if customer is viewing
-      if (!isAdmin && userId) {
+      if (!authOrder.isAdminUser && authOrder.currentUserId) {
         await storage.markActivitiesAsRead(orderId);
       }
 

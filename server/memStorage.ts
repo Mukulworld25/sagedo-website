@@ -336,15 +336,32 @@ export class MemStorage implements IStorage {
 
     // Order Activity
     async createOrderActivity(activity: InsertOrderActivity): Promise<OrderActivity> {
-        const newActivity = { ...activity, id: uuidv4(), createdAt: new Date() } as OrderActivity;
+        const newActivity = {
+            ...activity,
+            id: uuidv4(),
+            isRead: false,
+            createdAt: new Date(),
+        } as OrderActivity;
         const orderActivities = this.orderActivities.get(activity.orderId) || [];
         orderActivities.push(newActivity);
         this.orderActivities.set(activity.orderId, orderActivities);
         return newActivity;
     }
-    async getOrderActivities(orderId: string): Promise<OrderActivity[]> { return this.orderActivities.get(orderId) || []; }
-    async markActivitiesAsRead(orderId: string): Promise<void> { }
-    async getUnreadActivityCount(orderId: string): Promise<number> { return 0; }
+    async getOrderActivities(orderId: string): Promise<OrderActivity[]> {
+        return [...(this.orderActivities.get(orderId) || [])].sort(
+            (a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime()
+        );
+    }
+    async markActivitiesAsRead(orderId: string): Promise<void> {
+        const list = this.orderActivities.get(orderId);
+        if (!list) return;
+        for (const item of list) {
+            item.isRead = true;
+        }
+    }
+    async getUnreadActivityCount(orderId: string): Promise<number> {
+        return (this.orderActivities.get(orderId) || []).filter((a) => !a.isRead).length;
+    }
 
     // Missing interface methods
     async optimizeServicePrices(): Promise<string> { return 'No optimization available in memory storage'; }

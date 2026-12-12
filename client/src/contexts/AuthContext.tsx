@@ -61,7 +61,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           p.startsWith('/orders') ||
           p.startsWith('/order-success') ||
           p.startsWith('/pay') ||
-          p.startsWith('/verify-email');
+          p.startsWith('/verify-email') ||
+          p.startsWith('/app');
 
         if (needsImmediateAuth) {
           await syncFromServer();
