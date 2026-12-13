@@ -14,6 +14,7 @@ import {
 import { useAuth } from "@/contexts/AuthContext";
 import { queryClient } from "@/lib/queryClient";
 import { getPricingPackage, type PricingPackage } from "@shared/pricing";
+import { getOrderStatusMeta } from "@shared/orderWorkflow";
 import MobileLoginWall from "./MobileLoginWall";
 import { launchRazorpayInApp } from "../mobile-lib/razorpayCheckout";
 
@@ -67,20 +68,20 @@ function formatDateTime(iso?: string): string {
 }
 
 function getStatusBadge(status: string, paymentStatus?: string) {
-  const s = (status || "").toLowerCase();
-  if (s === "completed") {
-    return { label: "Completed", cls: "bg-emerald-500/15 text-emerald-300 border-emerald-500/30" };
+  const meta = getOrderStatusMeta(status);
+  if (meta.key === "delivered") {
+    return { label: meta.label, cls: "bg-emerald-500/15 text-emerald-300 border-emerald-500/30" };
   }
-  if (s === "in_progress") {
-    return { label: "In Progress", cls: "bg-amber-500/15 text-amber-300 border-amber-500/30" };
+  if (meta.key === "in_progress") {
+    return { label: meta.label, cls: "bg-amber-500/15 text-amber-300 border-amber-500/30" };
   }
-  if (s === "cancelled") {
-    return { label: "Cancelled", cls: "bg-neutral-700/40 text-neutral-300 border-white/10" };
+  if (meta.key === "cancelled") {
+    return { label: meta.label, cls: "bg-neutral-700/40 text-neutral-300 border-white/10" };
   }
   if (paymentStatus !== "paid") {
     return { label: "Payment Pending", cls: "bg-red-500/15 text-red-300 border-red-500/30" };
   }
-  return { label: "Pending", cls: "bg-blue-500/15 text-blue-300 border-blue-500/30" };
+  return { label: meta.label, cls: "bg-blue-500/15 text-blue-300 border-blue-500/30" };
 }
 
 function buildFallbackPackage(order: MobileOrderItem): PricingPackage {
@@ -346,7 +347,7 @@ export const OrdersTab: React.FC<OrdersTabProps> = ({
                 </div>
               ) : (
                 <ol className="space-y-2.5 border-l border-white/15 pl-3.5 ml-1.5">
-                  {activities.map((act) => (
+                  {[...activities].reverse().map((act) => (
                     <li key={act.id} className="relative" data-testid="order-timeline-item">
                       <span className="w-2 h-2 rounded-full bg-red-400 absolute -left-[18px] top-1.5" />
                       <div className="rounded-xl bg-white/[0.04] border border-white/10 p-3">
@@ -405,8 +406,7 @@ export const OrdersTab: React.FC<OrdersTabProps> = ({
 
             {/* Action buttons: Pay now (when pending & unpaid) + Order again */}
             <div className="space-y-2 pt-1">
-              {activeOrder.status !== "cancelled" &&
-                activeOrder.status !== "completed" &&
+              {!["cancelled", "completed", "delivered"].includes((activeOrder.status || "").toLowerCase()) &&
                 activeOrder.paymentStatus !== "paid" && (
                   <button
                     type="button"

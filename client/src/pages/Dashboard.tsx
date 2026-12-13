@@ -12,6 +12,7 @@ import { apiRequest, queryClient } from "@/lib/queryClient";
 import OrderActivityFeed from "@/components/OrderActivityFeed";
 import MiniGame from "@/components/MiniGame";
 import { SeoHead } from "@/components/SeoHead";
+import { getOrderStatusMeta } from "@shared/orderWorkflow";
 import {
   Dialog,
   DialogContent,
@@ -358,16 +359,22 @@ export default function Dashboard() {
                         <span className="text-foreground font-medium">{order.serviceName}</span>
                       </td>
                       <td className="py-3 px-4">
-                        <span className={`inline-block px-3 py-1 rounded-full text-xs font-semibold ${order.status === 'delivered'
-                          ? 'bg-green-500/20 text-green-400'
-                          : order.status === 'processing'
-                            ? 'bg-blue-500/20 text-blue-400'
-                            : order.status === 'finalizing'
-                              ? 'bg-purple-500/20 text-purple-400'
-                              : 'bg-yellow-500/20 text-yellow-400'
-                          }`}>
-                          {order.status.charAt(0).toUpperCase() + order.status.slice(1)}
-                        </span>
+                        {(() => {
+                          const meta = getOrderStatusMeta(order.status);
+                          const badgeCls =
+                            meta.key === 'delivered'
+                              ? 'bg-green-500/20 text-green-400'
+                              : meta.key === 'in_progress'
+                                ? 'bg-blue-500/20 text-blue-400'
+                                : meta.key === 'cancelled'
+                                  ? 'bg-neutral-600/30 text-neutral-300'
+                                  : 'bg-yellow-500/20 text-yellow-400';
+                          return (
+                            <span className={`inline-block px-3 py-1 rounded-full text-xs font-semibold ${badgeCls}`}>
+                              {meta.label}
+                            </span>
+                          );
+                        })()}
                       </td>
                       <td className="py-3 px-4">
                         <span className="text-sm text-muted-foreground">
@@ -419,17 +426,19 @@ export default function Dashboard() {
           if (!trackedOrder) return null;
 
           const stages = [
-            { name: "Pending", description: "Order received and waiting for processing", icon: Clock },
-            { name: "Processing", description: "We're working on your order", icon: Package },
-            { name: "Finalizing", description: "Quality check and final touches", icon: Truck },
+            { name: "Received", description: "Order received and queued for our team", icon: Clock },
+            { name: "In Progress", description: "Specialists are building and checking deliverables", icon: Package },
             { name: "Delivered", description: "Order completed and delivered", icon: HomeIcon },
           ];
-          const statusToIndex: Record<string, number> = { pending: 0, processing: 1, finalizing: 2, delivered: 3 };
-          const currentStageIndex = statusToIndex[(trackedOrder as any).status] || 0;
-
-          // Progress & countdown
-          const progressMap: Record<string, number> = { pending: 0, processing: 33, finalizing: 66, delivered: 100 };
-          const progress = progressMap[(trackedOrder as any).status] || 0;
+          const trackedMeta = getOrderStatusMeta((trackedOrder as any).status);
+          const currentStageIndex = trackedMeta.stageIndex < 0 ? 0 : trackedMeta.stageIndex;
+          const progress = trackedMeta.key === 'cancelled'
+            ? 0
+            : trackedMeta.stageIndex === 2
+              ? 100
+              : trackedMeta.stageIndex === 1
+                ? 50
+                : 15;
           const getDeliveryHours = (deliveryTime?: string | null): number => {
             if (!deliveryTime) return 48;
             const t = deliveryTime.toLowerCase();
@@ -464,7 +473,7 @@ export default function Dashboard() {
               {/* Progress Bar */}
               <div className="mb-8">
                 <div className="flex justify-between text-sm text-muted-foreground mb-2">
-                  <span>{(trackedOrder as any).status.charAt(0).toUpperCase() + (trackedOrder as any).status.slice(1)}</span>
+                  <span>{trackedMeta.label}</span>
                   <span className="font-bold text-primary">{progress}% Complete</span>
                 </div>
                 <div className="h-3 bg-neutral-800 rounded-full overflow-hidden">

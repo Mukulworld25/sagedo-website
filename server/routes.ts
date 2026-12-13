@@ -18,6 +18,8 @@ import {
   sendOrderConfirmationEmail,
   sendPaymentSuccessEmail,
   sendOrderDeliveredEmail,
+  sendOrderStatusUpdateEmail,
+  sendOrderFeedbackRequestEmail,
   sendAccountDeletionEmail,
   sendContactEmail,
   sendWelcomeEmail,
@@ -28,6 +30,13 @@ import {
   notifyAdmins,
   escapeHtml,
 } from "./email.js";
+import {
+  parseAdminOrderStatus,
+  getOrderStatusMeta,
+  getPackageChecklist,
+  toCustomerSafeOrder,
+} from "../shared/orderWorkflow.js";
+import { verifyCronSecret, runFeedbackReminderCronJob } from "./cron.js";
 import { registerWallOfFameRoutes } from "./wall-of-fame.js";
 import { registerSiteDraftRoutes } from "./site-draft.js";
 import { registerFunnelRoutes, trackFunnelEventServer } from "./funnel.js";
@@ -47,6 +56,12 @@ export const freeDemoNotificationDeps = {
   fetchFn: fetch,
   waitUntilFn: waitUntil,
   timeoutMs: 8000,
+};
+
+export const adminDeliveryDeps = {
+  storage,
+  sendOrderStatusUpdateEmail,
+  sendOrderFeedbackRequestEmail,
 };
 
 export const paymentDeps = {
@@ -616,8 +631,8 @@ export async function registerRoutes(app: Express): Promise<void> {
   app.get('/api/dashboard/orders', isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.session.user.id;
-      const orders = await storage.getOrdersByUserId(userId);
-      res.json(orders);
+      const orders = await adminDeliveryDeps.storage.getOrdersByUserId(userId);
+      res.json(orders.map(toCustomerSafeOrder));
     } catch (error) {
       console.error("Error fetching user orders:", error);
       res.status(500).json({ message: "Failed to fetch orders" });
@@ -887,7 +902,7 @@ export async function registerRoutes(app: Express): Promise<void> {
       }
 
       res.json({
-        ...order,
+        ...toCustomerSafeOrder(order),
         totalContractValue: officialPrice,
         dueToday,
         paymentPlan: normalizedPlan,
@@ -1271,7 +1286,7 @@ export async function registerRoutes(app: Express): Promise<void> {
       return null;
     }
 
-    const order = await storage.getOrderById(orderId);
+    const order = await adminDeliveryDeps.storage.getOrderById(orderId);
     if (!order) {
       res.status(404).json({ message: "Order not found" });
       return null;
@@ -1291,7 +1306,7 @@ export async function registerRoutes(app: Express): Promise<void> {
       const authOrder = await resolveAuthorizedOrder(req, res, req.params.id);
       if (!authOrder) return;
 
-      res.json(authOrder.order);
+      res.json(authOrder.isAdminUser ? authOrder.order : toCustomerSafeOrder(authOrder.order));
     } catch (error) {
       console.error("Error fetching order:", error);
       res.status(500).json({ message: "Failed to fetch order" });
@@ -1305,11 +1320,11 @@ export async function registerRoutes(app: Express): Promise<void> {
       const authOrder = await resolveAuthorizedOrder(req, res, orderId);
       if (!authOrder) return;
 
-      const activities = await storage.getOrderActivities(orderId);
+      const activities = await adminDeliveryDeps.storage.getOrderActivities(orderId);
 
       // Mark as read if customer is viewing
       if (!authOrder.isAdminUser && authOrder.currentUserId) {
-        await storage.markActivitiesAsRead(orderId);
+        await adminDeliveryDeps.storage.markActivitiesAsRead(orderId);
       }
 
       res.json(activities);
@@ -1330,7 +1345,7 @@ export async function registerRoutes(app: Express): Promise<void> {
       }
 
       // Verify order exists
-      const order = await storage.getOrderById(orderId);
+      const order = await adminDeliveryDeps.storage.getOrderById(orderId);
       if (!order) {
         return res.status(404).json({ message: "Order not found" });
       }
@@ -1362,7 +1377,7 @@ export async function registerRoutes(app: Express): Promise<void> {
       }
 
       // Verify order exists and belongs to user
-      const order = await storage.getOrderById(orderId);
+      const order = await adminDeliveryDeps.storage.getOrderById(orderId);
       if (!order) {
         return res.status(404).json({ message: "Order not found" });
       }
@@ -1635,7 +1650,7 @@ export async function registerRoutes(app: Express): Promise<void> {
 
   app.get('/api/admin/orders', isAuthenticated, isAdmin, async (req, res) => {
     try {
-      const orders = await storage.getAllOrdersWithDetails();
+      const orders = await adminDeliveryDeps.storage.getAllOrdersWithDetails();
       res.json(orders);
     } catch (error) {
       console.error("Error fetching admin orders:", error);
@@ -1646,7 +1661,7 @@ export async function registerRoutes(app: Express): Promise<void> {
   // Get single order details (for admin order detail view)
   app.get('/api/admin/orders/:id', isAuthenticated, isAdmin, async (req, res) => {
     try {
-      const order = await storage.getOrderById(req.params.id);
+      const order = await adminDeliveryDeps.storage.getOrderById(req.params.id);
       if (!order) {
         return res.status(404).json({ message: "Order not found" });
       }
@@ -1654,7 +1669,7 @@ export async function registerRoutes(app: Express): Promise<void> {
       // Get customer info if userId exists
       let customer = null;
       if (order.userId) {
-        customer = await storage.getUser(order.userId);
+        customer = await adminDeliveryDeps.storage.getUser(order.userId);
       }
 
       res.json({
@@ -1674,54 +1689,146 @@ export async function registerRoutes(app: Express): Promise<void> {
   });
   app.patch('/api/admin/orders/:id', isAuthenticated, isAdmin, async (req, res) => {
     try {
-      const { status, deliveryNotes, deliveryFileUrls } = req.body;
+      const { status: rawStatus, note, deliveryNotes, deliveryFileUrls } = req.body || {};
+      const nextStatus = parseAdminOrderStatus(rawStatus);
 
-      if (!status) {
-        return res.status(400).json({ message: "Status is required" });
+      if (!nextStatus) {
+        return res.status(400).json({
+          message: "Valid status required (received, in_progress, delivered, cancelled)",
+        });
       }
 
-      const order = await storage.updateOrderStatus(req.params.id, status, deliveryNotes, deliveryFileUrls);
+      const existingOrder = await adminDeliveryDeps.storage.getOrderById(req.params.id);
+      if (!existingOrder) {
+        return res.status(404).json({ message: "Order not found" });
+      }
 
-      // Auto-create activity for status change (transparent tracking)
-      const statusTitles: Record<string, string> = {
-        'pending': 'Order Received',
-        'processing': 'Work Started',
-        'finalizing': 'In Final Review',
-        'delivered': 'Order Delivered! 🎉',
-      };
+      const cleanNote = (
+        typeof note === "string"
+          ? note
+          : typeof deliveryNotes === "string"
+            ? deliveryNotes
+            : ""
+      ).trim() || undefined;
 
-      await storage.createOrderActivity({
+      const safeFiles = Array.isArray(deliveryFileUrls)
+        ? deliveryFileUrls.filter((u): u is string => typeof u === "string" && u.trim().length > 0)
+        : undefined;
+
+      const statusChanged = existingOrder.status !== nextStatus;
+
+      if (!statusChanged && !cleanNote && (!safeFiles || safeFiles.length === 0)) {
+        return res.json({
+          ...existingOrder,
+          unchanged: true,
+          statusEmailSent: false,
+          feedbackEmailSent: false,
+        });
+      }
+
+      const updatedOrder = await adminDeliveryDeps.storage.updateOrderStatus(
+        req.params.id,
+        nextStatus,
+        cleanNote,
+        safeFiles
+      );
+
+      const meta = getOrderStatusMeta(nextStatus);
+
+      await adminDeliveryDeps.storage.createOrderActivity({
         orderId: req.params.id,
-        type: 'status_change',
-        title: statusTitles[status] || `Status: ${status}`,
-        message: deliveryNotes || null,
-        createdBy: 'system',
+        type: statusChanged ? 'status_change' : 'admin_message',
+        title: statusChanged ? meta.activityTitle : 'Update from SAGEDO Team',
+        message: cleanNote || meta.defaultActivityMessage,
+        createdBy: 'admin',
       });
 
-      // Send delivery email when order is marked as delivered
-      if (status === 'delivered') {
-        // Check customer's delivery preference
-        const fullOrder = await storage.getOrderById(req.params.id);
-        const shouldEmail = fullOrder?.deliveryPreference === 'email' || deliveryFileUrls?.length > 0;
+      let statusEmailSent = false;
+      let feedbackEmailSent = false;
 
-        if (shouldEmail) {
-          await sendOrderDeliveredEmail({
-            customerName: order.customerName || 'Customer',
-            customerEmail: order.customerEmail,
-            orderId: order.id,
-            serviceName: order.serviceName,
-            amount: order.amountPaid || 0,
-            orderDate: (order.createdAt || new Date()).toLocaleDateString(),
-            deliveryNotes: deliveryNotes,
-            deliveryFileUrls: deliveryFileUrls || []
+      // Never duplicate status emails when the exact same status is submitted again,
+      // and never fail the status change if email sending fails.
+      if (statusChanged) {
+        try {
+          const statusEmailRes = await adminDeliveryDeps.sendOrderStatusUpdateEmail({
+            customerName: updatedOrder.customerName || 'Customer',
+            customerEmail: updatedOrder.customerEmail,
+            orderId: updatedOrder.id,
+            serviceName: updatedOrder.serviceName,
+            previousStatus: existingOrder.status,
+            nextStatus,
+            note: cleanNote,
+            deliveryFileUrls: safeFiles || updatedOrder.deliveryFileUrls || [],
           });
+          statusEmailSent = statusEmailRes.ok;
+        } catch (emailErr) {
+          console.error("Order status email failed (non-blocking):", emailErr);
+        }
+
+        if (nextStatus === 'delivered') {
+          try {
+            const claimed = await adminDeliveryDeps.storage.claimInitialFeedbackEmailSent(req.params.id);
+            if (claimed) {
+              const fbRes = await adminDeliveryDeps.sendOrderFeedbackRequestEmail({
+                customerName: updatedOrder.customerName || 'Customer',
+                customerEmail: updatedOrder.customerEmail,
+                orderId: updatedOrder.id,
+                serviceName: updatedOrder.serviceName,
+                isReminder: false,
+              });
+              feedbackEmailSent = fbRes.ok;
+            }
+          } catch (fbErr) {
+            console.error("Delivered feedback request email failed (non-blocking):", fbErr);
+          }
         }
       }
 
-      res.json(order);
+      res.json({
+        ...updatedOrder,
+        statusEmailSent,
+        feedbackEmailSent,
+      });
     } catch (error) {
       console.error("Error updating order:", error);
       res.status(500).json({ message: "Failed to update order" });
+    }
+  });
+
+  app.patch('/api/admin/orders/:id/checklist', isAuthenticated, isAdmin, async (req, res) => {
+    try {
+      const order = await adminDeliveryDeps.storage.getOrderById(req.params.id);
+      if (!order) {
+        return res.status(404).json({ message: "Order not found" });
+      }
+
+      const allowedIds = new Set(getPackageChecklist(order.serviceId).map((item) => item.id));
+      const { itemId, checked, checklist } = req.body || {};
+      const nextChecklist: Record<string, boolean> = {
+        ...((order.adminChecklist && typeof order.adminChecklist === 'object') ? order.adminChecklist : {}),
+      };
+
+      if (typeof itemId === 'string') {
+        if (!allowedIds.has(itemId) || typeof checked !== 'boolean') {
+          return res.status(400).json({ message: "Valid checklist itemId and boolean checked state required" });
+        }
+        nextChecklist[itemId] = checked;
+      } else if (checklist && typeof checklist === 'object' && !Array.isArray(checklist)) {
+        for (const [k, v] of Object.entries(checklist)) {
+          if (!allowedIds.has(k) || typeof v !== 'boolean') {
+            return res.status(400).json({ message: `Invalid checklist entry: ${k}` });
+          }
+          nextChecklist[k] = v;
+        }
+      } else {
+        return res.status(400).json({ message: "Provide itemId + checked or checklist object" });
+      }
+
+      const updated = await adminDeliveryDeps.storage.updateOrderAdminChecklist(order.id, nextChecklist);
+      res.json({ ok: true, orderId: updated.id, adminChecklist: updated.adminChecklist || {} });
+    } catch (error) {
+      console.error("Error updating admin order checklist:", error);
+      res.status(500).json({ message: "Failed to update checklist" });
     }
   });
 
@@ -2503,4 +2610,23 @@ export async function registerRoutes(app: Express): Promise<void> {
 
   // Anonymous server-side funnel tracking routes (B9 6C)
   registerFunnelRoutes(app);
+
+  // Daily Vercel Cron: one-time 3-day feedback reminder for delivered orders without feedback
+  const handleFeedbackReminderCron = async (req: any, res: any) => {
+    if (!verifyCronSecret(req.headers.authorization, process.env.CRON_SECRET)) {
+      return res.status(401).json({ message: "Unauthorized" });
+    }
+    try {
+      const summary = await runFeedbackReminderCronJob({
+        storage: adminDeliveryDeps.storage,
+        sendFeedbackEmail: adminDeliveryDeps.sendOrderFeedbackRequestEmail,
+      });
+      return res.json(summary);
+    } catch (error) {
+      console.error("Feedback reminder cron failed:", error);
+      return res.status(500).json({ message: "Cron job failed" });
+    }
+  };
+  app.get('/api/cron/feedback-reminders', handleFeedbackReminderCron);
+  app.post('/api/cron/feedback-reminders', handleFeedbackReminderCron);
 }

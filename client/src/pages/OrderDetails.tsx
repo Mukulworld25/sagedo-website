@@ -22,14 +22,24 @@ import {
     Upload,
     Inbox
 } from "lucide-react";
+import { Checkbox } from "@/components/ui/checkbox";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { SeoHead } from "@/components/SeoHead";
+import OrderActivityFeed from "@/components/OrderActivityFeed";
+import {
+    ADMIN_ORDER_STATUSES,
+    getOrderStatusMeta,
+    getPackageChecklist,
+    normalizeOrderStatus,
+    type AdminOrderStatus,
+} from "@shared/orderWorkflow";
 
 interface OrderDetails {
     id: string;
     userId: string;
+    serviceId?: string | null;
     serviceName: string;
     customerEmail: string;
     customerName: string;
@@ -42,6 +52,9 @@ interface OrderDetails {
     deliveryPreference: 'platform' | 'email';
     deliveryFileUrls: string[] | null;
     deliveryNotes: string | null;
+    adminChecklist?: Record<string, boolean> | null;
+    feedbackEmailSentAt?: string | null;
+    feedbackReminderSentAt?: string | null;
     createdAt: string;
     updatedAt: string;
     deliveredAt: string | null;
@@ -60,8 +73,11 @@ export default function OrderDetailsPage() {
     const [, navigate] = useLocation();
     const { toast } = useToast();
     const [deliveryNotes, setDeliveryNotes] = useState("");
+    const [selectedStatus, setSelectedStatus] = useState<AdminOrderStatus>("received");
+    const [statusNote, setStatusNote] = useState("");
     const [deliveryFiles, setDeliveryFiles] = useState<File[]>([]);
     const [isUploading, setIsUploading] = useState(false);
+    const [checklistState, setChecklistState] = useState<Record<string, boolean>>({});
     const API_URL = ''; // Same-origin relative /api URL served by Vercel Functions
 
     // Fetch order details
@@ -77,33 +93,77 @@ export default function OrderDetailsPage() {
         enabled: !!id && isAuthenticated && user?.isAdmin,
     });
 
+    useEffect(() => {
+        if (order) {
+            setSelectedStatus(normalizeOrderStatus(order.status));
+            setChecklistState((order.adminChecklist && typeof order.adminChecklist === 'object') ? order.adminChecklist : {});
+        }
+    }, [order]);
+
     // Update order status mutation
     const updateStatusMutation = useMutation({
-        mutationFn: async ({ status, notes, deliveryFileUrls }: { status: string; notes?: string; deliveryFileUrls?: string[] }) => {
+        mutationFn: async ({ status, note, deliveryFileUrls }: { status: string; note?: string; deliveryFileUrls?: string[] }) => {
             const res = await fetch(`${API_URL}/api/admin/orders/${id}`, {
                 method: 'PATCH',
                 headers: { 'Content-Type': 'application/json' },
                 credentials: 'include',
-                body: JSON.stringify({ status, deliveryNotes: notes, deliveryFileUrls })
+                body: JSON.stringify({ status, note, deliveryNotes: note, deliveryFileUrls })
             });
-            if (!res.ok) throw new Error('Failed to update order');
+            if (!res.ok) {
+                const err = await res.json().catch(() => ({}));
+                throw new Error(err.message || 'Failed to update order');
+            }
             return res.json();
         },
-        onSuccess: () => {
+        onSuccess: (_data, variables) => {
             queryClient.invalidateQueries({ queryKey: ['admin', 'order', id] });
-            queryClient.invalidateQueries({ queryKey: ['admin', 'orders'] });
+            queryClient.invalidateQueries({ queryKey: ['/api/admin/orders'] });
+            queryClient.invalidateQueries({ queryKey: [`/api/orders/${id}/activities`] });
+            if (variables.note) setStatusNote("");
             toast({
                 title: "Order Updated",
-                description: "Order status has been updated successfully.",
+                description: `Status saved as ${getOrderStatusMeta(variables.status).label}. Timeline updated.`,
             });
         },
-        onError: () => {
+        onError: (err: Error) => {
             toast({
                 title: "Error",
-                description: "Failed to update order status.",
+                description: err.message || "Failed to update order status.",
                 variant: "destructive",
             });
         }
+    });
+
+    // Save internal package checklist item per order (never shown to customer)
+    const updateChecklistMutation = useMutation({
+        mutationFn: async ({ itemId, checked }: { itemId: string; checked: boolean }) => {
+            const res = await fetch(`${API_URL}/api/admin/orders/${id}/checklist`, {
+                method: 'PATCH',
+                headers: { 'Content-Type': 'application/json' },
+                credentials: 'include',
+                body: JSON.stringify({ itemId, checked }),
+            });
+            if (!res.ok) {
+                const err = await res.json().catch(() => ({}));
+                throw new Error(err.message || 'Failed to save checklist item');
+            }
+            return res.json();
+        },
+        onSuccess: (data) => {
+            if (data?.adminChecklist) {
+                setChecklistState(data.adminChecklist);
+            }
+            queryClient.invalidateQueries({ queryKey: ['admin', 'order', id] });
+            queryClient.invalidateQueries({ queryKey: ['/api/admin/orders'] });
+        },
+        onError: (err: Error, variables) => {
+            setChecklistState((prev) => ({ ...prev, [variables.itemId]: !variables.checked }));
+            toast({
+                title: "Checklist Save Failed",
+                description: err.message,
+                variant: "destructive",
+            });
+        },
     });
 
     // Handle complete delivery - upload files and mark as delivered
@@ -140,7 +200,7 @@ export default function OrderDetailsPage() {
             // Step 2: Update order with files and mark as delivered
             await updateStatusMutation.mutateAsync({
                 status: 'delivered',
-                notes: deliveryNotes,
+                note: deliveryNotes,
                 deliveryFileUrls: urls
             });
 
@@ -201,26 +261,21 @@ export default function OrderDetailsPage() {
     }
 
     const getStatusColor = (status: string) => {
-        switch (status) {
-            case 'pending': return 'bg-yellow-500';
-            case 'processing': return 'bg-neutral-500';
-            case 'finalizing': return 'bg-purple-500';
-            case 'delivered': return 'bg-green-500';
-            default: return 'bg-gray-500';
+        switch (normalizeOrderStatus(status)) {
+            case 'received': return 'bg-amber-600';
+            case 'in_progress': return 'bg-blue-600';
+            case 'delivered': return 'bg-emerald-600';
+            case 'cancelled': return 'bg-neutral-600';
         }
     };
 
-    const getNextStatus = (currentStatus: string) => {
-        const statusFlow = ['pending', 'processing', 'finalizing', 'delivered'];
-        const currentIndex = statusFlow.indexOf(currentStatus);
-        return currentIndex < statusFlow.length - 1 ? statusFlow[currentIndex + 1] : null;
-    };
+    const checklistItems = getPackageChecklist(order.serviceId);
+    const completedChecklistCount = checklistItems.filter((item) => Boolean(checklistState[item.id])).length;
+    const statusMeta = getOrderStatusMeta(order.status);
 
-    const handleUpdateStatus = (newStatus: string) => {
-        updateStatusMutation.mutate({
-            status: newStatus,
-            notes: newStatus === 'delivered' ? deliveryNotes : undefined
-        });
+    const handleChecklistToggle = (itemId: string, checked: boolean) => {
+        setChecklistState((prev) => ({ ...prev, [itemId]: checked }));
+        updateChecklistMutation.mutate({ itemId, checked });
     };
 
     return (
@@ -246,8 +301,8 @@ export default function OrderDetailsPage() {
                         <h1 className="text-3xl font-black text-foreground">Order Details</h1>
                         <p className="text-muted-foreground">Order ID: {order.id.slice(0, 8)}...</p>
                     </div>
-                    <Badge className={`${getStatusColor(order.status)} text-white px-4 py-2`}>
-                        {order.status.toUpperCase()}
+                    <Badge className={`${getStatusColor(order.status)} text-white px-4 py-2`} data-testid="admin-order-status-badge">
+                        {statusMeta.label.toUpperCase()}
                     </Badge>
                 </div>
 
@@ -452,68 +507,124 @@ export default function OrderDetailsPage() {
                             )}
                         </Card>
 
+                        {/* Internal Package Delivery Checklist (Admin only, never customer-visible) */}
+                        <Card className="glass p-6 border-2 border-blue-500/30" data-testid="admin-checklist-card">
+                            <div className="flex items-center justify-between gap-2 mb-3">
+                                <h2 className="text-lg font-bold flex items-center gap-2">
+                                    <CheckCircle2 className="w-5 h-5 text-blue-400" />
+                                    Internal Delivery Checklist
+                                </h2>
+                                <Badge variant="secondary" className="text-xs">
+                                    {completedChecklistCount}/{checklistItems.length} done
+                                </Badge>
+                            </div>
+                            <p className="text-xs text-muted-foreground mb-4">
+                                Internal operations guide only (never visible to customers).
+                            </p>
+                            <div className="space-y-2.5">
+                                {checklistItems.map((item) => {
+                                    const checked = Boolean(checklistState[item.id]);
+                                    return (
+                                        <label
+                                            key={item.id}
+                                            data-testid={`checklist-item-${item.id}`}
+                                            className={`flex items-start gap-3 p-3 rounded-lg border cursor-pointer transition-colors ${
+                                                checked
+                                                    ? 'bg-emerald-500/10 border-emerald-500/30'
+                                                    : 'bg-card/50 border-border/40 hover:border-border'
+                                            }`}
+                                        >
+                                            <Checkbox
+                                                checked={checked}
+                                                onCheckedChange={(val) => handleChecklistToggle(item.id, Boolean(val))}
+                                                className="mt-0.5"
+                                            />
+                                            <div className="flex-1 text-sm">
+                                                <span className="inline-block text-[10px] uppercase tracking-wider font-bold px-1.5 py-0.5 rounded bg-muted text-muted-foreground mr-2">
+                                                    {item.stage}
+                                                </span>
+                                                <span className={checked ? 'line-through text-muted-foreground' : 'text-foreground'}>
+                                                    {item.label}
+                                                </span>
+                                            </div>
+                                        </label>
+                                    );
+                                })}
+                            </div>
+                        </Card>
+
                         {/* Status Update */}
-                        <Card className="glass p-6">
+                        <Card className="glass p-6" data-testid="admin-status-update-card">
                             <h2 className="text-lg font-bold mb-4 flex items-center gap-2">
                                 <CheckCircle2 className="w-5 h-5 text-primary" />
-                                Update Status
+                                Update Status & Notify Customer
                             </h2>
 
-                            {/* Status Flow */}
-                            <div className="flex items-center justify-between mb-6">
-                                {['pending', 'processing', 'finalizing', 'delivered'].map((status, index) => (
-                                    <div key={status} className="flex items-center">
-                                        <div className={`w-8 h-8 rounded-full flex items-center justify-center ${order.status === status
-                                            ? getStatusColor(status) + ' text-white'
-                                            : ['pending', 'processing', 'finalizing', 'delivered'].indexOf(order.status) > index
-                                                ? 'bg-green-500 text-white'
-                                                : 'bg-muted text-muted-foreground'
-                                            }`}>
-                                            {index + 1}
-                                        </div>
-                                        {index < 3 && (
-                                            <div className={`w-12 h-1 ${['pending', 'processing', 'finalizing', 'delivered'].indexOf(order.status) > index
-                                                ? 'bg-green-500'
-                                                : 'bg-muted'
-                                                }`} />
-                                        )}
-                                    </div>
-                                ))}
+                            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-4">
+                                {ADMIN_ORDER_STATUSES.map((st) => {
+                                    const meta = getOrderStatusMeta(st);
+                                    const active = selectedStatus === st;
+                                    return (
+                                        <Button
+                                            key={st}
+                                            type="button"
+                                            variant={active ? "default" : "outline"}
+                                            data-testid={`admin-status-opt-${st}`}
+                                            onClick={() => setSelectedStatus(st)}
+                                            className="w-full text-xs sm:text-sm"
+                                        >
+                                            {meta.label}
+                                        </Button>
+                                    );
+                                })}
                             </div>
 
-                            {/* Delivery Notes (for marking as delivered) */}
-                            {order.status !== 'delivered' && (
-                                <>
-                                    <div className="space-y-2 mb-4">
-                                        <Label htmlFor="deliveryNotes">Delivery Notes (optional)</Label>
-                                        <Textarea
-                                            id="deliveryNotes"
-                                            value={deliveryNotes}
-                                            onChange={(e) => setDeliveryNotes(e.target.value)}
-                                            placeholder="Add notes for the customer..."
-                                            className="glass"
-                                        />
-                                    </div>
+                            <div className="space-y-2 mb-4">
+                                <Label htmlFor="statusNote">Customer-visible note (optional)</Label>
+                                <Textarea
+                                    id="statusNote"
+                                    data-testid="admin-status-note"
+                                    value={statusNote}
+                                    onChange={(e) => setStatusNote(e.target.value)}
+                                    placeholder="Explain what changed, links/proof summary, or next step..."
+                                    className="glass"
+                                    rows={3}
+                                />
+                            </div>
 
-                                    {getNextStatus(order.status) && (
-                                        <Button
-                                            onClick={() => handleUpdateStatus(getNextStatus(order.status)!)}
-                                            disabled={updateStatusMutation.isPending}
-                                            className="w-full bg-gradient-to-r from-primary to-destructive"
-                                        >
-                                            {updateStatusMutation.isPending ? (
-                                                <Loader2 className="w-4 h-4 animate-spin mr-2" />
-                                            ) : null}
-                                            Mark as {getNextStatus(order.status)?.toUpperCase()}
-                                        </Button>
+                            <Button
+                                type="button"
+                                data-testid="admin-update-status-btn"
+                                onClick={() =>
+                                    updateStatusMutation.mutate({
+                                        status: selectedStatus,
+                                        note: statusNote.trim() || undefined,
+                                    })
+                                }
+                                disabled={updateStatusMutation.isPending}
+                                className="w-full bg-gradient-to-r from-primary to-destructive"
+                            >
+                                {updateStatusMutation.isPending ? (
+                                    <Loader2 className="w-4 h-4 animate-spin mr-2" />
+                                ) : null}
+                                Save Status ({getOrderStatusMeta(selectedStatus).label})
+                            </Button>
+
+                            {(order.feedbackEmailSentAt || order.feedbackReminderSentAt) && (
+                                <div className="mt-4 pt-3 border-t border-border/30 text-xs text-muted-foreground space-y-1">
+                                    {order.feedbackEmailSentAt && (
+                                        <p>Feedback email sent: {new Date(order.feedbackEmailSentAt).toLocaleString()}</p>
                                     )}
-                                </>
+                                    {order.feedbackReminderSentAt && (
+                                        <p>Feedback 3-day reminder sent: {new Date(order.feedbackReminderSentAt).toLocaleString()}</p>
+                                    )}
+                                </div>
                             )}
 
-                            {order.status === 'delivered' && order.deliveryNotes && (
-                                <div className="bg-green-500/10 p-4 rounded-lg border border-green-500/30">
-                                    <p className="text-sm font-medium text-green-500 mb-1">Delivery Notes:</p>
-                                    <p className="text-foreground">{order.deliveryNotes}</p>
+                            {order.deliveryNotes && (
+                                <div className="mt-4 bg-green-500/10 p-4 rounded-lg border border-green-500/30">
+                                    <p className="text-sm font-medium text-green-500 mb-1">Latest Delivery Note:</p>
+                                    <p className="text-foreground text-sm whitespace-pre-wrap">{order.deliveryNotes}</p>
                                 </div>
                             )}
                         </Card>
@@ -549,30 +660,9 @@ export default function OrderDetailsPage() {
                             </div>
                         </Card>
 
-                        {/* Timeline */}
+                        {/* Activity Timeline */}
                         <Card className="glass p-6">
-                            <h2 className="text-lg font-bold mb-4 flex items-center gap-2">
-                                <Calendar className="w-5 h-5 text-primary" />
-                                Timeline
-                            </h2>
-                            <div className="space-y-4">
-                                <div className="flex items-start gap-3">
-                                    <div className="w-2 h-2 rounded-full bg-primary mt-2" />
-                                    <div>
-                                        <p className="text-sm text-muted-foreground">Order Created</p>
-                                        <p className="text-foreground">{new Date(order.createdAt).toLocaleString()}</p>
-                                    </div>
-                                </div>
-                                {order.deliveredAt && (
-                                    <div className="flex items-start gap-3">
-                                        <div className="w-2 h-2 rounded-full bg-green-500 mt-2" />
-                                        <div>
-                                            <p className="text-sm text-muted-foreground">Delivered</p>
-                                            <p className="text-foreground">{new Date(order.deliveredAt).toLocaleString()}</p>
-                                        </div>
-                                    </div>
-                                )}
-                            </div>
+                            <OrderActivityFeed orderId={order.id} />
                         </Card>
 
                         {/* Quick Actions */}

@@ -3,6 +3,7 @@ import rateLimit from "express-rate-limit";
 import { waitUntil } from "@vercel/functions";
 import { insertWallOfFameEntrySchema, type WallOfFameEntry } from "../shared/schema.js";
 import { storage } from "./storage.js";
+import { isAuthenticated, isAdmin } from "./auth.js";
 import { trackFunnelEventServer } from "./funnel.js";
 import { escapeHtml, sendAdminTelegramAlert } from "./email.js";
 
@@ -118,6 +119,7 @@ export function registerWallOfFameRoutes(
         city: parsed.data.city,
         rating: parsed.data.rating,
         shortText: parsed.data.shortText,
+        orderId: parsed.data.orderId || null,
       });
 
       trackFunnelEventServer(
@@ -164,4 +166,34 @@ export function registerWallOfFameRoutes(
       res.status(500).json({ message: "Unable to save feedback right now. Please try again." });
     }
   });
+
+  app.get("/api/admin/wall-of-fame", isAuthenticated, isAdmin, async (_req, res) => {
+    try {
+      const entries = await wallOfFameDeps.storage.getAllWallOfFameEntries();
+      res.json({ entries });
+    } catch (error) {
+      console.error("Failed to fetch admin Wall of Fame entries:", error);
+      res.status(500).json({ message: "Unable to fetch Wall of Fame entries." });
+    }
+  });
+
+  const handleModeration = (decision: "approved" | "rejected"): RequestHandler => async (req, res) => {
+    try {
+      const id = String(req.params.id || "").trim();
+      if (!id) {
+        return res.status(400).json({ message: "Entry ID is required." });
+      }
+      const updated = await wallOfFameDeps.storage.moderateWallOfFameEntry(id, decision);
+      if (!updated) {
+        return res.status(404).json({ message: "Wall of Fame entry not found." });
+      }
+      return res.json({ success: true, entry: updated });
+    } catch (error) {
+      console.error(`Failed to set Wall of Fame entry ${decision}:`, error);
+      return res.status(500).json({ message: "Unable to update entry status." });
+    }
+  };
+
+  app.post("/api/admin/wall-of-fame/:id/approve", isAuthenticated, isAdmin, handleModeration("approved"));
+  app.post("/api/admin/wall-of-fame/:id/reject", isAuthenticated, isAdmin, handleModeration("rejected"));
 }

@@ -1,6 +1,7 @@
 import https from 'https';
 import { Resend } from 'resend';
 import { CONTACT } from '../shared/contact.js';
+import { getOrderStatusMeta, type AdminOrderStatus } from '../shared/orderWorkflow.js';
 
 export interface AlertChannelResult {
   ok: boolean;
@@ -352,8 +353,8 @@ export async function sendOrderDeliveredEmail(data: DeliveryEmailData) {
           </p>
           
           <p style="margin-top: 32px; color: #94a3b8; font-size: 14px;">
-            Thanks for choosing ${CONTACT.brandName}! 🙏<br>
-            — The ${CONTACT.brandName} Team
+            Thanks for choosing ${CONTACT.brandName}.<br>
+            - The ${CONTACT.brandName} Team
           </p>
         </div>
       `,
@@ -671,6 +672,201 @@ export async function sendAdminTestEmail(): Promise<AlertChannelResult> {
     return { ok: true, status: 200, error: null };
   } catch (error) {
     const info = logResendFailure('Admin test email exception', error);
+    return { ok: false, status: info.status, error: info.message };
+  }
+}
+
+export function getSupportReplyTo(): string {
+  const candidate = (process.env.SUPPORT_EMAIL || CONTACT.email || process.env.ADMIN_EMAIL || '').trim();
+  return EMAIL_RE.test(candidate) ? candidate : 'hello@sagedo.in';
+}
+
+export function resolveSafeEmailTarget(params: {
+  customerEmail: string;
+  customerName?: string | null;
+  subject: string;
+  isTest?: boolean;
+}): { to: string; subject: string; isTestTarget: boolean } {
+  const cleanEmail = (params.customerEmail || '').trim();
+  const cleanName = (params.customerName || '').trim();
+  const isTestTarget = Boolean(
+    params.isTest ||
+    /^TEST/i.test(cleanName) ||
+    /^test/i.test(cleanEmail)
+  );
+  const adminTarget = (process.env.ADMIN_EMAIL || ADMIN_EMAIL).trim();
+  const to = isTestTarget && EMAIL_RE.test(adminTarget) ? adminTarget : cleanEmail;
+  const subject =
+    isTestTarget && !/^\[TEST\]/i.test(params.subject)
+      ? `[TEST] ${params.subject}`
+      : params.subject;
+  return { to, subject, isTestTarget };
+}
+
+export interface OrderStatusUpdateEmailInput {
+  customerName?: string | null;
+  customerEmail: string;
+  orderId: string;
+  serviceName: string;
+  previousStatus: string;
+  nextStatus: AdminOrderStatus;
+  note?: string | null;
+  deliveryFileUrls?: string[];
+  isTest?: boolean;
+}
+
+/**
+ * Plain-English order status change notification sent to customer with Reply-To support and Refund Policy link.
+ * Never throws so email delivery errors cannot block status updates.
+ */
+export async function sendOrderStatusUpdateEmail(
+  data: OrderStatusUpdateEmailInput
+): Promise<AlertChannelResult> {
+  const shortId = data.orderId.slice(0, 8);
+  const prevMeta = getOrderStatusMeta(data.previousStatus);
+  const nextMeta = getOrderStatusMeta(data.nextStatus);
+  const replyTo = getSupportReplyTo();
+  const rawSubject = `Order #${shortId} is now ${nextMeta.label} - ${data.serviceName}`;
+  const target = resolveSafeEmailTarget({
+    customerEmail: data.customerEmail,
+    customerName: data.customerName,
+    subject: rawSubject,
+    isTest: data.isTest,
+  });
+
+  if (!EMAIL_RE.test(target.to)) {
+    return { ok: false, status: null, error: 'Invalid customer email' };
+  }
+
+  const cleanNote = (data.note || '').trim();
+  const files = Array.isArray(data.deliveryFileUrls) ? data.deliveryFileUrls.filter(Boolean) : [];
+
+  const html = `
+    <div style="font-family: 'Segoe UI', Arial, sans-serif; max-width: 600px; margin: 0 auto; background: #111827; color: #f9fafb; padding: 28px; border-radius: 12px;">
+      <p style="color: #f43f5e; font-weight: bold; margin: 0 0 12px 0; font-size: 16px;">${CONTACT.brandName}</p>
+      <h1 style="font-size: 22px; margin: 0 0 14px 0; color: #ffffff;">Order update: ${sanitize(nextMeta.label)}</h1>
+      <p style="font-size: 15px; color: #e5e7eb; line-height: 1.6;">
+        Hi ${sanitize(data.customerName || 'there')},
+      </p>
+      <div style="background: #1f2937; padding: 16px; border-radius: 10px; margin: 16px 0;">
+        <p style="margin: 4px 0; font-size: 14px; color: #e5e7eb;"><strong>Order:</strong> #${sanitize(shortId)} (${sanitize(data.serviceName)})</p>
+        <p style="margin: 4px 0; font-size: 14px; color: #e5e7eb;"><strong>What changed:</strong> Status moved from ${sanitize(prevMeta.label)} to ${sanitize(nextMeta.label)}.</p>
+        ${cleanNote ? `<p style="margin: 10px 0 0 0; font-size: 14px; color: #fde68a;"><strong>Note from our team:</strong> ${sanitize(cleanNote)}</p>` : ''}
+      </div>
+      <div style="background: #1f2937; padding: 16px; border-radius: 10px; margin: 16px 0;">
+        <p style="margin: 0 0 6px 0; font-size: 14px; font-weight: bold; color: #ffffff;">What happens next</p>
+        <p style="margin: 0; font-size: 14px; color: #d1d5db; line-height: 1.6;">${sanitize(nextMeta.whatHappensNext)}</p>
+      </div>
+      ${files.length > 0 && data.nextStatus === 'delivered' ? `
+      <div style="background: #064e3b; padding: 16px; border-radius: 10px; margin: 16px 0;">
+        <p style="margin: 0 0 8px 0; font-size: 14px; font-weight: bold; color: #ffffff;">Delivery links</p>
+        ${files.map((u, idx) => `<p style="margin: 4px 0;"><a href="${sanitize(u)}" style="color: #a7f3d0;">Download file ${idx + 1}</a></p>`).join('')}
+      </div>
+      ` : ''}
+      <p style="font-size: 14px; color: #d1d5db; line-height: 1.7;">
+        View your order timeline: <a href="https://sagedo.in/orders" style="color: #fb7185;">https://sagedo.in/orders</a><br>
+        Refund policy: <a href="https://sagedo.in/refund-policy" style="color: #fb7185;">https://sagedo.in/refund-policy</a>
+      </p>
+      <p style="margin-top: 22px; font-size: 13px; color: #9ca3af;">
+        Just reply to this email (${sanitize(replyTo)}) if you need help.<br>
+        The ${CONTACT.brandName} Team
+      </p>
+    </div>
+  `;
+
+  try {
+    const { error } = await resend.emails.send({
+      from: 'SAGEDO <noreply@sagedo.in>',
+      to: [target.to],
+      replyTo,
+      subject: target.subject,
+      html,
+    });
+    if (error) {
+      const info = logResendFailure('Order status update email error', error);
+      return { ok: false, status: info.status, error: info.message };
+    }
+    return { ok: true, status: 200, error: null };
+  } catch (err) {
+    const info = logResendFailure('Order status update email exception', err);
+    return { ok: false, status: info.status, error: info.message };
+  }
+}
+
+export interface OrderFeedbackRequestEmailInput {
+  customerName?: string | null;
+  customerEmail: string;
+  orderId: string;
+  serviceName: string;
+  isReminder?: boolean;
+  isTest?: boolean;
+}
+
+/**
+ * Sends a single warm plain-English feedback invitation when delivered (and one reminder at day 3 if needed).
+ * No spam, no promotions, English only, no em dashes.
+ */
+export async function sendOrderFeedbackRequestEmail(
+  data: OrderFeedbackRequestEmailInput
+): Promise<AlertChannelResult> {
+  const shortId = data.orderId.slice(0, 8);
+  const replyTo = getSupportReplyTo();
+  const rawSubject = data.isReminder
+    ? `Quick follow-up on your SAGEDO order #${shortId}`
+    : `How did your SAGEDO order #${shortId} go?`;
+  const target = resolveSafeEmailTarget({
+    customerEmail: data.customerEmail,
+    customerName: data.customerName,
+    subject: rawSubject,
+    isTest: data.isTest,
+  });
+
+  if (!EMAIL_RE.test(target.to)) {
+    return { ok: false, status: null, error: 'Invalid customer email' };
+  }
+
+  const feedbackUrl = `https://sagedo.in/feedback?order=${encodeURIComponent(data.orderId)}`;
+  const openingLine = data.isReminder
+    ? `Just checking in once to see how ${sanitize(data.serviceName)} is working for you. If you have one minute, we would be grateful for your honest review.`
+    : `Thank you for letting us help with ${sanitize(data.serviceName)}. If you have one minute, please share a few honest words about how it went.`;
+
+  const html = `
+    <div style="font-family: 'Segoe UI', Arial, sans-serif; max-width: 600px; margin: 0 auto; background: #111827; color: #f9fafb; padding: 28px; border-radius: 12px;">
+      <p style="color: #f43f5e; font-weight: bold; margin: 0 0 12px 0; font-size: 16px;">${CONTACT.brandName}</p>
+      <p style="font-size: 15px; color: #e5e7eb; line-height: 1.6;">
+        Hi ${sanitize(data.customerName || 'there')},
+      </p>
+      <p style="font-size: 15px; color: #e5e7eb; line-height: 1.6;">
+        ${openingLine}
+      </p>
+      <p style="margin: 22px 0;">
+        <a href="${feedbackUrl}" style="display: inline-block; background: #e11d48; color: #ffffff; text-decoration: none; font-weight: bold; padding: 12px 20px; border-radius: 8px; font-size: 14px;">
+          Share your feedback
+        </a>
+      </p>
+      <p style="font-size: 13px; color: #9ca3af; line-height: 1.6;">
+        Direct link: <a href="${feedbackUrl}" style="color: #fb7185;">${feedbackUrl}</a><br>
+        Need a tweak? Reply to ${sanitize(replyTo)} anytime.<br>
+        The ${CONTACT.brandName} Team
+      </p>
+    </div>
+  `;
+
+  try {
+    const { error } = await resend.emails.send({
+      from: 'SAGEDO <noreply@sagedo.in>',
+      to: [target.to],
+      replyTo,
+      subject: target.subject,
+      html,
+    });
+    if (error) {
+      const info = logResendFailure('Feedback request email error', error);
+      return { ok: false, status: info.status, error: info.message };
+    }
+    return { ok: true, status: 200, error: null };
+  } catch (err) {
+    const info = logResendFailure('Feedback request email exception', err);
     return { ok: false, status: info.status, error: info.message };
   }
 }
