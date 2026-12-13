@@ -6,6 +6,12 @@
   "outputDirectory": "dist",
   "framework": null,
   "trailingSlash": false,
+  "crons": [
+    {
+      "path": "/api/cron/feedback-reminders",
+      "schedule": "0 4 * * *"
+    }
+  ],
   "functions": {
     "api/index.ts": {
       "maxDuration": 30

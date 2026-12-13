@@ -98,6 +98,9 @@ export const orders = pgTable("orders", {
   deliveryFileUrls: text("delivery_file_urls").array(), // Files uploaded by admin for delivery
   deliveryNotes: text("delivery_notes"),
   deliveredAt: timestamp("delivered_at"),
+  adminChecklist: jsonb("admin_checklist").$type<Record<string, boolean>>().default(sql`'{}'::jsonb`),
+  feedbackEmailSentAt: timestamp("feedback_email_sent_at"),
+  feedbackReminderSentAt: timestamp("feedback_reminder_sent_at"),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
@@ -213,6 +216,9 @@ export const insertServiceSchema = createInsertSchema(services).omit({
 
 export const insertOrderSchema = createInsertSchema(orders).omit({
   id: true,
+  adminChecklist: true,
+  feedbackEmailSentAt: true,
+  feedbackReminderSentAt: true,
   createdAt: true,
   updatedAt: true,
 });
@@ -308,6 +314,8 @@ export const wallOfFameEntries = pgTable("wall_of_fame_entries", {
   photoFree: boolean("photo_free").default(true).notNull(),
   consentPublic: boolean("consent_public").default(false).notNull(),
   approved: boolean("approved").default(false).notNull(),
+  status: varchar("status", { length: 20 }).default("pending").notNull(),
+  orderId: varchar("order_id"),
 });
 
 // B9 Prompt-to-Website drafts (unguessable ID, 14-day expiration, RLS disabled for public list)
@@ -334,6 +342,7 @@ export const insertWallOfFameEntrySchema = z.object({
   rating: z.coerce.number().int().min(1, "Rating must be between 1 and 5").max(5, "Rating must be between 1 and 5"),
   shortText: z.string().trim().min(10, "Review must be at least 10 characters").max(500, "Review must be at most 500 characters"),
   consent: z.literal(true, { errorMap: () => ({ message: "Explicit public consent is required" }) }),
+  orderId: z.string().trim().max(64).optional().or(z.literal("")),
 });
 
 // Types
@@ -379,6 +388,7 @@ export type InsertWallOfFameEntry = {
   city: string;
   rating: number;
   shortText: string;
+  orderId?: string | null;
 };
 
 export type SiteDraft = typeof siteDrafts.$inferSelect;

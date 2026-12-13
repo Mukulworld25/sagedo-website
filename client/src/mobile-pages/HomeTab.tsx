@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { MICRO_FUNNEL_PACKAGES, type PricingPackage } from "@shared/pricing";
+import { getOrderStatusMeta } from "@shared/orderWorkflow";
 import type { MobileTab } from "../mobile-types";
 
 interface HomeOrderSummary {
@@ -39,18 +40,14 @@ function getPackageBadgeIcon(id: string) {
 }
 
 function formatStatusLabel(status: string): string {
-  const s = (status || "").toLowerCase();
-  if (s === "completed") return "Completed";
-  if (s === "in_progress") return "In Progress";
-  if (s === "cancelled") return "Cancelled";
-  return "Pending";
+  return getOrderStatusMeta(status).label;
 }
 
 function getStatusPillClass(status: string): string {
-  const s = (status || "").toLowerCase();
-  if (s === "completed") return "bg-emerald-500/15 text-emerald-300 border-emerald-500/30";
-  if (s === "in_progress") return "bg-amber-500/15 text-amber-300 border-amber-500/30";
-  if (s === "cancelled") return "bg-neutral-700/40 text-neutral-300 border-white/10";
+  const key = getOrderStatusMeta(status).key;
+  if (key === "delivered") return "bg-emerald-500/15 text-emerald-300 border-emerald-500/30";
+  if (key === "in_progress") return "bg-amber-500/15 text-amber-300 border-amber-500/30";
+  if (key === "cancelled") return "bg-neutral-700/40 text-neutral-300 border-white/10";
   return "bg-red-500/15 text-red-300 border-red-500/30";
 }
 

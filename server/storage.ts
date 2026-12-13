@@ -37,7 +37,7 @@ import {
 } from "../shared/schema.js";
 import type { SiteDraftSpec } from "../shared/site-draft.js";
 import { db, isDatabaseConfigured } from "./db.js";
-import { eq, desc, sql, gte, and, gt, lt } from "drizzle-orm";
+import { eq, desc, sql, gte, and, gt, lt, lte, isNotNull, isNull, inArray } from "drizzle-orm";
 
 export interface OrderSummaryItem {
   id: string;
@@ -77,7 +77,16 @@ export interface IStorage {
   getOrdersByUserId(userId: string): Promise<Order[]>;
   findOrderByRazorpayOrderId(razorpayOrderId: string): Promise<Order | undefined>;
   createOrder(order: InsertOrder): Promise<Order>;
-  updateOrderStatus(id: string, status: string, deliveryNotes?: string): Promise<Order>;
+  updateOrderStatus(
+    id: string,
+    status: string,
+    deliveryNotes?: string,
+    deliveryFileUrls?: string[]
+  ): Promise<Order>;
+  updateOrderAdminChecklist(id: string, checklist: Record<string, boolean>): Promise<Order>;
+  claimInitialFeedbackEmailSent(orderId: string): Promise<boolean>;
+  findDeliveredOrdersNeedingFeedbackReminder(olderThan: Date): Promise<Order[]>;
+  claimFeedbackReminderSent(orderId: string): Promise<boolean>;
   markOrderPaid(id: string, paymentId: string): Promise<Order>;
   markOrderPaidIdempotent(id: string, paymentId: string): Promise<{ order: Order; transitioned: boolean }>;
   recordOrderPaymentIssueIdempotent(
@@ -113,7 +122,9 @@ export interface IStorage {
 
   // Wall of Fame operations
   getApprovedWallOfFameEntries(): Promise<WallOfFameEntry[]>;
+  getAllWallOfFameEntries(): Promise<WallOfFameEntry[]>;
   createWallOfFameEntry(entry: InsertWallOfFameEntry): Promise<WallOfFameEntry>;
+  moderateWallOfFameEntry(id: string, decision: "approved" | "rejected"): Promise<WallOfFameEntry | undefined>;
 
   // Site Draft operations (B9)
   countRecentSiteDraftsByIp(ipHash: string, since: Date): Promise<number>;
@@ -326,10 +337,17 @@ export class DatabaseStorage implements IStorage {
         requirements: orders.requirements,
         fileUrls: orders.fileUrls,
         status: orders.status,
+        paymentStatus: orders.paymentStatus,
         amountPaid: orders.amountPaid,
         createdAt: orders.createdAt,
+        updatedAt: orders.updatedAt,
+        deliveredAt: orders.deliveredAt,
+        deliveryPreference: orders.deliveryPreference,
         deliveryFileUrls: orders.deliveryFileUrls,
         deliveryNotes: orders.deliveryNotes,
+        adminChecklist: orders.adminChecklist,
+        feedbackEmailSentAt: orders.feedbackEmailSentAt,
+        feedbackReminderSentAt: orders.feedbackReminderSentAt,
       })
       .from(orders)
       .leftJoin(users, eq(orders.userId, users.id))
@@ -356,13 +374,13 @@ export class DatabaseStorage implements IStorage {
 
   async updateOrderStatus(id: string, status: string, deliveryNotes?: string, deliveryFileUrls?: string[]): Promise<Order> {
     const updateData: any = { status, updatedAt: new Date() };
-    if (deliveryNotes) {
+    if (deliveryNotes !== undefined) {
       updateData.deliveryNotes = deliveryNotes;
     }
     if (deliveryFileUrls && deliveryFileUrls.length > 0) {
       updateData.deliveryFileUrls = deliveryFileUrls;
     }
-    if (status === "delivered") {
+    if (status === "delivered" || status === "completed") {
       updateData.deliveredAt = new Date();
     }
 
@@ -371,7 +389,83 @@ export class DatabaseStorage implements IStorage {
       .set(updateData)
       .where(eq(orders.id, id))
       .returning();
+    if (!updatedOrder) {
+      throw new Error("Order not found");
+    }
     return updatedOrder;
+  }
+
+  async updateOrderAdminChecklist(id: string, checklist: Record<string, boolean>): Promise<Order> {
+    const [updated] = await db
+      .update(orders)
+      .set({ adminChecklist: checklist, updatedAt: new Date() })
+      .where(eq(orders.id, id))
+      .returning();
+    if (!updated) {
+      throw new Error("Order not found");
+    }
+    return updated;
+  }
+
+  async claimInitialFeedbackEmailSent(orderId: string): Promise<boolean> {
+    const rows = await db
+      .update(orders)
+      .set({ feedbackEmailSentAt: new Date() })
+      .where(and(eq(orders.id, orderId), isNull(orders.feedbackEmailSentAt)))
+      .returning({ id: orders.id });
+    return rows.length > 0;
+  }
+
+  async findDeliveredOrdersNeedingFeedbackReminder(olderThan: Date): Promise<Order[]> {
+    const candidates = await db
+      .select()
+      .from(orders)
+      .where(
+        and(
+          inArray(orders.status, ["delivered", "completed"]),
+          isNotNull(orders.deliveredAt),
+          lte(orders.deliveredAt, olderThan),
+          isNotNull(orders.feedbackEmailSentAt),
+          isNull(orders.feedbackReminderSentAt)
+        )
+      )
+      .orderBy(desc(orders.deliveredAt));
+
+    if (candidates.length === 0) return [];
+
+    const [wallRows, fbRows] = await Promise.all([
+      db.select().from(wallOfFameEntries),
+      db.select().from(feedbacks),
+    ]);
+
+    return candidates.filter((order: Order) => {
+      const deliveredTime = order.deliveredAt ? new Date(order.deliveredAt).getTime() : 0;
+      const orderName = (order.customerName || "").trim().toLowerCase();
+
+      const hasWallEntry = wallRows.some((w: WallOfFameEntry) => {
+        if (w.orderId && w.orderId === order.id) return true;
+        if (orderName && (w.name || "").trim().toLowerCase() === orderName) {
+          return w.createdAt ? new Date(w.createdAt).getTime() >= deliveredTime : false;
+        }
+        return false;
+      });
+      if (hasWallEntry) return false;
+
+      const hasUserFeedback = fbRows.some((f: Feedback) => {
+        if (!f.userId || f.userId !== order.userId) return false;
+        return f.createdAt ? new Date(f.createdAt).getTime() >= deliveredTime : false;
+      });
+      return !hasUserFeedback;
+    });
+  }
+
+  async claimFeedbackReminderSent(orderId: string): Promise<boolean> {
+    const rows = await db
+      .update(orders)
+      .set({ feedbackReminderSentAt: new Date() })
+      .where(and(eq(orders.id, orderId), isNull(orders.feedbackReminderSentAt)))
+      .returning({ id: orders.id });
+    return rows.length > 0;
   }
 
   async markOrderPaid(id: string, paymentId: string): Promise<Order> {
@@ -688,12 +782,19 @@ export class DatabaseStorage implements IStorage {
     return result;
   }
 
-  // Wall of Fame operations (always forces approved=false on creation and reads approved=true only)
+  // Wall of Fame operations (always forces approved=false, status='pending' on creation)
   async getApprovedWallOfFameEntries(): Promise<WallOfFameEntry[]> {
     return await db
       .select()
       .from(wallOfFameEntries)
-      .where(eq(wallOfFameEntries.approved, true))
+      .where(and(eq(wallOfFameEntries.approved, true), eq(wallOfFameEntries.status, "approved")))
+      .orderBy(desc(wallOfFameEntries.createdAt));
+  }
+
+  async getAllWallOfFameEntries(): Promise<WallOfFameEntry[]> {
+    return await db
+      .select()
+      .from(wallOfFameEntries)
       .orderBy(desc(wallOfFameEntries.createdAt));
   }
 
@@ -707,12 +808,29 @@ export class DatabaseStorage implements IStorage {
         city: entry.city.trim(),
         rating: entry.rating,
         shortText: entry.shortText.trim(),
+        orderId: entry.orderId?.trim() ? entry.orderId.trim() : null,
         photoFree: true,
         consentPublic: true,
         approved: false,
+        status: "pending",
       })
       .returning();
     return created;
+  }
+
+  async moderateWallOfFameEntry(
+    id: string,
+    decision: "approved" | "rejected"
+  ): Promise<WallOfFameEntry | undefined> {
+    const [updated] = await db
+      .update(wallOfFameEntries)
+      .set({
+        approved: decision === "approved",
+        status: decision,
+      })
+      .where(eq(wallOfFameEntries.id, id))
+      .returning();
+    return updated;
   }
 
   // Site Draft operations (B9 - expires after 14 days, read strictly by id)

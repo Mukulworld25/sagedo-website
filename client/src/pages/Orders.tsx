@@ -7,13 +7,15 @@ import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { useState, useEffect } from "react";
 import { Upload, CheckCircle2, CreditCard, Sparkles, Plus, X, Star, LogIn, Loader2, Clock, Zap, Shield, ArrowRight, CalendarClock, Banknote, Award, TrendingUp, ShieldCheck, MessageCircle } from "lucide-react";
-import { useMutation } from "@tanstack/react-query";
+import { useQuery, useMutation } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { useSearch, Link, useLocation } from "wouter";
 import { allServices } from "@/data/serviceData";
 import { Badge } from "@/components/ui/badge";
 import { useAuth } from "@/hooks/useAuth";
 import RevealOnScroll from "@/components/ui/RevealOnScroll";
+import OrderActivityFeed from "@/components/OrderActivityFeed";
+import { getOrderStatusMeta } from "@shared/orderWorkflow";
 import { getPricingPackage, PricingPackage, ALL_PACKAGES, MICRO_FUNNEL_PACKAGES, SMB_LAUNCHPAD_PACKAGES, ENTERPRISE_SOVEREIGN_SUITES, calculateDueToday } from "@/config/pricing";
 import { trackOrderPaid } from "@/hooks/useAnalytics";
 
@@ -51,6 +53,19 @@ export default function Orders() {
   const [paymentPlan, setPaymentPlan] = useState<'full' | 'half' | 'installment_3x'>('full');
   const [termsAccepted, setTermsAccepted] = useState(false);
   const [orderError, setOrderError] = useState<string | null>(null);
+  const [expandedTimelineOrderId, setExpandedTimelineOrderId] = useState<string | null>(null);
+
+  const { data: myOrders = [] } = useQuery<any[]>({
+    queryKey: ["/api/dashboard/orders"],
+    enabled: isAuthenticated,
+    staleTime: 15_000,
+  });
+
+  useEffect(() => {
+    if (isAuthenticated && myOrders.length > 0 && !expandedTimelineOrderId) {
+      setExpandedTimelineOrderId(myOrders[0].id);
+    }
+  }, [isAuthenticated, myOrders, expandedTimelineOrderId]);
 
   // Multi-service cart (up to 3 services)
   interface CartItem {
@@ -614,6 +629,67 @@ export default function Orders() {
       </div>
 
       <div className="max-w-7xl mx-auto relative z-10">
+        {isAuthenticated && myOrders.length > 0 && (
+          <Card className="glass p-5 sm:p-6 mb-8 border border-border/50" data-testid="orders-page-timeline-card">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+              <div>
+                <h2 className="text-xl font-bold text-foreground">Your Orders &amp; Status Timeline</h2>
+                <p className="text-xs text-muted-foreground">
+                  Live status updates match your /app Orders tab.
+                </p>
+              </div>
+              <Badge variant="outline" className="w-fit text-xs">
+                {myOrders.length} {myOrders.length === 1 ? "Order" : "Orders"}
+              </Badge>
+            </div>
+            <div className="space-y-3">
+              {myOrders.map((ord: any) => {
+                const meta = getOrderStatusMeta(ord.status);
+                const isExpanded = expandedTimelineOrderId === ord.id;
+                return (
+                  <div
+                    key={ord.id}
+                    data-testid={`customer-order-row-${ord.id}`}
+                    className="rounded-xl border border-border/50 bg-card/40 p-4 space-y-3"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <p className="font-semibold text-foreground text-sm">{ord.serviceName}</p>
+                        <p className="text-xs text-muted-foreground">
+                          #{String(ord.id).slice(-8).toUpperCase()} · ₹{Number(ord.amountPaid || 0).toLocaleString("en-IN")} · {ord.createdAt ? new Date(ord.createdAt).toLocaleDateString("en-IN", { day: "numeric", month: "short" }) : ""}
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <Badge
+                          variant={meta.key === "delivered" ? "default" : "secondary"}
+                          data-testid={`customer-order-status-${ord.id}`}
+                        >
+                          {meta.label}
+                        </Badge>
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="outline"
+                          data-testid={`customer-order-timeline-toggle-${ord.id}`}
+                          onClick={() => setExpandedTimelineOrderId(isExpanded ? null : ord.id)}
+                          className="h-8 text-xs"
+                        >
+                          {isExpanded ? "Hide Timeline" : "View Timeline"}
+                        </Button>
+                      </div>
+                    </div>
+                    {isExpanded && (
+                      <div className="pt-3 border-t border-border/40" data-testid={`customer-order-timeline-${ord.id}`}>
+                        <OrderActivityFeed orderId={ord.id} />
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </Card>
+        )}
+
         {/* Split Layout Container - increased gap */}
         <div className="flex flex-col lg:flex-row gap-8 lg:gap-16">
 

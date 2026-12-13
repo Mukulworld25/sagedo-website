@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Link } from "wouter";
 import { CheckCircle2, MessageSquareText, ShieldCheck, Star, ArrowRight, Loader2 } from "lucide-react";
 import { SeoHead } from "@/components/SeoHead";
@@ -15,6 +15,11 @@ export default function Feedback() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [submittedId, setSubmittedId] = useState<string | null>(null);
+  const orderId = useMemo(() => {
+    if (typeof window === "undefined") return "";
+    const params = new URLSearchParams(window.location.search);
+    return (params.get("order") || params.get("orderId") || "").trim();
+  }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -39,6 +44,7 @@ export default function Feedback() {
           shortText: shortText.trim(),
           consent,
           website,
+          ...(orderId ? { orderId } : {}),
         }),
       });
       const data = await res.json().catch(() => ({}));

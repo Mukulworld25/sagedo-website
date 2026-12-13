@@ -131,6 +131,9 @@ export class MemStorage implements IStorage {
             deliveryNotes: 'Here is your file.',
             deliveryFileUrls: [],
             deliveredAt: new Date(),
+            adminChecklist: {},
+            feedbackEmailSentAt: null,
+            feedbackReminderSentAt: null,
             createdAt: new Date(),
             updatedAt: new Date(),
         };
@@ -200,16 +203,83 @@ export class MemStorage implements IStorage {
         if (!this.users.has(order.userId)) {
             throw new Error('insert or update on table "orders" violates foreign key constraint "orders_user_id_users_id_fk"');
         }
-        const newOrder = { ...order, id: uuidv4(), createdAt: new Date(), updatedAt: new Date() } as Order;
+        const newOrder = {
+            ...order,
+            id: uuidv4(),
+            adminChecklist: {},
+            feedbackEmailSentAt: null,
+            feedbackReminderSentAt: null,
+            deliveredAt: null,
+            createdAt: new Date(),
+            updatedAt: new Date(),
+        } as Order;
         this.orders.set(newOrder.id, newOrder);
         return newOrder;
     }
-    async updateOrderStatus(id: string, status: string): Promise<Order> {
+    async updateOrderStatus(id: string, status: string, deliveryNotes?: string, deliveryFileUrls?: string[]): Promise<Order> {
         const o = this.orders.get(id);
         if (!o) throw new Error('Order not found');
         o.status = status;
+        o.updatedAt = new Date();
+        if (deliveryNotes !== undefined) {
+            o.deliveryNotes = deliveryNotes;
+        }
+        if (deliveryFileUrls && deliveryFileUrls.length > 0) {
+            o.deliveryFileUrls = deliveryFileUrls;
+        }
+        if (status === 'delivered' || status === 'completed') {
+            o.deliveredAt = new Date();
+        }
         this.orders.set(id, o);
         return o;
+    }
+    async updateOrderAdminChecklist(id: string, checklist: Record<string, boolean>): Promise<Order> {
+        const o = this.orders.get(id);
+        if (!o) throw new Error('Order not found');
+        o.adminChecklist = { ...checklist };
+        o.updatedAt = new Date();
+        this.orders.set(id, o);
+        return o;
+    }
+    async claimInitialFeedbackEmailSent(orderId: string): Promise<boolean> {
+        const o = this.orders.get(orderId);
+        if (!o || o.feedbackEmailSentAt) return false;
+        o.feedbackEmailSentAt = new Date();
+        this.orders.set(orderId, o);
+        return true;
+    }
+    async findDeliveredOrdersNeedingFeedbackReminder(olderThan: Date): Promise<Order[]> {
+        const candidates = Array.from(this.orders.values()).filter((o) => {
+            const delivered = o.status === 'delivered' || o.status === 'completed';
+            if (!delivered || !o.deliveredAt || !o.feedbackEmailSentAt || o.feedbackReminderSentAt) {
+                return false;
+            }
+            return new Date(o.deliveredAt).getTime() <= olderThan.getTime();
+        });
+        return candidates.filter((order) => {
+            const deliveredTime = order.deliveredAt ? new Date(order.deliveredAt).getTime() : 0;
+            const orderName = (order.customerName || '').trim().toLowerCase();
+            const hasWall = this.wallOfFameEntries.some((w) => {
+                if (w.orderId && w.orderId === order.id) return true;
+                if (orderName && (w.name || '').trim().toLowerCase() === orderName) {
+                    return w.createdAt ? new Date(w.createdAt).getTime() >= deliveredTime : false;
+                }
+                return false;
+            });
+            if (hasWall) return false;
+            const hasFb = this.feedbacks.some((f) => {
+                if (!f.userId || f.userId !== order.userId) return false;
+                return f.createdAt ? new Date(f.createdAt).getTime() >= deliveredTime : false;
+            });
+            return !hasFb;
+        });
+    }
+    async claimFeedbackReminderSent(orderId: string): Promise<boolean> {
+        const o = this.orders.get(orderId);
+        if (!o || o.feedbackReminderSentAt) return false;
+        o.feedbackReminderSentAt = new Date();
+        this.orders.set(orderId, o);
+        return true;
     }
     async markOrderPaid(id: string, paymentId: string): Promise<Order> {
         const result = await this.markOrderPaidIdempotent(id, paymentId);
@@ -321,8 +391,18 @@ export class MemStorage implements IStorage {
     async createGalleryItem(item: InsertGallery): Promise<Gallery> { throw new Error('Not impl'); }
     async logVisit(visit: InsertSiteVisit): Promise<void> { }
     async incrementServiceClick(serviceId: string): Promise<void> { }
-    async createFeedback(feedback: InsertFeedback): Promise<Feedback> { throw new Error('Not impl'); }
-    async getAllFeedbacks(): Promise<Feedback[]> { return []; }
+    async createFeedback(feedback: InsertFeedback): Promise<Feedback> {
+        const record: Feedback = {
+            ...feedback,
+            id: uuidv4(),
+            userId: feedback.userId ?? null,
+            rating: feedback.rating ?? null,
+            createdAt: new Date(),
+        };
+        this.feedbacks.push(record);
+        return record;
+    }
+    async getAllFeedbacks(): Promise<Feedback[]> { return [...this.feedbacks]; }
     async createContactMessage(message: InsertContactMessage): Promise<ContactMessage> {
         const record: ContactMessage = {
             ...message,
@@ -379,8 +459,14 @@ export class MemStorage implements IStorage {
 
     async getApprovedWallOfFameEntries(): Promise<WallOfFameEntry[]> {
         return this.wallOfFameEntries
-            .filter((entry) => entry.approved === true)
+            .filter((entry) => entry.approved === true && entry.status === "approved")
             .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+    }
+
+    async getAllWallOfFameEntries(): Promise<WallOfFameEntry[]> {
+        return [...this.wallOfFameEntries].sort(
+            (a, b) => b.createdAt.getTime() - a.createdAt.getTime()
+        );
     }
 
     async createWallOfFameEntry(entry: InsertWallOfFameEntry): Promise<WallOfFameEntry> {
@@ -393,12 +479,25 @@ export class MemStorage implements IStorage {
             city: entry.city.trim(),
             rating: entry.rating,
             shortText: entry.shortText.trim(),
+            orderId: entry.orderId?.trim() ? entry.orderId.trim() : null,
             photoFree: true,
             consentPublic: true,
             approved: false,
+            status: "pending",
         };
         this.wallOfFameEntries.push(record);
         return record;
+    }
+
+    async moderateWallOfFameEntry(
+        id: string,
+        decision: "approved" | "rejected"
+    ): Promise<WallOfFameEntry | undefined> {
+        const entry = this.wallOfFameEntries.find((item) => item.id === id);
+        if (!entry) return undefined;
+        entry.approved = decision === "approved";
+        entry.status = decision;
+        return entry;
     }
 
     /** Test helper to simulate DB approval in unit tests */
@@ -406,6 +505,7 @@ export class MemStorage implements IStorage {
         const entry = this.wallOfFameEntries.find((item) => item.id === id);
         if (!entry) return false;
         entry.approved = true;
+        entry.status = "approved";
         return true;
     }
 

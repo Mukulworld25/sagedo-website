@@ -13,11 +13,24 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { useAuth } from "@/hooks/useAuth";
 import { useEffect, useState, useMemo } from "react";
 import { Link } from "wouter";
-import { Order, Feedback } from "@shared/schema";
+import { Order, Feedback, type WallOfFameEntry } from "@shared/schema";
+import {
+  ADMIN_ORDER_STATUSES,
+  getOrderStatusMeta,
+  normalizeOrderStatus,
+  type AdminOrderStatus,
+} from "@shared/orderWorkflow";
 import {
   RefreshCw, CheckCircle2, Clock, Package, Truck, MessageSquare,
   Star, Eye, Plus, ImageIcon, ThumbsUp, ChevronDown, ChevronUp,
@@ -37,6 +50,12 @@ export default function Admin() {
   const { user, isAuthenticated, isLoading: authLoading } = useAuth();
   const { toast } = useToast();
   const [searchTerm, setSearchTerm] = useState("");
+  const [statusModalOrder, setStatusModalOrder] = useState<{
+    id: string;
+    serviceName: string;
+    status: AdminOrderStatus;
+    note: string;
+  } | null>(null);
 
   // 1. FETCH DATA
   const { data: orders = [], isLoading: ordersLoading } = useQuery<AdminOrder[]>({
@@ -54,17 +73,47 @@ export default function Admin() {
     enabled: isAuthenticated && user?.isAdmin === true,
   });
 
+  const { data: wallData } = useQuery<{ entries: WallOfFameEntry[] }>({
+    queryKey: ["/api/admin/wall-of-fame"],
+    enabled: isAuthenticated && user?.isAdmin === true,
+  });
+  const wallEntries = wallData?.entries || [];
+  const pendingWallCount = wallEntries.filter((w) => w.status === "pending" && !w.approved).length;
+
   // 2. MUTATIONS
   const updateStatusMutation = useMutation({
-    mutationFn: async ({ orderId, status }: { orderId: string; status: string }) => {
-      await apiRequest("PATCH", `/api/admin/orders/${orderId}`, { status });
+    mutationFn: async ({ orderId, status, note }: { orderId: string; status: string; note?: string }) => {
+      await apiRequest("PATCH", `/api/admin/orders/${orderId}`, { status, note });
     },
-    onSuccess: () => {
+    onSuccess: (_data, variables) => {
       queryClient.invalidateQueries({ queryKey: ["/api/admin/orders"] });
-      toast({ title: "Status Updated", description: "Order status updated successfully." });
+      queryClient.invalidateQueries({ queryKey: ['admin', 'order', variables.orderId] });
+      queryClient.invalidateQueries({ queryKey: [`/api/orders/${variables.orderId}/activities`] });
+      setStatusModalOrder(null);
+      toast({ title: "Status Updated", description: "Order status and timeline updated." });
     },
     onError: (error: Error) => {
       toast({ title: "Update Failed", description: error.message, variant: "destructive" });
+    },
+  });
+
+  const moderateWallMutation = useMutation({
+    mutationFn: async ({ id, decision }: { id: string; decision: "approve" | "reject" }) => {
+      await apiRequest("POST", `/api/admin/wall-of-fame/${id}/${decision}`);
+    },
+    onSuccess: (_data, vars) => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/wall-of-fame"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/wall-of-fame"] });
+      toast({
+        title: vars.decision === "approve" ? "Review Approved" : "Review Rejected",
+        description:
+          vars.decision === "approve"
+            ? "Entry is now visible on the public Wall of Fame."
+            : "Entry has been rejected and stays hidden from public view.",
+      });
+    },
+    onError: (error: Error) => {
+      toast({ title: "Moderation Failed", description: error.message, variant: "destructive" });
     },
   });
 
@@ -136,11 +185,11 @@ export default function Admin() {
 
   if (authLoading || !isAuthenticated || !user?.isAdmin) return null;
 
-  const statusColors: Record<string, string> = {
-    pending: "bg-yellow-500/10 text-yellow-500 border-yellow-500/20",
-    processing: "bg-blue-500/10 text-blue-500 border-blue-500/20",
-    finalizing: "bg-purple-500/10 text-purple-500 border-purple-500/20",
+  const statusColors: Record<AdminOrderStatus, string> = {
+    received: "bg-yellow-500/10 text-yellow-500 border-yellow-500/20",
+    in_progress: "bg-blue-500/10 text-blue-500 border-blue-500/20",
     delivered: "bg-green-500/10 text-green-500 border-green-500/20",
+    cancelled: "bg-neutral-500/10 text-neutral-400 border-neutral-500/20",
   };
 
   return (
@@ -188,7 +237,7 @@ export default function Admin() {
               <Package className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">{orders.filter(o => o.status !== 'delivered').length}</div>
+              <div className="text-2xl font-bold">{orders.filter(o => !['delivered', 'cancelled', 'completed'].includes(o.status)).length}</div>
               <p className="text-xs text-muted-foreground">Requires attention</p>
             </CardContent>
           </Card>
@@ -304,8 +353,11 @@ export default function Admin() {
         </div>
         {/* MAIN INTERFACE */}
         <Tabs defaultValue="orders" className="space-y-4">
-          <TabsList>
+          <TabsList className="flex-wrap h-auto">
             <TabsTrigger value="orders">Orders</TabsTrigger>
+            <TabsTrigger value="wall-of-fame" data-testid="admin-tab-wall-of-fame">
+              Wall of Fame{pendingWallCount > 0 ? ` (${pendingWallCount})` : ""}
+            </TabsTrigger>
             <TabsTrigger value="users">Users</TabsTrigger>
             <TabsTrigger value="visitors">Live Traffic</TabsTrigger>
             <TabsTrigger value="marketing">Marketing Ops</TabsTrigger>
@@ -354,9 +406,14 @@ export default function Admin() {
                         </td>
                         <td className="p-4">{order.serviceName}</td>
                         <td className="p-4">
-                          <Badge className={statusColors[order.status] || "bg-secondary"}>
-                            {order.status}
-                          </Badge>
+                          {(() => {
+                            const meta = getOrderStatusMeta(order.status);
+                            return (
+                              <Badge className={statusColors[meta.key]}>
+                                {meta.label}
+                              </Badge>
+                            );
+                          })()}
                         </td>
                         <td className="p-4 font-medium">
                           {order.amountPaid ? `₹${order.amountPaid}` : 'Free'}
@@ -364,7 +421,7 @@ export default function Admin() {
                         <td className="p-4 text-right">
                           <DropdownMenu>
                             <DropdownMenuTrigger asChild>
-                              <Button variant="ghost" className="h-8 w-8 p-0">
+                              <Button variant="ghost" className="h-8 w-8 p-0" data-testid={`admin-order-menu-${order.id}`}>
                                 <span className="sr-only">Open menu</span>
                                 <MoreHorizontal className="h-4 w-4" />
                               </Button>
@@ -372,19 +429,33 @@ export default function Admin() {
                             <DropdownMenuContent align="end">
                               <DropdownMenuLabel>Actions</DropdownMenuLabel>
                               <DropdownMenuItem asChild>
-                                <Link href={`/admin/orders/${order.id}`}>View Details</Link>
+                                <Link href={`/admin/orders/${order.id}`}>View Details & Checklist</Link>
+                              </DropdownMenuItem>
+                              <DropdownMenuItem
+                                onClick={() =>
+                                  setStatusModalOrder({
+                                    id: order.id,
+                                    serviceName: order.serviceName,
+                                    status: normalizeOrderStatus(order.status),
+                                    note: "",
+                                  })
+                                }
+                              >
+                                Update Status & Note...
                               </DropdownMenuItem>
                               <DropdownMenuItem onClick={() => navigator.clipboard.writeText(order.id)}>
                                 Copy Order ID
                               </DropdownMenuItem>
                               <DropdownMenuSeparator />
-                              <DropdownMenuLabel>Update Status</DropdownMenuLabel>
-                              <DropdownMenuItem onClick={() => updateStatusMutation.mutate({ orderId: order.id, status: 'processing' })}>
-                                Mark Processing
-                              </DropdownMenuItem>
-                              <DropdownMenuItem onClick={() => updateStatusMutation.mutate({ orderId: order.id, status: 'delivered' })}>
-                                Mark Delivered
-                              </DropdownMenuItem>
+                              <DropdownMenuLabel>Quick Status</DropdownMenuLabel>
+                              {ADMIN_ORDER_STATUSES.map((st) => (
+                                <DropdownMenuItem
+                                  key={st}
+                                  onClick={() => updateStatusMutation.mutate({ orderId: order.id, status: st })}
+                                >
+                                  Mark {getOrderStatusMeta(st).label}
+                                </DropdownMenuItem>
+                              ))}
                               <DropdownMenuSeparator />
                               <DropdownMenuItem onSelect={() => openWhatsApp(order.customerMobile, order.id)}>
                                 <MessageSquare className="w-4 h-4 mr-2" /> WhatsApp User
@@ -397,6 +468,99 @@ export default function Admin() {
                   </tbody>
                 </table>
               </div>
+            </Card>
+          </TabsContent>
+
+          <TabsContent value="wall-of-fame" className="space-y-4">
+            <Card>
+              <CardHeader>
+                <CardTitle>Wall of Fame Moderation</CardTitle>
+                <CardDescription>
+                  New client reviews require manual approval before appearing publicly. Never auto-approved.
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                {wallEntries.length === 0 ? (
+                  <p className="text-sm text-muted-foreground">No Wall of Fame reviews submitted yet.</p>
+                ) : (
+                  <div className="space-y-4">
+                    {wallEntries.map((entry) => {
+                      const entryStatus = entry.approved && entry.status === "approved"
+                        ? "approved"
+                        : entry.status === "rejected"
+                          ? "rejected"
+                          : "pending";
+                      return (
+                        <div
+                          key={entry.id}
+                          data-testid={`admin-wof-row-${entry.id}`}
+                          className="border rounded-lg p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                        >
+                          <div className="space-y-1.5 min-w-0">
+                            <div className="flex items-center gap-2 flex-wrap">
+                              <span className="font-semibold">{entry.name}</span>
+                              {entry.role && (
+                                <span className="text-xs text-muted-foreground">({entry.role})</span>
+                              )}
+                              <span className="text-xs text-muted-foreground">
+                                {entry.business} - {entry.city}
+                              </span>
+                              <Badge
+                                variant="outline"
+                                data-testid={`admin-wof-status-${entry.id}`}
+                                className={
+                                  entryStatus === "approved"
+                                    ? "border-emerald-500/40 text-emerald-400"
+                                    : entryStatus === "rejected"
+                                      ? "border-red-500/40 text-red-400"
+                                      : "border-amber-500/40 text-amber-400"
+                                }
+                              >
+                                {entryStatus}
+                              </Badge>
+                            </div>
+                            <div className="flex items-center gap-1">
+                              {[...Array(5)].map((_, i) => (
+                                <Star
+                                  key={i}
+                                  className={`w-3.5 h-3.5 ${
+                                    i < (entry.rating || 0) ? "text-yellow-500 fill-current" : "text-muted-foreground"
+                                  }`}
+                                />
+                              ))}
+                              <span className="text-xs text-muted-foreground ml-2">
+                                {new Date(entry.createdAt).toLocaleDateString()}
+                              </span>
+                            </div>
+                            <p className="text-sm text-foreground">{entry.shortText}</p>
+                          </div>
+
+                          <div className="flex items-center gap-2 shrink-0">
+                            <Button
+                              size="sm"
+                              variant={entryStatus === "approved" ? "secondary" : "default"}
+                              disabled={moderateWallMutation.isPending || entryStatus === "approved"}
+                              data-testid={`wof-approve-${entry.id}`}
+                              onClick={() => moderateWallMutation.mutate({ id: entry.id, decision: "approve" })}
+                            >
+                              Approve
+                            </Button>
+                            <Button
+                              size="sm"
+                              variant="destructive"
+                              disabled={moderateWallMutation.isPending || entryStatus === "rejected"}
+                              data-testid={`wof-reject-${entry.id}`}
+                              onClick={() => moderateWallMutation.mutate({ id: entry.id, decision: "reject" })}
+                            >
+                              Reject
+                            </Button>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </CardContent>
             </Card>
           </TabsContent>
 
@@ -622,6 +786,56 @@ export default function Admin() {
             </Card>
           </TabsContent>
         </Tabs>
+
+        <Dialog open={Boolean(statusModalOrder)} onOpenChange={(open) => !open && setStatusModalOrder(null)}>
+          <DialogContent data-testid="admin-status-dialog">
+            <DialogHeader>
+              <DialogTitle>Update Order Status</DialogTitle>
+              <DialogDescription>
+                {statusModalOrder?.serviceName} (#{statusModalOrder?.id.slice(0, 8)})
+              </DialogDescription>
+            </DialogHeader>
+            {statusModalOrder && (
+              <div className="space-y-4">
+                <div className="grid grid-cols-2 gap-2">
+                  {ADMIN_ORDER_STATUSES.map((st) => (
+                    <Button
+                      key={st}
+                      type="button"
+                      variant={statusModalOrder.status === st ? "default" : "outline"}
+                      onClick={() => setStatusModalOrder({ ...statusModalOrder, status: st })}
+                    >
+                      {getOrderStatusMeta(st).label}
+                    </Button>
+                  ))}
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="adminModalNote">Optional Note (emailed & added to timeline)</Label>
+                  <Textarea
+                    id="adminModalNote"
+                    rows={3}
+                    value={statusModalOrder.note}
+                    onChange={(e) => setStatusModalOrder({ ...statusModalOrder, note: e.target.value })}
+                    placeholder="Add status details or next steps for the customer..."
+                  />
+                </div>
+                <Button
+                  className="w-full"
+                  disabled={updateStatusMutation.isPending}
+                  onClick={() =>
+                    updateStatusMutation.mutate({
+                      orderId: statusModalOrder.id,
+                      status: statusModalOrder.status,
+                      note: statusModalOrder.note.trim() || undefined,
+                    })
+                  }
+                >
+                  {updateStatusMutation.isPending ? "Saving..." : "Save Status & Notify Customer"}
+                </Button>
+              </div>
+            )}
+          </DialogContent>
+        </Dialog>
       </div>
     </div >
   );
