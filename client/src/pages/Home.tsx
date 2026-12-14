@@ -66,7 +66,7 @@ export default function Home() {
     <div className="min-h-screen bg-[#04060A] text-white selection:bg-emerald-500 selection:text-black">
       <SeoHead
         path="/"
-        title="SAGEDO | AI + Human Business Systems, SEO & CRMs"
+        title="SAGEDO (SAGE DO) | AI Business Systems, SEO & CRMs"
         description="SAGEDO builds websites, Google visibility, WhatsApp bots, and zero-seat CRMs for Indian businesses. Start from Rs 499."
       />
 

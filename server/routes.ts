@@ -2254,9 +2254,9 @@ export async function registerRoutes(app: Express): Promise<void> {
 
 
 
-  // Redirect old audit routes to /free-demo (301)
-  app.get(['/free-audit', '/free-audit/*'], (_req, res) => {
-    res.redirect(301, '/free-demo');
+  // Redirect old audit subpaths to /free-audit (301)
+  app.get('/free-audit/*', (_req, res) => {
+    res.redirect(301, '/free-audit');
   });
 
   // ===== Free Preview Form Submission (TASK 1) =====

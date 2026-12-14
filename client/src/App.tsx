@@ -30,6 +30,7 @@ const VerifyEmail = React.lazy(() => import("@/pages/verify-email"));
 const Settings = React.lazy(() => import("@/pages/Settings"));
 const Pay = React.lazy(() => import("@/pages/Pay"));
 const FreeDemo = React.lazy(() => import("@/pages/FreeDemo"));
+const FreeAudit = React.lazy(() => import("@/pages/FreeAudit"));
 const FreeDemoThanks = React.lazy(() => import("@/pages/FreeDemoThanks"));
 const ShareYourExperience = React.lazy(() => import("@/pages/ShareYourExperience"));
 const Feedback = React.lazy(() => import("@/pages/Feedback"));
@@ -201,7 +202,7 @@ function Router() {
               <Route path="/free-demo/thanks" component={FreeDemoThanks} />
               <Route path="/feedback" component={Feedback} />
               <Route path="/share-your-experience" component={ShareYourExperience} />
-              <Route path="/free-audit"><Redirect to="/free-demo" /></Route>
+              <Route path="/free-audit" component={FreeAudit} />
               <Route path="/about-founder" component={AboutFounder} />
               <Route path="/blog" component={Blog} />
               <Route path="/blog/:slug" component={BlogPost} />

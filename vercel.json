@@ -125,18 +125,13 @@
   ],
   "redirects": [
     {
-      "source": "/free-audit",
-      "destination": "/free-demo",
-      "permanent": true
-    },
-    {
       "source": "/free-audit/:path*",
-      "destination": "/free-demo",
+      "destination": "/free-audit",
       "permanent": true
     },
     {
       "source": "/audit",
-      "destination": "/free-demo",
+      "destination": "/free-audit",
       "permanent": true
     },
     {
