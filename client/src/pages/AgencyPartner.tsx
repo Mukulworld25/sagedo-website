@@ -65,11 +65,12 @@ export default function AgencyPartner() {
               href="https://wa.me/916284925684?text=Hi%20SAGEDO%2C%20I%20run%20an%20agency%20and%20want%20to%20discuss%20white-label%20partnership."
               target="_blank"
               rel="noopener noreferrer"
+              className="inline-block max-w-full"
             >
-              <Button size="lg" variant="whatsapp" className="h-14 px-8 text-lg font-semibold rounded-xl gap-2">
-                <WhatsAppIcon className="w-5 h-5 text-white" />
-                Discuss White-Label Partnership on WhatsApp
-                <ArrowRight className="w-5 h-5" />
+              <Button size="lg" variant="whatsapp" className="w-full sm:w-auto max-w-full h-auto min-h-14 py-3.5 px-5 sm:px-8 text-base sm:text-lg font-semibold rounded-xl gap-2 whitespace-normal text-center leading-snug">
+                <WhatsAppIcon className="w-5 h-5 text-white shrink-0" />
+                <span>Discuss White-Label Partnership on WhatsApp</span>
+                <ArrowRight className="w-5 h-5 shrink-0" />
               </Button>
             </a>
           </div>
