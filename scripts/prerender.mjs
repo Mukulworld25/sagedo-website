@@ -30,7 +30,7 @@ const routes = [
   // ── HOMEPAGE ─────────────────────────────────────────────────────────
   {
     path: '/',
-    title: "SAGEDO | AI + Human Business Systems, SEO & CRMs",
+    title: "SAGEDO (SAGE DO) | AI Business Systems, SEO & CRMs",
     description: "SAGEDO builds websites, Google visibility, WhatsApp bots, and zero-seat CRMs for Indian businesses. Start from Rs 499.",
     content: `
       <h1>Speed of AI. Precision of Humans.</h1>
@@ -191,21 +191,49 @@ const routes = [
     `,
   },
 
-  // ── FREE PREVIEW ────────────────────────────────────────────────────
+  // ── FREE PREVIEW & FREE AUDIT ──────────────────────────────────────
   {
     path: '/free-demo',
     title: "Free 24-Hour Business Preview | SAGEDO",
     description: "Request a free 24-hour preview showing your concept homepage, Google Business draft, and AI search snapshot. Zero payment or obligation.",
     content: `
       <h1>See your business the way Google and AI will show it. Free preview in 24 hours.</h1>
-      <p>Tell us about your business. We'll send a concept homepage, a Google profile draft and a snapshot of how AI could describe you. No payment. No obligation.</p>
+      <p>Tell us about your business. We will send a concept homepage draft, a Google Business Profile draft, and an AI search snapshot directly on WhatsApp within 24 hours. Based in Mohali, serving India remotely with zero payment or obligation.</p>
       <h2>What You Get in Your Concept Preview</h2>
       <ul>
-        <li>Concept Homepage Draft — A visual preview of what we would build for your brand.</li>
-        <li>Google Profile Draft — Mockup of how your business appears on Google Search and Maps.</li>
-        <li>AI Snapshot — How ChatGPT, Perplexity, and AI search engines could describe you.</li>
+        <li>Concept Homepage Draft: A visual layout preview of what SAGEDO would build for your brand.</li>
+        <li>Google Profile Draft: Structure of your business categories, services, and local search listing on Google Maps.</li>
+        <li>AI Snapshot: How AI search assistants read your brand name, services, city coverage, and contact phone number.</li>
       </ul>
-      <p>A preview is a concept of what we would build. It is not a ranking guarantee. Request your free preview at sagedo.in/free-demo or WhatsApp +91 6284925684.</p>
+      <h2>How Your 24-Hour Preview Works and What We Need</h2>
+      <p>Share your name, business name, city, WhatsApp number, and any current website or social link. Within 24 hours our Mohali team prepares the preview concept. Optional follow-up build packages start from Rs 499 for an SEO Fix (48 hours), Rs 2,999 for Google Business Profile Setup (48 hours), Rs 10,000 for Custom Website Design (7 to 10 days), and Rs 15,000 for LaunchPad Starter (7 days).</p>
+      <h2>Frequently Asked Questions</h2>
+      <p><strong>Is the preview really free?</strong> Yes, no credit card or advance fee is requested. A preview is a concept of what we would build and not a ranking guarantee.</p>
+      <p><strong>Do we need an existing site?</strong> No, share your city and core service details and we will design a starting layout.</p>
+      <p><a href="/free-demo">Request your free 24-hour preview</a> or explore <a href="/services">published INR service pricing</a>.</p>
+    `,
+  },
+  {
+    path: '/free-audit',
+    title: "Free AI Audit & Business Visibility Check | SAGEDO",
+    description: "Get a free AI website, SEO, and Google Business audit in 24 hours. See how it works, what we need, FAQ, and request yours online.",
+    content: `
+      <h1>Free AI Audit &amp; Business Visibility Check</h1>
+      <p>Send us your business details and get a clear, plain-English audit of your website SEO, Google Maps readiness, AI search visibility, and inquiry capture in 24 hours. No automated spam PDF, no upfront payment, and no pushy sales calls.</p>
+      <h2>How the Free AI Audit Works</h2>
+      <ul>
+        <li><strong>1. Technical SEO &amp; Indexing Check:</strong> We check crawlability, page titles, meta descriptions, mobile load behavior, and broken structured data on your site.</li>
+        <li><strong>2. Google Maps &amp; AI Assistant Visibility (AEO &amp; GEO):</strong> We inspect how clearly Google Search, Google Business Profile, and AI assistants can read your offers, city coverage, and contact phone number.</li>
+        <li><strong>3. 24-Hour WhatsApp Delivery &amp; Action Options:</strong> Within 24 hours, a human engineer in Mohali sends your priority fix checklist so you can apply updates yourself or pick a fixed-price SAGEDO service starting at Rs 499.</li>
+      </ul>
+      <h2>What We Need from You to Run the Audit</h2>
+      <p>To prepare an accurate audit, we only need your name, business name, city, active website URL or Google Maps link (optional if you do not have a website yet), primary goal, and the WhatsApp number where you want the 24-hour summary sent. We never ask for logins or card details for a free audit.</p>
+      <h2>Timelines and Optional Paid Next Steps</h2>
+      <p>Your initial AI audit and visibility notes are always free and delivered in 24 hours from our Mohali team serving Mumbai, Delhi NCR, Bangalore, Hyderabad, Pune, Chandigarh Tricity, and pan-India remotely. If you later ask SAGEDO to implement fixes, published rates apply: SEO Fix at Rs 499 (48 hours), WhatsApp Auto-Reply Setup at Rs 999 (go-live depends on Meta approval), Full Visibility Fix covering SEO, AEO, and GEO at Rs 1,500 (72 hours), Google Business Profile Setup at Rs 2,999 (48 hours), Custom Website Design at Rs 10,000 (7 to 10 days), and LaunchPad Starter at Rs 15,000 (7 days).</p>
+      <h2>Frequently Asked Questions</h2>
+      <p><strong>What happens if we do not have a website yet?</strong> Share your city and Google Maps or social link, and we review what buyers see today plus the clearest starting plan.</p>
+      <p><strong>Does SAGEDO serve clients outside Mohali?</strong> Yes. We operate out of SCO-38, Mohali City Centre, Punjab, and execute remotely across India via WhatsApp and shared project dashboards.</p>
+      <p><a href="/free-audit">Request your Free 24-Hour AI Audit online</a> or view <a href="/services">our full fixed-price catalog</a>.</p>
     `,
   },
 
@@ -341,9 +369,36 @@ const routes = [
   },
   {
     path: '/agency-partner',
-    title: "White-Label Agency Partner Program | SAGEDO",
-    description: "Partner with SAGEDO as your NDA-backed white-label build arm for client websites, apps, and AI systems with fast delivery and wholesale rates.",
-    content: `<h1>SAGEDO Agency Partner Program</h1><p>Offer SAGEDO's AI + Human execution services under your agency brand. White-label solutions for web development, SEO, branding, and automation.</p>`,
+    title: "White Label Digital Marketing Agency India | SAGEDO",
+    description: "NDA-backed white-label web, SEO, mobile app, and AI automation build partner for agencies in India. Remote Mohali team, fixed INR pricing.",
+    content: `
+      <h1>We Build It. You Brand It. White Label Agency Partner Program</h1>
+      <p>Scale your digital marketing agency with an NDA-protected remote engineering and SEO execution arm based in Mohali, Punjab, serving agencies across Mumbai, Delhi NCR, Bangalore, Hyderabad, Pune, and pan-India. Your end client stays yours at every step.</p>
+      <h2>How the White-Label Partnership Works</h2>
+      <ul>
+        <li><strong>1. NDA and Brief Handover:</strong> Share your client scope via WhatsApp or email after signing our mutual NDA. Tell us the target business type, pages or workflows required, and deadline so we lock a fixed INR build quote upfront.</li>
+        <li><strong>2. Fast Remote Execution &amp; Realistic Timelines:</strong> Our Mohali AI + human team delivers SEO fixes (Rs 499) and Google Business Profile setup (Rs 2,999) in 48 hours, Full Visibility Fix in 72 hours, custom business websites (from Rs 10,000) in 7 to 10 days, WhatsApp bots (Rs 8,000) in 5 to 7 days, LaunchPad builds (Rs 15,000 to Rs 50,000) in 7 to 18 days, and cross-platform mobile apps (Rs 75,000) in 21 to 45 days.</li>
+        <li><strong>3. Clean White-Label Delivery:</strong> Receive neutral staging links, clean source repositories, and unbranded QA summaries ready to present under your agency brand. Set your own retail pricing while keeping client communication directly inside your agency.</li>
+      </ul>
+      <h2>White-Label Services We Build for Agencies</h2>
+      <ul>
+        <li>SEO, AEO &amp; GEO Technical Fixes (Rs 499 to Rs 1,500)</li>
+        <li>Google Business Profile Setup &amp; Optimization (Rs 2,999)</li>
+        <li>Custom Business Websites &amp; Landing Pages (from Rs 10,000)</li>
+        <li>WhatsApp Auto-Reply &amp; Lead Capture Bots (Rs 999 to Rs 8,000)</li>
+        <li>Cross-Platform React Native Mobile Apps (Rs 75,000)</li>
+        <li>Zero-Seat Custom CRMs &amp; Monthly Maintenance Plans (from Rs 1,499/mo)</li>
+      </ul>
+      <h2>What We Need from Your Agency to Start</h2>
+      <p>We need a short scope summary covering target business niche and deliverables, approved brand assets (logo files, color palette, sample photos), target page copy if already prepared, domain DNS or hosting access at launch time, and one agency point of contact on WhatsApp so staging approvals never stall.</p>
+      <h2>Partner Standards and Protection</h2>
+      <p>SAGEDO never contacts your end client directly, uses zero public branding across delivered sites or repositories, and backs every milestone build with structured quality verification and our published refund policy before final sign-off.</p>
+      <h2>Frequently Asked Questions</h2>
+      <p><strong>Does SAGEDO ever contact our end client?</strong> No. We operate strictly behind your agency brand under mutual NDA, using neutral preview URLs and white-label code handovers.</p>
+      <p><strong>What turnaround and pricing benchmarks apply?</strong> Micro SEO and Google Business setups complete in 48 to 72 hours, websites complete in 7 to 10 days, and mobile apps take 21 to 45 days using published INR base scopes.</p>
+      <p><strong>Where is SAGEDO based?</strong> SCO-38, Mohali City Centre, Aerocity, Punjab, serving India remotely via WhatsApp and shared task tracking.</p>
+      <p><a href="https://wa.me/916284925684?text=Hi%20SAGEDO%2C%20I%20run%20an%20agency%20and%20want%20to%20discuss%20white-label%20partnership.">Discuss a White-Label Partnership on WhatsApp</a>.</p>
+    `,
   },
 
   // ── ABOUT FOUNDER ───────────────────────────────────────────────────
@@ -700,7 +755,7 @@ const routes = [
     path: '/orders',
     title: 'Order Services & Checkout | SAGEDO India',
     description: 'Start your SAGEDO order from Rs 499, choose LaunchPad or Enterprise tiers, and pay securely via Razorpay with GST invoicing.',
-    content: `<h1>Checkout | SAGEDO</h1><p>Complete your order for AI business services, automation packages, and digital solutions.</p><p>Secure payment processing available.</p>`,
+    content: `<h1>Order Digital Services &amp; Checkout | SAGEDO</h1><p>Choose published fixed-price packages including SEO Fix (Rs 499 in 48 hours), WhatsApp Auto-Reply Setup (Rs 999), Full Visibility Fix covering SEO, AEO, and GEO (Rs 1,500 in 72 hours), Google Business Profile Setup (Rs 2,999 in 48 hours), Custom Website Design (Rs 10,000 in 7 to 10 days), and LaunchPad Starter, Growth, or Scale suites (Rs 15,000 to Rs 50,000).</p><p>Every order is backed by GST invoicing, milestone progress updates in your client dashboard, human engineer verification before final delivery, and Razorpay secure checkout via UPI, cards, or net banking.</p>`,
   },
   {
     path: '/login',
@@ -941,7 +996,7 @@ const routes = [
     path: '/feedback',
     title: "Share Client Feedback | SAGEDO Reviews",
     description: "Worked with SAGEDO? Share a quick public review of your experience with our team. Published after review with your permission.",
-    content: `<h1>Share Your Feedback</h1><p>Tell us how your project with SAGEDO went. Approved reviews appear on the SAGEDO Wall of Fame.</p>`,
+    content: `<h1>Share Your Feedback With SAGEDO</h1><p>Worked with our Mohali AI and engineering team on a website, SEO fix, Google Business Profile setup, WhatsApp bot, or custom CRM build? Share an honest review of turnaround speed, communication, and final delivery quality.</p><p>All client submissions are reviewed by our team before appearing on the <a href="/wall-of-fame">SAGEDO Wall of Fame</a> so only genuine verified project notes appear publicly. You can attach project screenshots, rating, and your business name in under two minutes, or message hello@sagedo.in if you need direct follow-up support on a live deliverable.</p>`,
   },
   {
     path: '/share-your-experience',
@@ -1114,8 +1169,15 @@ function prerender() {
         "publisher": {
           "@type": "Organization",
           "name": "SAGEDO",
-          "alternateName": ["SAGE DO", "SageDo"],
+          "alternateName": ["SAGE DO", "Sage Do", "SageDo"],
           "url": "https://sagedo.in",
+          "sameAs": [
+            "https://x.com/Sagedoai",
+            "https://www.instagram.com/sagedoai00/",
+            "https://www.linkedin.com/company/sagedo-in/",
+            "https://www.youtube.com/@SageDo-Ai",
+            "https://play.google.com/store/apps/details?id=com.sagedo.app"
+          ],
           "logo": {
             "@type": "ImageObject",
             "url": "https://sagedo.in/sagedo_logo_pro_clean.png"

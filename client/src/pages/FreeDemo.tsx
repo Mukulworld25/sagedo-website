@@ -192,16 +192,8 @@ export default function FreeDemo() {
                         <div className="flex flex-wrap items-center justify-center gap-2.5 mb-4">
                             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-neutral-900 border border-neutral-800 text-neutral-400 text-xs font-semibold">
                                 <Sparkles className="w-3.5 h-3.5 text-rose-500" />
-                                <span>Zero Cost • No Commitment</span>
+                                <span>Zero Cost • Based in Mohali, Serving India Remotely</span>
                             </div>
-                            <a
-                                href="https://www.trustpilot.com/review/sagedo.in"
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-semibold hover:bg-emerald-500/20 transition-colors"
-                            >
-                                <span>Review us on Trustpilot</span>
-                            </a>
                         </div>
                         <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black font-outfit tracking-tight leading-tight text-white mb-5">
                             See your business the way{' '}
@@ -474,17 +466,28 @@ export default function FreeDemo() {
                             <span>24-Hour WhatsApp Delivery</span>
                         </div>
                         <span className="text-zinc-700">•</span>
-                        <a 
-                            href="https://www.trustpilot.com/review/sagedo.in" 
-                            target="_blank" 
-                            rel="noopener noreferrer" 
-                            className="flex items-center gap-1.5 text-emerald-400 hover:text-emerald-300 transition-colors"
-                        >
-                            <span>Review us on Trustpilot</span>
-                        </a>
-                        <span className="text-zinc-700">•</span>
                         <div>
                             <span>No Credit Card Required</span>
+                        </div>
+                    </div>
+
+                    <div className="max-w-4xl mx-auto mt-14 grid md:grid-cols-2 gap-6">
+                        <div className="p-6 rounded-2xl bg-zinc-900/60 border border-zinc-800 space-y-3">
+                            <h2 className="text-lg font-bold text-white">How Your 24-Hour Preview Works</h2>
+                            <p className="text-sm text-zinc-400 leading-relaxed">
+                                Once you submit the form, our engineering team in Mohali drafts a custom homepage layout concept, outlines your Google Business Profile categories and details, and checks how AI search assistants read your brand. You get the preview directly on WhatsApp within 24 hours.
+                            </p>
+                            <p className="text-sm text-zinc-400 leading-relaxed">
+                                If you choose to move forward, optional execution packages range from Rs 499 SEO Fix (48 hours) and Rs 2,999 Google Business Profile Setup (48 hours) to Rs 10,000 Custom Websites (7 to 10 days) and LaunchPad builds from Rs 15,000.
+                            </p>
+                        </div>
+                        <div className="p-6 rounded-2xl bg-zinc-900/60 border border-zinc-800 space-y-3">
+                            <h2 className="text-lg font-bold text-white">Frequently Asked Questions</h2>
+                            <div className="space-y-2.5 text-sm text-zinc-400">
+                                <p><strong className="text-white">What do you need from us?</strong> Just your name, business name, city, WhatsApp number, and any current website or social link.</p>
+                                <p><strong className="text-white">Is there any obligation?</strong> Zero obligation. The concept preview and recommendations are free to keep even if you build internally.</p>
+                                <p><strong className="text-white">Do you work outside Mohali?</strong> Yes. We deliver websites, SEO, WhatsApp automation, and custom CRMs remotely across India.</p>
+                            </div>
                         </div>
                     </div>
 
