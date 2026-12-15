@@ -4,6 +4,8 @@ import {
   callOpenRouterPinnedModels,
   PINNED_PER_MODEL_TIMEOUT_MS,
   PINNED_TOTAL_BUDGET_MS,
+  resolveBrunoTone,
+  sanitizeBrunoProfile,
 } from "./bruno.js";
 import { CONTACT } from "../shared/contact.js";
 
@@ -42,6 +44,8 @@ export function buildMobileSystemInstruction(
   sessionUserName?: unknown
 ): string {
   const prefs = userPrefs && typeof userPrefs === "object" ? (userPrefs as Record<string, unknown>) : {};
+  const profile = sanitizeBrunoProfile(prefs);
+  const resolvedTone = resolveBrunoTone(profile);
   const nameRaw = sanitizeHeaderString(prefs.name, 60) || sanitizeHeaderString(sessionUserName, 60);
   const personaKey = typeof prefs.persona === "string" ? prefs.persona.trim() : "business";
   const personaDesc = PERSONA_MAP[personaKey] || PERSONA_MAP.business;
@@ -58,14 +62,32 @@ export function buildMobileSystemInstruction(
   const namePart = nameRaw ? ` User: ${nameRaw}.` : "";
   const personaPart = ` Persona: ${personaDesc}.`;
   const tonePart = toneRaw ? ` Tone: ${toneRaw}.` : "";
+  const ageTonePart =
+    resolvedTone === "55_plus"
+      ? ` Tone preference (55+): Use simpler everyday words, zero unexplained jargon, and mention Call or WhatsApp (${CONTACT.phone}) first.`
+      : resolvedTone === "under_40"
+        ? ` Tone preference (Under 40): Be fast, direct, tool-first, and highlight quick starter links.`
+        : "";
+  const stylePart =
+    profile.style === "quick"
+      ? " Answer length: keep it crisp in 2 to 3 short sentences."
+      : profile.style === "detailed"
+        ? " Answer length: give clear step-by-step details."
+        : "";
+  const ctxParts = [
+    profile.businessType ? `Business: ${profile.businessType}` : "",
+    profile.city ? `City: ${profile.city}` : "",
+    profile.website ? `Website: ${profile.website}` : "",
+  ].filter(Boolean);
+  const ctxPart = ctxParts.length > 0 ? ` Visitor context: ${ctxParts.join(", ")}.` : "";
   const locPart = hasCoords
     ? ` Approx user coordinates: ${Number(locObj!.latitude).toFixed(2)}, ${Number(locObj!.longitude).toFixed(2)}.`
     : "";
 
   return (
     `You are Sage, the core intelligence of SAGEDO. You are not a bot; you are an AI Operating System.` +
-    `${namePart}${personaPart}${tonePart}${locPart} ` +
-    `Use clear Markdown and simple English (no em dashes). Be sharp, concise, and helpful, and always suggest actionable next steps.`
+    `${namePart}${personaPart}${tonePart}${ageTonePart}${stylePart}${ctxPart}${locPart} ` +
+    `Use simple English (no em dashes). Never block answering if profile questions are skipped, and always end with "What else do you need?".`
   );
 }
 

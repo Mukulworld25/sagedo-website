@@ -65,6 +65,7 @@ export default function Feedback() {
         path="/feedback"
         title="Share Client Feedback | SAGEDO Reviews"
         description="Worked with SAGEDO? Share a quick public review of your experience with our team. Published after review with your permission."
+        noindex
       />
 
       <div className="max-w-2xl mx-auto">

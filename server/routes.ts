@@ -1405,13 +1405,19 @@ export async function registerRoutes(app: Express): Promise<void> {
 
   // BRUNO CHAT API (The Central Brain)
   app.post('/api/chat', async (req, res) => {
-    const { message } = req.body;
+    const { message, profile } = req.body || {};
     const userId = req.session?.user?.id; // Can be undefined (Guest)
 
     if (!message) return res.status(400).json({ message: "Message required" });
 
     try {
-      const response = await BrunoBrain.processMessage(userId, message);
+      const response = await BrunoBrain.processMessage(
+        userId,
+        message,
+        'standard',
+        req.ip || req.socket?.remoteAddress || 'anonymous',
+        profile
+      );
       res.json(response);
     } catch (error) {
       console.error("Bruno Brain Error:", error);
@@ -2218,7 +2224,7 @@ export async function registerRoutes(app: Express): Promise<void> {
   // =======================
   const handleBrunoPost = async (req: any, res: any) => {
     try {
-      const { message, personality } = req.body || {};
+      const { message, personality, profile } = req.body || {};
 
       if (!message || typeof message !== 'string') {
         return res.status(400).json({ text: "Please send a message!", options: [] });
@@ -2230,7 +2236,8 @@ export async function registerRoutes(app: Express): Promise<void> {
         userId,
         message.trim(),
         personality || 'standard',
-        clientIp
+        clientIp,
+        profile
       );
 
       res.json(response);

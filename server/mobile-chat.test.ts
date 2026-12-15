@@ -423,4 +423,22 @@ test("Client bundle only reads allowlisted import.meta.env.VITE_* vars and has n
   const pkg = JSON.parse(fs.readFileSync(path.join(process.cwd(), "package.json"), "utf8"));
   assert.equal(pkg.dependencies?.["@google/genai"], undefined);
   assert.equal(pkg.dependencies?.["@google/generative-ai"], undefined);
+
+  // Verify consent-first Clarity gating, /feedback noindex & sitemap removal, and /wall-of-fame honesty
+  assert.ok(ALLOWED_CLIENT_VITE_VARS.has("VITE_CLARITY_ID"));
+  const analyticsSrc = fs.readFileSync(path.join(process.cwd(), "client/src/hooks/useAnalytics.tsx"), "utf8");
+  assert.ok(analyticsSrc.includes("scheduleClarityDeferred"));
+  assert.ok(analyticsSrc.includes("hasAnalyticsConsent()"));
+  assert.ok(analyticsSrc.includes("requestIdleCallback"));
+
+  const vercelJson = fs.readFileSync(path.join(process.cwd(), "vercel.json"), "utf8");
+  assert.ok(vercelJson.includes("clarity.ms"));
+
+  const sitemapXml = fs.readFileSync(path.join(process.cwd(), "client/public/sitemap.xml"), "utf8");
+  assert.ok(!sitemapXml.includes("https://sagedo.in/feedback</loc>"));
+  assert.ok(sitemapXml.includes("https://sagedo.in/wall-of-fame</loc>"));
+  assert.ok(sitemapXml.includes("https://sagedo.in/partners</loc>"));
+
+  const feedbackPage = fs.readFileSync(path.join(process.cwd(), "client/src/pages/Feedback.tsx"), "utf8");
+  assert.match(feedbackPage, /<SeoHead[\s\S]*noindex/);
 });
