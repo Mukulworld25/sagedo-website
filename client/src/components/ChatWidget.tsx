@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from "react";
-import { X, Send, CheckCircle2, ShieldCheck, Loader2 } from "lucide-react";
+import { X, Send, CheckCircle2, ShieldCheck, Loader2, Phone } from "lucide-react";
 import { WhatsAppIcon } from "@/components/icons/PlatformIcons";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -29,8 +29,13 @@ interface LeadDraft {
   businessType: string;
   city: string;
   contact: string;
+  website: string;
+  ageGroup: "" | "under_40" | "40_to_55" | "55_plus";
+  style: "" | "quick" | "detailed";
   founderStage: "" | "First-time founder" | "Experienced founder";
 }
+
+type ProfileStepKey = "ageGroup" | "businessType" | "city" | "website" | "style";
 
 function BrunoAvatar({ className = "w-10 h-10" }: { className?: string }) {
   return (
@@ -66,6 +71,9 @@ function extractLeadClues(text: string, prev: LeadDraft): LeadDraft {
 
   if (!next.contact && (phoneMatch || emailMatch || urlMatch)) {
     next.contact = (phoneMatch?.[0] || emailMatch?.[0] || urlMatch?.[0] || "").trim();
+  }
+  if (!next.website && urlMatch?.[0]) {
+    next.website = urlMatch[0].trim();
   }
 
   const nameMatch = text.match(/(?:my name is|call me)\s+([a-zA-Z][a-zA-Z\s]{1,35})/i);
@@ -117,8 +125,19 @@ export default function ChatWidget() {
     businessType: "",
     city: "",
     contact: "",
+    website: "",
+    ageGroup: "",
+    style: "",
     founderStage: "",
   });
+  const [skippedProfileSteps, setSkippedProfileSteps] = useState<Record<ProfileStepKey, boolean>>({
+    ageGroup: false,
+    businessType: false,
+    city: false,
+    website: false,
+    style: false,
+  });
+  const [stepInput, setStepInput] = useState("");
 
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
@@ -197,8 +216,34 @@ export default function ChatWidget() {
     setIsDismissed(true);
   };
 
+  const activeProfileStep: ProfileStepKey | null = (() => {
+    if (!leadDraft.ageGroup && !skippedProfileSteps.ageGroup) return "ageGroup";
+    if (!leadDraft.businessType && !skippedProfileSteps.businessType) return "businessType";
+    if (!leadDraft.city && !skippedProfileSteps.city) return "city";
+    if (!leadDraft.website && !skippedProfileSteps.website) return "website";
+    if (!leadDraft.style && !skippedProfileSteps.style) return "style";
+    return null;
+  })();
+
+  const isSeniorTone = leadDraft.ageGroup === "55_plus";
+  const isUnder40Tone = leadDraft.ageGroup === "under_40";
+
+  const skipActiveProfileStep = () => {
+    if (!activeProfileStep) return;
+    setStepInput("");
+    setSkippedProfileSteps((prev) => ({ ...prev, [activeProfileStep]: true }));
+  };
+
   const buildFollowUpChips = (draft: LeadDraft): string[] => {
     const chips: string[] = [];
+    if (draft.ageGroup === "55_plus") {
+      chips.push(`Call ${CONTACT.phone}`, "Save details for human reply");
+      return chips;
+    }
+    if (draft.ageGroup === "under_40") {
+      chips.push("Check Rs 499 SEO Fix", "Save details for human reply");
+      return chips;
+    }
     if (!draft.founderStage) {
       chips.push("First-time founder", "Experienced founder");
     }
@@ -235,7 +280,16 @@ export default function ChatWidget() {
       const response = await fetch("/api/bruno", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message: trimmed }),
+        body: JSON.stringify({
+          message: trimmed,
+          profile: {
+            ageGroup: updatedDraft.ageGroup,
+            businessType: updatedDraft.businessType,
+            city: updatedDraft.city,
+            website: updatedDraft.website,
+            style: updatedDraft.style,
+          },
+        }),
         credentials: "include",
       });
       const data = await response.json().catch(() => ({}));
@@ -302,10 +356,30 @@ export default function ChatWidget() {
 
     const isEmail = /\S+@\S+\.\S+/.test(contactVal);
     const isPhone = /^[+]?[0-9\s-]{10,15}$/.test(contactVal);
-    const websiteVal = !isEmail && !isPhone ? contactVal : undefined;
+    const websiteVal =
+      leadDraft.website.trim() && leadDraft.website.trim().toLowerCase() !== "none"
+        ? leadDraft.website.trim()
+        : !isEmail && !isPhone
+          ? contactVal
+          : undefined;
 
     setLeadSubmitting(true);
     try {
+      const ageLabel =
+        leadDraft.ageGroup === "55_plus"
+          ? "55+"
+          : leadDraft.ageGroup === "40_to_55"
+            ? "40 to 55"
+            : leadDraft.ageGroup === "under_40"
+              ? "Under 40"
+              : "Skipped";
+      const styleLabel =
+        leadDraft.style === "quick"
+          ? "Quick answers"
+          : leadDraft.style === "detailed"
+            ? "Detailed"
+            : "Skipped";
+
       const res = await fetch("/api/free-demo", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -320,7 +394,7 @@ export default function ChatWidget() {
             selectedTopic,
             leadDraft.founderStage || "Founder stage unspecified",
           ],
-          note: `Bruno Chat Lead\nFounder Stage: ${leadDraft.founderStage || "Unspecified"}\n\n${transcript}`,
+          note: `Bruno Chat Lead\nAge group: ${ageLabel}\nPreferred style: ${styleLabel}\nFounder Stage: ${leadDraft.founderStage || "Unspecified"}\n\n${transcript}`,
           consent: true,
           utm_source: "bruno_popup",
           referrer: typeof window !== "undefined" ? window.location.pathname : "/",
@@ -412,7 +486,9 @@ export default function ChatWidget() {
                 className={`flex flex-col ${msg.sender === "user" ? "items-end" : "items-start"}`}
               >
                 <div
-                  className={`max-w-[88%] px-3.5 py-2.5 rounded-2xl text-xs sm:text-sm leading-relaxed whitespace-pre-line ${
+                  className={`max-w-[88%] px-3.5 py-2.5 rounded-2xl leading-relaxed whitespace-pre-line ${
+                    isSeniorTone ? "text-base" : "text-xs sm:text-sm"
+                  } ${
                     msg.sender === "user"
                       ? "bg-red-600 text-white rounded-br-sm"
                       : "bg-neutral-900 border border-white/10 text-neutral-100 rounded-bl-sm"
@@ -579,8 +655,153 @@ export default function ChatWidget() {
             <div ref={messagesEndRef} />
           </div>
 
+          {/* Non-blocking optional gentle profiling strip */}
+          {activeProfileStep && (
+            <div
+              data-testid="bruno-profile-step"
+              className="px-3.5 py-2.5 bg-[#0F1420] border-t border-white/10 space-y-2 shrink-0"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <p className={`${isSeniorTone ? "text-xs" : "text-[11px]"} text-neutral-300 font-medium`}>
+                  {activeProfileStep === "ageGroup" && "Optional: Which age group fits best? (Saved only if you submit details)"}
+                  {activeProfileStep === "businessType" && "Optional: What type of business do you run?"}
+                  {activeProfileStep === "city" && "Optional: Which city are you based in?"}
+                  {activeProfileStep === "website" && "Optional: Your website or domain (if you have one)?"}
+                  {activeProfileStep === "style" && "Optional: How would you like replies?"}
+                </p>
+                <button
+                  type="button"
+                  onClick={skipActiveProfileStep}
+                  data-testid="bruno-profile-skip"
+                  className="text-[11px] text-neutral-400 hover:text-white underline shrink-0 cursor-pointer"
+                >
+                  Skip
+                </button>
+              </div>
+
+              {activeProfileStep === "ageGroup" && (
+                <div className="flex flex-wrap gap-1.5">
+                  {(
+                    [
+                      { id: "under_40", label: "Under 40" },
+                      { id: "40_to_55", label: "40 to 55" },
+                      { id: "55_plus", label: "55+" },
+                    ] as const
+                  ).map((age) => (
+                    <button
+                      key={age.id}
+                      type="button"
+                      data-testid={`bruno-age-${age.id}`}
+                      onClick={() => setLeadDraft((d) => ({ ...d, ageGroup: age.id }))}
+                      className="text-xs px-3 py-1 rounded-full bg-white/5 hover:bg-amber-500/20 border border-white/15 text-neutral-100 cursor-pointer"
+                    >
+                      {age.label}
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              {(activeProfileStep === "businessType" ||
+                activeProfileStep === "city" ||
+                activeProfileStep === "website") && (
+                <div className="flex gap-1.5">
+                  <Input
+                    value={stepInput}
+                    onChange={(e) => setStepInput(e.target.value)}
+                    placeholder={
+                      activeProfileStep === "businessType"
+                        ? "e.g. clinic, shop, coaching"
+                        : activeProfileStep === "city"
+                          ? "e.g. Mohali, Pune, Jaipur"
+                          : "e.g. myshop.in"
+                    }
+                    data-testid={`bruno-profile-input-${activeProfileStep}`}
+                    className="h-8 bg-neutral-950 border-white/15 text-xs text-white"
+                  />
+                  <Button
+                    type="button"
+                    size="sm"
+                    onClick={() => {
+                      const val = stepInput.trim();
+                      if (!val) {
+                        skipActiveProfileStep();
+                        return;
+                      }
+                      setLeadDraft((d) => ({ ...d, [activeProfileStep]: val }));
+                      setStepInput("");
+                    }}
+                    data-testid="bruno-profile-save-step"
+                    className="h-8 px-3 text-xs bg-white/15 hover:bg-white/25 text-white shrink-0"
+                  >
+                    Next
+                  </Button>
+                  {activeProfileStep === "website" && (
+                    <Button
+                      type="button"
+                      size="sm"
+                      onClick={() => {
+                        setLeadDraft((d) => ({ ...d, website: "None yet" }));
+                        setStepInput("");
+                      }}
+                      className="h-8 px-2.5 text-[11px] bg-transparent border border-white/15 text-neutral-300 hover:text-white shrink-0"
+                    >
+                      None
+                    </Button>
+                  )}
+                </div>
+              )}
+
+              {activeProfileStep === "style" && (
+                <div className="flex flex-wrap gap-1.5">
+                  {(
+                    [
+                      { id: "quick", label: "Quick answers" },
+                      { id: "detailed", label: "Detailed" },
+                    ] as const
+                  ).map((st) => (
+                    <button
+                      key={st.id}
+                      type="button"
+                      data-testid={`bruno-style-${st.id}`}
+                      onClick={() => setLeadDraft((d) => ({ ...d, style: st.id }))}
+                      className="text-xs px-3 py-1 rounded-full bg-white/5 hover:bg-amber-500/20 border border-white/15 text-neutral-100 cursor-pointer"
+                    >
+                      {st.label}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+
           {/* Input + Direct WhatsApp Bar */}
           <div className="p-3 bg-neutral-950 border-t border-white/10 space-y-2 shrink-0">
+            {isSeniorTone && (
+              <div
+                data-testid="bruno-senior-contact-bar"
+                className="flex flex-wrap items-center gap-2 pb-1"
+              >
+                <a
+                  href={CONTACT.telHref}
+                  data-testid="bruno-call-first-btn"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-500 hover:bg-amber-400 text-black font-bold text-xs whitespace-nowrap"
+                >
+                  <Phone className="w-3.5 h-3.5 shrink-0" />
+                  <span>Call {CONTACT.phone}</span>
+                </a>
+                <a
+                  href={CONTACT.whatsappUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  data-testid="bruno-whatsapp-first-btn"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#25D366] hover:bg-[#20ba5a] text-white font-bold text-xs whitespace-nowrap"
+                >
+                  <WhatsAppIcon className="w-3.5 h-3.5 shrink-0" />
+                  <span>WhatsApp First</span>
+                </a>
+              </div>
+            )}
+
             <div className="flex gap-2">
               <Input
                 ref={inputRef}
@@ -589,7 +810,9 @@ export default function ChatWidget() {
                 onKeyDown={(e) => e.key === "Enter" && void sendMessageToBruno(inputText)}
                 placeholder="Ask Bruno anything..."
                 data-testid="bruno-input"
-                className="h-10 bg-neutral-900 border-white/15 text-sm text-white placeholder:text-neutral-500"
+                className={`h-10 bg-neutral-900 border-white/15 text-white placeholder:text-neutral-500 ${
+                  isSeniorTone ? "text-base" : "text-sm"
+                }`}
               />
               <Button
                 type="button"
@@ -605,24 +828,28 @@ export default function ChatWidget() {
             </div>
 
             <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5 text-[11px]">
-              <button
-                type="button"
-                onClick={() => setShowLeadForm((prev) => !prev)}
-                data-testid="bruno-open-lead-form"
-                className="text-amber-300 hover:text-amber-200 underline font-medium cursor-pointer"
-              >
-                {showLeadForm ? "Hide form" : "Send to team"}
-              </button>
+              {!isSeniorTone && (
+                <a
+                  href={CONTACT.whatsappUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  data-testid="bruno-whatsapp-btn"
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#25D366] hover:bg-[#20ba5a] text-white font-bold text-[11px] whitespace-nowrap"
+                >
+                  <WhatsAppIcon className="w-3.5 h-3.5 shrink-0" />
+                  <span>WhatsApp {CONTACT.phone}</span>
+                </a>
+              )}
 
               <Link
-                href="/build-my-site"
+                href={isUnder40Tone ? "/free-audit" : "/build-my-site"}
                 data-testid="bruno-build-site-draft"
                 onClick={() => {
                   try {
                     const body = JSON.stringify({
                       eventName: "bruno_quick_button",
                       page: typeof window !== "undefined" ? window.location.pathname : "/",
-                      refId: "build-my-site",
+                      refId: isUnder40Tone ? "free-audit" : "build-my-site",
                     });
                     if (typeof navigator !== "undefined" && typeof navigator.sendBeacon === "function") {
                       navigator.sendBeacon("/api/funnel", new Blob([body], { type: "application/json" }));
@@ -639,19 +866,17 @@ export default function ChatWidget() {
                 }}
                 className="text-zinc-200 hover:text-amber-300 underline font-medium whitespace-nowrap"
               >
-                See a draft of my website
+                {isUnder40Tone ? "Run free instant audit" : "See a draft of my website"}
               </Link>
 
-              <a
-                href={CONTACT.whatsappUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                data-testid="bruno-whatsapp-btn"
-                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#25D366] hover:bg-[#20ba5a] text-white font-bold text-[11px] whitespace-nowrap"
+              <button
+                type="button"
+                onClick={() => setShowLeadForm((prev) => !prev)}
+                data-testid="bruno-open-lead-form"
+                className="text-amber-300 hover:text-amber-200 underline font-medium cursor-pointer"
               >
-                <WhatsAppIcon className="w-3.5 h-3.5 shrink-0" />
-                <span>WhatsApp {CONTACT.phone}</span>
-              </a>
+                {showLeadForm ? "Hide form" : "Send to team"}
+              </button>
             </div>
           </div>
         </Card>

@@ -8,12 +8,14 @@ import { fileURLToPath, pathToFileURL } from "node:url";
  * - VITE_SUPABASE_URL: Public Supabase project URL.
  * - VITE_SUPABASE_ANON_KEY: Public Supabase anon role key protected by Row Level Security.
  * - VITE_DEMO_SLOTS_LEFT: Non-secret UI slot counter string on /free-demo.
+ * - VITE_CLARITY_ID: Non-secret Microsoft Clarity project ID loaded after cookie consent on idle.
  */
 export const ALLOWED_CLIENT_VITE_VARS = new Set([
   "VITE_RAZORPAY_KEY_ID",
   "VITE_SUPABASE_URL",
   "VITE_SUPABASE_ANON_KEY",
   "VITE_DEMO_SLOTS_LEFT",
+  "VITE_CLARITY_ID",
 ]);
 
 const VITE_ENV_REF_RE = /import\.meta\.env\.(VITE_[A-Z0-9_]+)/g;

@@ -98,23 +98,15 @@ const routes = [
     title: "Wall of Fame | Verified Client Proof | SAGEDO",
     description: "Read live verified feedback and outcomes submitted by real business owners working with SAGEDO across India. Updated in real time.",
     content: `
-      <h1>SAGEDO Wall of Fame — Sovereign Systems &amp; Engineering Proof</h1>
-      <p>Explore real production systems engineered and shipped by SAGEDO. Fast-by-design performance, 100% data sovereignty, and zero per-seat software taxes.</p>
-      <h2>Featured Client Case Studies</h2>
-      <ul>
-        <li><strong>Coaching &amp; Admissions Network (Chandigarh) — Zero-Seat Custom CRM:</strong> Lead response latency slashed from 6 hours to 45 seconds. ₹3.6L/year recurring SaaS fees eliminated. 29 SQL migrations, 4-tier Supabase RLS.</li>
-        <li><strong>Specialist Dental Practice (Mohali) — Patient Gateway:</strong> Fast-by-design mobile UX, interactive smile visualizer, +180% qualified appointment bookings.</li>
-        <li><strong>Precision Metal Forging Exporter (Ludhiana) — ERP &amp; Catalog:</strong> Institutional precision engineering portal with real-time RFQ telemetry and fast-by-design catalog search.</li>
-        <li><strong>Wellness &amp; Coaching Studio (Delhi NCR) — Membership Web App:</strong> Low-latency streaming, audio progression tracker, offline habit tracking.</li>
-        <li><strong>Organic Skincare D2C Brand (Delhi NCR) — Headless Storefront:</strong> Fast-by-design storefront with zero-drop WhatsApp cart recovery and 3.2x checkout conversion.</li>
-        <li><strong>Local Domination Engine — Hyperlocal SEO &amp; Maps Infrastructure:</strong> Top 3 in Google Local 3-Pack across 12 target geo-coordinates.</li>
-        <li><strong>Corporate Treasury Engine — Automated Revenue &amp; Expense Ledger:</strong> Multi-entity margin analytics, automated GST reconciliation, real-time runway telemetry.</li>
-        <li><strong>SAGEDO Sovereign AI Operating Platform:</strong> End-to-end multi-agent execution pipeline delivering sub-48h client deployments with zero-defect QA.</li>
-      </ul>
-      <h2>The 30-Point Defence-Grade QA Protocol</h2>
-      <p>Every system shipped must pass 30 automated and human verification gates across speed, mobile responsiveness, SQL integrity, schema compliance, and legal sovereignty.</p>
-      <h2>Total Cost of Ownership (TCO) Asymmetry</h2>
-      <p>Why pay ₹3,60,000 to ₹12,00,000 annually in per-seat software taxes and agency retainers? SAGEDO delivers fixed milestone builds with 100% code ownership.</p>
+      <h1>Wall of Fame</h1>
+      <p>Unscripted reviews from business owners who worked with SAGEDO. Every entry is manually approved and shown only with explicit public permission.</p>
+      <h2>Real Client Reviews Only</h2>
+      <p>We never seed fake testimonials, stock client logos, or invented ratings. Every entry on the SAGEDO Wall of Fame comes directly from a real customer who worked with our Mohali-based engineering and digital setup team, submitted a review through our verification form, granted explicit public permission, and passed a human review check before publishing.</p>
+      <h2>How a Client Review Gets Published</h2>
+      <p>After SAGEDO delivers a website, SEO fix (Rs 499), Google Business Profile update, WhatsApp auto-reply setup (Rs 999), Full Visibility Fix (Rs 1,500), or custom CRM workflow, the client receives a direct feedback link tied to their completed order. Reviews ask for five plain facts: name, role, business name, city, star rating, and a short summary of what worked and how long delivery took. Nothing goes live automatically, and anyone who prefers privacy keeps their feedback private.</p>
+      <h2>Inspect Our Work Before Ordering</h2>
+      <p>Because we refuse to pad this page with filler quotes while our verified directory grows, you can judge our work directly before spending money. Try our instant website draft builder at <a href="/build-my-site">/build-my-site</a>, browse transparent INR pricing on <a href="/services">/services</a>, or review our written 90% refund policy within 7 days of delivery at <a href="/refund-policy">/refund-policy</a>.</p>
+      <p>Serving local Indian founders, clinics, shops, and service firms remotely from Mohali, Punjab. Have a completed SAGEDO order? <a href="/feedback">Share the first verified review</a>.</p>
     `,
   },
 
@@ -976,24 +968,30 @@ const routes = [
   },
   {
     path: '/partners',
-    title: "Verified Partners | Offices, Legal & Bank | SAGEDO",
-    description: "We build your digital stack and connect you to SAGEDO-verified partners for offices, signage, CA and legal paperwork, loans, and banking.",
+    title: "Partner Network | Online & Physical Help | SAGEDO",
+    description: "SAGEDO builds and runs the online side of your business. Our partners handle what is physical, like offices, furniture, paperwork and setups.",
     jsonLd: `<script type="application/ld+json">${JSON.stringify({
       "@context": "https://schema.org",
       "@type": "FAQPage",
       "mainEntity": [
-        { "@type": "Question", "name": "What does SAGEDO-verified mean?", "acceptedAnswer": { "@type": "Answer", "text": "Partners pass identity, registration, pricing transparency, and quality checks before joining SAGEDO recommendations." } },
-        { "@type": "Question", "name": "Does SAGEDO earn a referral fee?", "acceptedAnswer": { "@type": "Answer", "text": "SAGEDO may earn a referral fee from approved partners without increasing client pricing." } }
+        { "@type": "Question", "name": "How does the SAGEDO Partner Network work?", "acceptedAnswer": { "@type": "Answer", "text": "SAGEDO builds and runs the online side of your business. Our partners handle what is physical, like offices, furniture, paperwork and setups. We send customers to each other." } },
+        { "@type": "Question", "name": "Does SAGEDO charge clients extra for partner introductions?", "acceptedAnswer": { "@type": "Answer", "text": "No. Partner pricing is shared directly and clearly before any agreement, and SAGEDO may earn a referral fee without raising your cost." } }
       ]
     })}</script>`,
     content: `
-      <h1>Digital by SAGEDO. Everything else by SAGEDO-verified partners.</h1>
-      <p>We deliver your digital needs ourselves and connect you to vetted partners for everything else, so one trusted team stands behind your whole business.</p>
-      <p>Partner categories: business support (offices, furniture, signage and printing, equipment, CA, legal and paperwork, insurance, loans), platform and big tech, and channel (agencies, designers, consultants, resellers). SAGEDO may earn a referral fee.</p>
+      <h1>SAGEDO builds and runs the online side of your business.</h1>
+      <p>SAGEDO builds and runs the online side of your business. Our partners handle what is physical, like offices, furniture, paperwork and setups. We send customers to each other.</p>
+      <h2>Two clear paths</h2>
+      <ul>
+        <li><strong>I need a partner:</strong> Connect with verified local partners for offices, furniture, signage, printing, CA tax filings, legal paperwork, insurance, or business banking.</li>
+        <li><strong>I want to partner with SAGEDO:</strong> Mutual referral network for physical-business providers and client advisors serving Indian founders.</li>
+      </ul>
+      <p>No invented partner logos or inflated counts. Every match goes through a manual human introduction at <a href="/partners">/partners</a>.</p>
     `,
   },
   {
     path: '/feedback',
+    noindex: true,
     title: "Share Client Feedback | SAGEDO Reviews",
     description: "Worked with SAGEDO? Share a quick public review of your experience with our team. Published after review with your permission.",
     content: `<h1>Share Your Feedback With SAGEDO</h1><p>Worked with our Mohali AI and engineering team on a website, SEO fix, Google Business Profile setup, WhatsApp bot, or custom CRM build? Share an honest review of turnaround speed, communication, and final delivery quality.</p><p>All client submissions are reviewed by our team before appearing on the <a href="/wall-of-fame">SAGEDO Wall of Fame</a> so only genuine verified project notes appear publicly. You can attach project screenshots, rating, and your business name in under two minutes, or message hello@sagedo.in if you need direct follow-up support on a live deliverable.</p>`,

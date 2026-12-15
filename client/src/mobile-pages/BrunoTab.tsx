@@ -3,12 +3,14 @@ import {
   CheckCircle2,
   Loader2,
   Mic,
+  Phone,
   Send,
   Sparkles,
   UserPlus,
   X,
 } from "lucide-react";
 import type { BrunoChatMessage } from "../mobile-types";
+import { CONTACT } from "@shared/contact";
 
 const LazySageVoice = lazy(() =>
   import("../mobile-components/SageVoice").then((m) => ({ default: m.SageVoice }))
@@ -37,6 +39,12 @@ export const BrunoTab: React.FC<BrunoTabProps> = ({ onModalChange }) => {
   const [sending, setSending] = useState(false);
   const [voiceOpen, setVoiceOpen] = useState(false);
   const [leadModalOpen, setLeadModalOpen] = useState(false);
+  const [ageGroup, setAgeGroup] = useState<"" | "under_40" | "40_to_55" | "55_plus">("");
+  const [answerStyle, setAnswerStyle] = useState<"" | "quick" | "detailed">("");
+  const [profileStepDone, setProfileStepDone] = useState<{ age: boolean; style: boolean }>({
+    age: false,
+    style: false,
+  });
 
   // Lead capture form state (matches ChatWidget -> POST /api/free-demo)
   const [leadName, setLeadName] = useState("");
@@ -89,6 +97,13 @@ export const BrunoTab: React.FC<BrunoTabProps> = ({ onModalChange }) => {
           message: cleanText,
           history: apiHistory,
           mode: "standard",
+          userPrefs: {
+            ageGroup,
+            style: answerStyle,
+            businessType: leadBusiness.trim(),
+            city: leadCity.trim(),
+            website: leadWebsite.trim(),
+          },
         }),
       });
 
@@ -233,6 +248,105 @@ export const BrunoTab: React.FC<BrunoTabProps> = ({ onModalChange }) => {
         ))}
       </div>
 
+      {/* Non-blocking gentle tone & style strip */}
+      {(!profileStepDone.age || !profileStepDone.style) && (
+        <div
+          data-testid="mobile-bruno-profile-strip"
+          className="mb-2 px-3 py-2 rounded-xl bg-[#0F1420] border border-white/10 flex flex-wrap items-center justify-between gap-2 shrink-0"
+        >
+          {!profileStepDone.age ? (
+            <>
+              <span className="text-[11px] text-neutral-300">Optional: Age group?</span>
+              <div className="flex flex-wrap items-center gap-1.5">
+                {(
+                  [
+                    { id: "under_40", label: "Under 40" },
+                    { id: "40_to_55", label: "40 to 55" },
+                    { id: "55_plus", label: "55+" },
+                  ] as const
+                ).map((opt) => (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => {
+                      setAgeGroup(opt.id);
+                      setProfileStepDone((s) => ({ ...s, age: true }));
+                    }}
+                    className="text-[11px] px-2.5 py-1 rounded-full bg-white/5 border border-white/15 text-neutral-100"
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+                <button
+                  type="button"
+                  onClick={() => setProfileStepDone((s) => ({ ...s, age: true }))}
+                  className="text-[11px] text-neutral-400 underline px-1"
+                >
+                  Skip
+                </button>
+              </div>
+            </>
+          ) : (
+            <>
+              <span className="text-[11px] text-neutral-300">Optional: Reply style?</span>
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAnswerStyle("quick");
+                    setProfileStepDone((s) => ({ ...s, style: true }));
+                  }}
+                  className="text-[11px] px-2.5 py-1 rounded-full bg-white/5 border border-white/15 text-neutral-100"
+                >
+                  Quick answers
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAnswerStyle("detailed");
+                    setProfileStepDone((s) => ({ ...s, style: true }));
+                  }}
+                  className="text-[11px] px-2.5 py-1 rounded-full bg-white/5 border border-white/15 text-neutral-100"
+                >
+                  Detailed
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setProfileStepDone((s) => ({ ...s, style: true }))}
+                  className="text-[11px] text-neutral-400 underline px-1"
+                >
+                  Skip
+                </button>
+              </div>
+            </>
+          )}
+        </div>
+      )}
+
+      {/* 55+ Simple Call & WhatsApp first bar */}
+      {ageGroup === "55_plus" && (
+        <div
+          data-testid="mobile-bruno-senior-bar"
+          className="mb-2 flex items-center gap-2 shrink-0"
+        >
+          <a
+            href={CONTACT.telHref}
+            className="flex-1 min-h-[40px] rounded-xl bg-amber-500 text-black font-bold text-xs flex items-center justify-center gap-1.5"
+          >
+            <Phone className="w-3.5 h-3.5" />
+            Call {CONTACT.phone}
+          </a>
+          <a
+            href={CONTACT.whatsappUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex-1 min-h-[40px] rounded-xl bg-[#25D366] text-white font-bold text-xs flex items-center justify-center gap-1.5"
+          >
+            WhatsApp First
+          </a>
+        </div>
+      )}
+
       {/* Messages area */}
       <div
         role="log"
@@ -248,7 +362,9 @@ export const BrunoTab: React.FC<BrunoTabProps> = ({ onModalChange }) => {
               className={`flex ${isUser ? "justify-end" : "justify-start"}`}
             >
               <div
-                className={`max-w-[85%] rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed whitespace-pre-wrap break-words ${
+                className={`max-w-[85%] rounded-2xl px-3.5 py-2.5 leading-relaxed whitespace-pre-wrap break-words ${
+                  ageGroup === "55_plus" ? "text-base" : "text-sm"
+                } ${
                   isUser
                     ? "bg-red-600 text-white rounded-br-sm"
                     : msg.isError

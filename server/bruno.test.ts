@@ -1,6 +1,13 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { BrunoBrain, buildBrunoSystemPrompt, selectOpenRouterModels } from "./bruno.js";
+import {
+  BrunoBrain,
+  buildBrunoSystemPrompt,
+  resolveBrunoTone,
+  sanitizeBrunoProfile,
+  selectOpenRouterModels,
+} from "./bruno.js";
+import { buildMobileSystemInstruction } from "./mobile-chat.js";
 
 test("selectOpenRouterModels follows preference order and filters non-text-chat models", () => {
   const models = selectOpenRouterModels([
@@ -193,5 +200,57 @@ test("BrunoBrain asks consent once before triggering lead alerts and falls back 
     BrunoBrain.resetForTests();
     if (origKey === undefined) delete process.env.OPENROUTER_API_KEY;
     else process.env.OPENROUTER_API_KEY = origKey;
+  }
+});
+
+test("Bruno tone switching supports 55+ simple/Call-first and Under 40 direct/tool-first without blocking skipped fields", async () => {
+  assert.equal(resolveBrunoTone(sanitizeBrunoProfile({ ageGroup: "55+" })), "55_plus");
+  assert.equal(resolveBrunoTone(sanitizeBrunoProfile({ ageGroup: "Under 40" })), "under_40");
+  assert.equal(resolveBrunoTone(sanitizeBrunoProfile({ ageGroup: "40 to 55" })), "standard");
+  assert.equal(resolveBrunoTone(sanitizeBrunoProfile({})), "standard");
+
+  const seniorPrompt = buildBrunoSystemPrompt("standard", {
+    ageGroup: "55_plus",
+    style: "detailed",
+    city: "Chandigarh",
+  });
+  assert.ok(seniorPrompt.includes("55+ READER"));
+  assert.ok(seniorPrompt.includes("zero jargon"));
+  assert.ok(seniorPrompt.includes("Call (+91 6284925684) and WhatsApp (+91 6284925684) FIRST"));
+  assert.ok(seniorPrompt.includes("What else do you need?"));
+  assert.ok(!seniorPrompt.includes("Never ask for age"));
+
+  const youngPrompt = buildBrunoSystemPrompt("standard", {
+    ageGroup: "under_40",
+    style: "quick",
+  });
+  assert.ok(youngPrompt.includes("UNDER 40 BUILDER"));
+  assert.ok(youngPrompt.includes("/build-my-site"));
+  assert.ok(youngPrompt.includes("2 to 3 crisp sentences max"));
+
+  const mobileSenior = buildMobileSystemInstruction({ ageGroup: "55+", style: "quick" });
+  assert.ok(mobileSenior.includes("55+"));
+  assert.ok(mobileSenior.includes("+91 6284925684"));
+
+  const origKey = process.env.OPENROUTER_API_KEY;
+  delete process.env.OPENROUTER_API_KEY;
+  BrunoBrain.resetForTests();
+  try {
+    const seniorFallback = await BrunoBrain.processMessage(undefined, "Help with my shop", "standard", "10.0.0.8", {
+      ageGroup: "55_plus",
+    });
+    assert.equal(seniorFallback.tone, "55_plus");
+    assert.match(seniorFallback.text, /call our team/i);
+    assert.match(seniorFallback.text, /What else do you need\?/);
+
+    const under40Fallback = await BrunoBrain.processMessage(undefined, "Help with SEO", "standard", "10.0.0.9", {
+      ageGroup: "under_40",
+    });
+    assert.equal(under40Fallback.tone, "under_40");
+    assert.match(under40Fallback.text, /\/build-my-site/);
+    assert.match(under40Fallback.text, /What else do you need\?/);
+  } finally {
+    BrunoBrain.resetForTests();
+    if (origKey !== undefined) process.env.OPENROUTER_API_KEY = origKey;
   }
 });

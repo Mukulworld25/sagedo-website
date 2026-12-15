@@ -7,6 +7,9 @@ declare global {
     dataLayer?: any[];
     gtag?: (...args: any[]) => void;
     __sagedoGtagLoaded?: boolean;
+    clarity?: ((...args: any[]) => void) & { q?: any[][] };
+    __sagedoClarityLoaded?: boolean;
+    __sagedoClarityScheduled?: boolean;
   }
 }
 
@@ -14,6 +17,89 @@ const GA_MEASUREMENT_ID = "G-YHNDTN14K7";
 const GOOGLE_ADS_ID = "AW-17699709927";
 export const COOKIE_CONSENT_KEY = "cookie-consent";
 export const CONSENT_CHANGE_EVENT = "sagedo-consent-change";
+const CLARITY_ID_RE = /^[a-zA-Z0-9_-]{4,32}$/;
+
+/**
+ * Returns the configured Microsoft Clarity project ID from VITE_CLARITY_ID if valid.
+ */
+export function getClarityProjectId(): string {
+  const raw = String(import.meta.env.VITE_CLARITY_ID || "").trim();
+  return CLARITY_ID_RE.test(raw) ? raw : "";
+}
+
+export function shouldLoadClarity(
+  consentGranted: boolean = hasAnalyticsConsent(),
+  clarityId: string = getClarityProjectId()
+): boolean {
+  return Boolean(consentGranted && CLARITY_ID_RE.test(clarityId));
+}
+
+/**
+ * Injects Microsoft Clarity only when cookie consent is granted and VITE_CLARITY_ID is present.
+ * Intended to be called exclusively after page load & idle callback so LCP is never delayed.
+ */
+export function initClarityIfConsented(): boolean {
+  if (typeof window === "undefined" || typeof document === "undefined") return false;
+  const clarityId = getClarityProjectId();
+  if (!shouldLoadClarity(hasAnalyticsConsent(), clarityId)) return false;
+
+  const existing = document.querySelector('script[data-sagedo-clarity="true"]');
+  if (existing || window.__sagedoClarityLoaded) return true;
+
+  window.__sagedoClarityLoaded = true;
+  const w = window as any;
+  w.clarity =
+    w.clarity ||
+    function clarityStub() {
+      (w.clarity.q = w.clarity.q || []).push(arguments);
+    };
+
+  const script = document.createElement("script");
+  script.async = true;
+  script.src = `https://www.clarity.ms/tag/${clarityId}`;
+  script.setAttribute("data-sagedo-clarity", "true");
+  const head = document.head || document.getElementsByTagName("head")[0];
+  if (head) {
+    head.appendChild(script);
+    return true;
+  }
+  return false;
+}
+
+/**
+ * Defers Clarity initialization strictly until after window load (past LCP) and browser idle.
+ */
+export function scheduleClarityDeferred(): void {
+  if (typeof window === "undefined" || typeof document === "undefined") return;
+  if (!shouldLoadClarity()) return;
+  if (window.__sagedoClarityLoaded || window.__sagedoClarityScheduled) return;
+
+  window.__sagedoClarityScheduled = true;
+  const queueIdle = () => {
+    window.setTimeout(() => {
+      if (!shouldLoadClarity()) {
+        window.__sagedoClarityScheduled = false;
+        return;
+      }
+      if ("requestIdleCallback" in window) {
+        (window as any).requestIdleCallback(
+          () => {
+            initClarityIfConsented();
+          },
+          { timeout: 3000 }
+        );
+      } else {
+        initClarityIfConsented();
+      }
+    }, 900);
+  };
+
+  if (document.readyState === "complete") {
+    queueIdle();
+  } else {
+    window.addEventListener("load", queueIdle, { once: true });
+  }
+}
 
 export function hasAnalyticsConsent(): boolean {
   if (typeof window === "undefined") return false;
@@ -86,6 +172,7 @@ export function useAnalytics() {
       if (cancelled || !hasAnalyticsConsent()) return;
 
       enableConsentAndLoadTracking();
+      scheduleClarityDeferred();
 
       if (typeof window.gtag === "function") {
         window.gtag("config", GA_MEASUREMENT_ID, {

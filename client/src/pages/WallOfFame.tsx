@@ -114,26 +114,53 @@ export default function WallOfFame() {
           ) : entries.length === 0 ? (
             <div
               data-testid="wall-empty-state"
-              className="max-w-2xl mx-auto rounded-3xl bg-[#0B0F17] border border-white/10 p-8 sm:p-12 text-center shadow-2xl"
+              className="max-w-3xl mx-auto rounded-3xl bg-[#0B0F17] border border-white/10 p-8 sm:p-12 text-left shadow-2xl space-y-6"
             >
-              <div className="w-12 h-12 rounded-2xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center mx-auto mb-5">
-                <Star className="w-6 h-6 text-amber-400" />
-              </div>
-              <h2 className="text-2xl sm:text-3xl font-black text-white mb-3">
-                No approved reviews yet
-              </h2>
-              <p className="text-sm sm:text-base text-neutral-300 leading-relaxed mb-7">
-                We never seed fake testimonials. Real feedback appears here only after a client submits a review, grants public consent, and our team approves it.
-              </p>
-              <Link href="/feedback">
-                <div
-                  data-testid="be-the-first-button"
-                  className="inline-flex h-12 px-7 rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-bold text-sm items-center justify-center gap-2 cursor-pointer transition-all"
-                >
-                  <span>Be the first</span>
-                  <ArrowRight className="w-4 h-4" />
+              <div className="text-center">
+                <div className="w-12 h-12 rounded-2xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center mx-auto mb-5">
+                  <Star className="w-6 h-6 text-amber-400" />
                 </div>
-              </Link>
+                <h2 className="text-2xl sm:text-3xl font-black text-white mb-3">
+                  No approved reviews yet
+                </h2>
+                <p className="text-sm sm:text-base text-neutral-300 leading-relaxed mb-6">
+                  We never seed fake testimonials, stock client logos, or invented ratings. Every entry on the SAGEDO Wall of Fame comes directly from a real customer who worked with our Mohali-based engineering and digital setup team, submitted a review through our verification form, granted explicit public permission, and passed a human review check before publishing.
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-4 border-t border-white/10 text-sm text-neutral-300 leading-relaxed">
+                <div className="rounded-2xl bg-white/[0.03] border border-white/10 p-5 space-y-2">
+                  <h3 className="text-base font-bold text-white">How a client review gets published</h3>
+                  <p>
+                    After SAGEDO delivers a website, SEO fix, Google Business Profile update, WhatsApp auto-reply setup, or custom CRM workflow, the client receives a direct feedback link tied to their completed order. Reviews ask for only five plain facts: your name, role, business name, city, star rating, and a short summary of what worked and how long delivery took. Nothing goes live automatically, and anyone who asks to keep their review private stays private.
+                  </p>
+                </div>
+                <div className="rounded-2xl bg-white/[0.03] border border-white/10 p-5 space-y-2">
+                  <h3 className="text-base font-bold text-white">What you can expect when hiring SAGEDO</h3>
+                  <p>
+                    Because we refuse to pad this page with filler quotes while our verified directory grows, you can judge our work directly before spending money. Try our live AI website draft builder, inspect our transparent INR pricing starting at Rs 499 for an SEO Fix, Rs 999 for WhatsApp Auto-Reply Setup, and Rs 1,500 for Full Visibility Fix, or review our written 90 percent refund policy within 7 days of delivery.
+                  </p>
+                </div>
+              </div>
+
+              <div className="rounded-2xl bg-white/[0.02] border border-white/10 p-5 text-sm text-neutral-300 leading-relaxed space-y-2">
+                <h3 className="text-base font-bold text-white">Serving local Indian businesses remotely from Mohali</h3>
+                <p>
+                  SAGEDO serves founders, clinics, local shops, coaching institutes, and service firms across India remotely from Mohali, Punjab. Every approved entry shown here in the future will keep zero uploaded personal photos, display the client city and business type, and carry the Verified badge only after human confirmation. If you have already received a completed order from us, you can add the first verified review in under two minutes below.
+                </p>
+              </div>
+
+              <div className="text-center pt-2">
+                <Link href="/feedback">
+                  <div
+                    data-testid="be-the-first-button"
+                    className="inline-flex h-12 px-7 rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-bold text-sm items-center justify-center gap-2 cursor-pointer transition-all"
+                  >
+                    <span>Be the first</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </div>
+                </Link>
+              </div>
             </div>
           ) : (
             <div data-testid="wall-entries-grid" className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">
