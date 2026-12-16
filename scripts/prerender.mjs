@@ -18,6 +18,12 @@
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import {
+  EXPANDED_CONTENT_BY_PATH,
+  MERGE_REDIRECT_PATHS,
+  buildVerticalPrerenderRoutes,
+  validateExpandedContent,
+} from './expandedContent.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DIST_DIR = path.resolve(__dirname, '..', 'dist');
@@ -1077,10 +1083,27 @@ function prerender() {
     process.exit(1);
   }
 
+  validateExpandedContent();
+  const effectiveRoutes = [
+    ...routes
+      .filter((r) => !MERGE_REDIRECT_PATHS.has(r.path))
+      .map((r) => {
+        if (!EXPANDED_CONTENT_BY_PATH[r.path]) return r;
+        const merged = { ...r, ...EXPANDED_CONTENT_BY_PATH[r.path] };
+        if (merged.jsonLd) {
+          merged.jsonLd = JSON.parse(
+            JSON.stringify(merged.jsonLd).replace(/\s*\u2014\s*/g, ' - ')
+          );
+        }
+        return merged;
+      }),
+    ...buildVerticalPrerenderRoutes(),
+  ];
+
   const indexHtml = fs.readFileSync(indexPath, 'utf-8');
   let successCount = 0;
 
-  for (const route of routes) {
+  for (const route of effectiveRoutes) {
     // Build target path
     const routeDir = path.join(DIST_DIR, route.path === '/' ? '' : route.path);
     const targetFile = route.path === '/'
@@ -1250,6 +1273,14 @@ function prerender() {
         /<div id="root">[\s\S]*?<\/div>\s*<script>\s*\/\/ Route-specific SEO/,
         `<div id="root">\n    ${ssrHeroShell}\n    ${seoBlock}\n  </div>\n  <script>\n  // Route-specific SEO`
       );
+    } else if (route.content) {
+      const noscriptSafeContent = route.content
+        .replace(/<h1(\b[^>]*)>/gi, '<h2$1>')
+        .replace(/<\/h1>/gi, '</h2>');
+      html = html.replace(
+        /<noscript>[\s\S]*?<\/noscript>/,
+        `<noscript>\n      <div style="max-width:800px;margin:24px auto;padding:20px;font-family:system-ui,sans-serif;color:#d4d4d4;line-height:1.6">\n        ${noscriptSafeContent}\n      </div>\n    </noscript>`
+      );
     }
 
     // Write file
@@ -1284,7 +1315,7 @@ function prerender() {
   fs.writeFileSync(path.join(DIST_DIR, '404.html'), notFoundHtml, 'utf-8');
   console.log('  ✓ /404.html');
 
-  console.log(`\n✅ Pre-rendered ${successCount}/${routes.length} routes + 404.html in dist/`);
+  console.log(`\n✅ Pre-rendered ${successCount}/${effectiveRoutes.length} routes + 404.html in dist/`);
   console.log('   Each page now has unique title, meta, canonical, OG tags, and body content.');
 }
 

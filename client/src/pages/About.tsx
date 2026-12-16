@@ -1010,7 +1010,7 @@ export default function About() {
                     We maintain an uncompromising 30-point QA standard. Existing clients can leave public feedback, verify their domain, or request an optimization checkup anytime.
                   </p>
                 </div>
-                <Link href="/share-your-experience">
+                <Link href="/feedback">
                   <div className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-neutral-800 hover:bg-neutral-700 text-neutral-200 hover:text-white font-bold text-xs border border-neutral-700 transition-colors cursor-pointer">
                     <ShieldCheck className="w-4 h-4 text-emerald-400" />
                     <span>Share Client Experience &amp; Review</span>

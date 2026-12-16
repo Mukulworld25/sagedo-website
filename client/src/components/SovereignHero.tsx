@@ -25,6 +25,12 @@ const PERSONA_CONFIG: Record<PersonaKey, { sub: string }> = {
 
 export default function SovereignHero() {
   const [activePersona, setActivePersona] = useState<PersonaKey>("default");
+  const [showAtmosphere, setShowAtmosphere] = useState(false);
+
+  React.useEffect(() => {
+    const id = window.setTimeout(() => setShowAtmosphere(true), 250);
+    return () => window.clearTimeout(id);
+  }, []);
 
   const { sub } = PERSONA_CONFIG[activePersona];
 
@@ -37,29 +43,33 @@ export default function SovereignHero() {
         style={{ background: 'radial-gradient(ellipse 70% 60% at 50% 40%, #150606 0%, #030303 75%)' }} 
       />
 
-      {/* Center SAGEDO Core Logo (< 150 KB verified asset) */}
-      <picture className="contents">
-        <source media="(max-width: 767px)" srcSet="/sagedo_logo_mobile.webp" type="image/webp" />
-        <source srcSet="/sagedo_logo_final_circle.webp" type="image/webp" />
-        <img
-          src="/sagedo_logo_final_circle.png"
-          alt="SAGEDO Sovereign AI Core"
-          className="hero-logo-bg"
-          // @ts-ignore
-          fetchpriority="high"
-          loading="eager"
-          decoding="async"
-          width="600"
-          height="600"
-        />
-      </picture>
+      {/* Decorative watermark logo & HUD rings deferred 250ms so <h1> paints LCP cleanly */}
+      {showAtmosphere && (
+        <>
+          <picture className="contents">
+            <source media="(max-width: 767px)" srcSet="/sagedo_logo_mobile.webp" type="image/webp" />
+            <source srcSet="/sagedo_logo_final_circle.webp" type="image/webp" />
+            <img
+              src="/sagedo_logo_final_circle.png"
+              alt=""
+              aria-hidden="true"
+              className="hero-logo-bg"
+              // @ts-ignore
+              fetchpriority="low"
+              loading="lazy"
+              decoding="async"
+              width="600"
+              height="600"
+            />
+          </picture>
 
-      {/* Background HUD Rings */}
-      <div className="absolute inset-0 flex items-center justify-center pointer-events-none" style={{ zIndex: 2 }}>
-        <div className="hero-ring hero-ring-outer" />
-        <div className="hero-ring hero-ring-target" />
-        <div className="hero-ring hero-ring-data" />
-      </div>
+          <div className="absolute inset-0 flex items-center justify-center pointer-events-none" style={{ zIndex: 2 }}>
+            <div className="hero-ring hero-ring-outer" />
+            <div className="hero-ring hero-ring-target" />
+            <div className="hero-ring hero-ring-data" />
+          </div>
+        </>
+      )}
 
       {/* Corner Brackets */}
       <div className="hero-corner" style={{ top: 25, left: 25, borderWidth: '2px 0 0 2px' }} />
@@ -87,7 +97,6 @@ export default function SovereignHero() {
             background: 'linear-gradient(180deg, #fff 15%, #d4d4d8 65%, #8a8a93 100%)',
             WebkitBackgroundClip: 'text',
             WebkitTextFillColor: 'transparent',
-            filter: 'drop-shadow(0 2px 12px rgba(0,0,0,0.9))',
           }}
         >
           <span>
@@ -106,7 +115,9 @@ export default function SovereignHero() {
         {/* Plain-English Value Proposition Subline */}
         <p
           key={sub}
-          className="mt-4 text-sm sm:text-lg text-neutral-200 max-w-2xl leading-relaxed font-light animate-in fade-in duration-300"
+          className={`mt-4 text-sm sm:text-lg text-neutral-200 max-w-2xl leading-relaxed font-light ${
+            activePersona === "default" ? "" : "animate-in fade-in duration-300"
+          }`}
         >
           {sub}
         </p>

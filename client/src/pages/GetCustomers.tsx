@@ -63,7 +63,7 @@ export default function GetCustomers() {
           slaOverride: "Rewards happy clients who refer peers",
           descriptionOverride:
             "Turn delighted buyers into a predictable referral channel. Share trackable referral rewards and track payouts without manual spreadsheets.",
-          hrefOverride: "/refer",
+          hrefOverride: "/partners",
           ctaLabel: "Explore Referral Desk",
           featuresOverride: [
             "Shareable trackable referral links",

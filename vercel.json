@@ -142,6 +142,51 @@
       "source": "/privacy.html",
       "destination": "/privacy-policy",
       "statusCode": 301
+    },
+    {
+      "source": "/partnerships",
+      "destination": "/partners",
+      "statusCode": 301
+    },
+    {
+      "source": "/partner",
+      "destination": "/partners",
+      "statusCode": 301
+    },
+    {
+      "source": "/shipping-policy",
+      "destination": "/refund-policy",
+      "statusCode": 301
+    },
+    {
+      "source": "/share-your-experience",
+      "destination": "/feedback",
+      "statusCode": 301
+    },
+    {
+      "source": "/refer",
+      "destination": "/partners",
+      "statusCode": 301
+    },
+    {
+      "source": "/alternatives/agency-alternative",
+      "destination": "/services",
+      "statusCode": 301
+    },
+    {
+      "source": "/alternatives/freelancer-alternative",
+      "destination": "/services",
+      "statusCode": 301
+    },
+    {
+      "source": "/alternatives/diy-ai-alternative",
+      "destination": "/services",
+      "statusCode": 301
+    },
+    {
+      "source": "/apply.html",
+      "destination": "/careers",
+      "statusCode": 301
     }
   ],
   "rewrites": [

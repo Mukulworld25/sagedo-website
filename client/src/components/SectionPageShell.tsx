@@ -269,6 +269,30 @@ export function SectionPageShell({
         </section>
       )}
 
+      {/* Built-for Industry Verticals Strip (links cleanly without crowding top nav) */}
+      <section className="px-4 sm:px-6 py-8 border-b border-white/[0.08] bg-[#04060A]">
+        <div className="max-w-6xl mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <span className="text-xs font-mono uppercase tracking-wider text-neutral-400 shrink-0">
+            See setups by industry:
+          </span>
+          <div className="flex flex-wrap gap-2">
+            {[
+              { href: "/industries/coaching-institutes", label: "Coaching Institutes" },
+              { href: "/industries/clinics", label: "Clinics & Healthcare" },
+              { href: "/industries/advisory-firms", label: "Advisory & CA Firms" },
+              { href: "/industries/boutiques-retail", label: "Shops & Boutiques" },
+              { href: "/industries/manufacturers-wholesalers", label: "Factories & Wholesalers" },
+            ].map((v) => (
+              <Link key={v.href} href={v.href}>
+                <span className="inline-block px-3 py-1 rounded-full bg-white/[0.04] hover:bg-white/10 border border-white/10 text-xs text-neutral-200 transition-colors cursor-pointer">
+                  {v.label}
+                </span>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+
       {/* Short FAQ Section */}
       {faqs.length > 0 && (
         <section className="px-4 sm:px-6 py-14 sm:py-20">

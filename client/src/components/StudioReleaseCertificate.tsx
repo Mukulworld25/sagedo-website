@@ -278,7 +278,7 @@ export default function StudioReleaseCertificate() {
               Every deployment ships with this signed record: 18 verified core checks, timestamp, and git commit hash. If it is not on the certificate, we did not test it.
             </span>
           </div>
-          <Link href="/partnerships">
+          <Link href="/refund-policy">
             <span className="font-semibold text-white hover:text-emerald-400 flex items-center gap-1 cursor-pointer shrink-0">
               Review commercial terms <ArrowRight className="w-3.5 h-3.5" />
             </span>
