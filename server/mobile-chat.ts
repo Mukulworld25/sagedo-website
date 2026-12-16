@@ -4,7 +4,6 @@ import {
   callOpenRouterPinnedModels,
   PINNED_PER_MODEL_TIMEOUT_MS,
   PINNED_TOTAL_BUDGET_MS,
-  resolveBrunoTone,
   resolveBrunoTrack,
   sanitizeBrunoProfile,
 } from "./bruno.js";

@@ -100,7 +100,7 @@ export default function Home() {
       <SovereignHero />
 
       {/* (c) PROOF STRIP UNDER HERO FROM ANONYMISED OUTCOME CARDS */}
-      <section aria-label="Anonymised client outcomes" className="bg-[#06090F] border-t border-b border-white/[0.08] py-8 px-4 sm:px-6">
+      <section aria-label="Anonymised client outcomes" className="below-fold-opt bg-[#06090F] border-t border-b border-white/[0.08] py-8 px-4 sm:px-6">
         <div className="max-w-6xl mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {HERO_OUTCOME_STRIP.map((item) => (
             <div
@@ -118,7 +118,7 @@ export default function Home() {
       </section>
 
       {/* (d) THREE MICRO FUNNEL CARDS + TRUST ROW */}
-      <section id="quick-start-offers" className="py-16 sm:py-24 px-4 sm:px-6 bg-[#04060A] border-b border-white/[0.08]">
+      <section id="quick-start-offers" className="below-fold-opt py-16 sm:py-24 px-4 sm:px-6 bg-[#04060A] border-b border-white/[0.08]">
         <div className="max-w-6xl mx-auto">
           <div className="text-center max-w-2xl mx-auto mb-12">
             <p className="text-xs font-mono uppercase tracking-[0.2em] text-amber-400 mb-3">

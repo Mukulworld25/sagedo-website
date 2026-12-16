@@ -177,8 +177,8 @@ export default function Footer() {
                 </Link>
               </li>
               <li>
-                <Link href="/partnerships">
-                  <span className="text-neutral-400 hover:text-white transition-colors cursor-pointer">Empaneled Partnerships (CAs, Lawyers, Agencies)</span>
+                <Link href="/partners">
+                  <span className="text-neutral-400 hover:text-white transition-colors cursor-pointer">Partner Network (CAs, Firms &amp; Providers)</span>
                 </Link>
               </li>
             </ul>
@@ -248,12 +248,7 @@ export default function Footer() {
               </li>
               <li>
                 <Link href="/refund-policy">
-                  <span className="text-neutral-400 hover:text-white transition-colors cursor-pointer">Refund &amp; Cancellation Policy</span>
-                </Link>
-              </li>
-              <li>
-                <Link href="/shipping-policy">
-                  <span className="text-neutral-400 hover:text-white transition-colors cursor-pointer">Shipping &amp; Delivery Policy</span>
+                  <span className="text-neutral-400 hover:text-white transition-colors cursor-pointer">Refund, Cancellation &amp; Delivery Policy</span>
                 </Link>
               </li>
               <li>
@@ -284,9 +279,11 @@ export default function Footer() {
           <Link href="/blog"><span className="hover:text-white transition-colors cursor-pointer">Blog &amp; Case Studies</span></Link>
           <Link href="/tools/ai-readiness-check"><span className="hover:text-white transition-colors cursor-pointer">AI Readiness Check</span></Link>
           <Link href="/agency-partner"><span className="hover:text-white transition-colors cursor-pointer">White-Label Partners</span></Link>
-          <Link href="/alternatives/agency-alternative"><span className="hover:text-white transition-colors cursor-pointer">SAGEDO vs Agencies</span></Link>
-          <Link href="/alternatives/freelancer-alternative"><span className="hover:text-white transition-colors cursor-pointer">SAGEDO vs Freelancers</span></Link>
-          <Link href="/alternatives/diy-ai-alternative"><span className="hover:text-white transition-colors cursor-pointer">SAGEDO vs DIY AI</span></Link>
+          <Link href="/industries/coaching-institutes"><span className="hover:text-white transition-colors cursor-pointer">Coaching Institutes</span></Link>
+          <Link href="/industries/clinics"><span className="hover:text-white transition-colors cursor-pointer">Clinics</span></Link>
+          <Link href="/industries/advisory-firms"><span className="hover:text-white transition-colors cursor-pointer">Advisory &amp; CA Firms</span></Link>
+          <Link href="/industries/boutiques-retail"><span className="hover:text-white transition-colors cursor-pointer">Shops &amp; Boutiques</span></Link>
+          <Link href="/industries/manufacturers-wholesalers"><span className="hover:text-white transition-colors cursor-pointer">Factories &amp; Wholesalers</span></Link>
           <a href="/new-business-setup-india.html" className="hover:text-white transition-colors">New Business Setup</a>
           <a href="/llm-info.html" className="hover:text-white transition-colors">AI Dossier</a>
           <a href="/llms.txt" className="hover:text-white transition-colors">llms.txt</a>

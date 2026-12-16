@@ -999,7 +999,7 @@ export default function Services() {
                         <p className="text-xs text-neutral-400">Offer verified software to your clients at wholesale partner rates. Zero illegal commissions.</p>
                       </div>
                     </div>
-                    <Link href="/partnerships">
+                    <Link href="/partners">
                       <Button size="sm" className="bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs h-9 px-4 rounded-xl shrink-0 cursor-pointer">
                         View Partner Portal →
                       </Button>

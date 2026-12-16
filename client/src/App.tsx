@@ -32,19 +32,13 @@ const Pay = React.lazy(() => import("@/pages/Pay"));
 const FreeDemo = React.lazy(() => import("@/pages/FreeDemo"));
 const FreeAudit = React.lazy(() => import("@/pages/FreeAudit"));
 const FreeDemoThanks = React.lazy(() => import("@/pages/FreeDemoThanks"));
-const ShareYourExperience = React.lazy(() => import("@/pages/ShareYourExperience"));
 const Feedback = React.lazy(() => import("@/pages/Feedback"));
 
 const AboutFounder = React.lazy(() => import("@/pages/AboutFounder"));
 const Blog = React.lazy(() => import("@/pages/Blog"));
 const BlogPost = React.lazy(() => import("@/pages/BlogPost"));
 const AIReadinessCheck = React.lazy(() => import("@/pages/AIReadinessCheck"));
-const AgencyAlternative = React.lazy(() => import("@/pages/AgencyAlternative"));
-const FreelancerAlternative = React.lazy(() => import("@/pages/FreelancerAlternative"));
-const DIYAlternative = React.lazy(() => import("@/pages/DIYAlternative"));
-const Refer = React.lazy(() => import("@/pages/Refer"));
 const AgencyPartner = React.lazy(() => import("@/pages/AgencyPartner"));
-const Partnerships = React.lazy(() => import("@/pages/Partnerships"));
 const BookCall = React.lazy(() => import("@/pages/BookCall"));
 const Careers = React.lazy(() => import("@/pages/Careers"));
 const Locations = React.lazy(() => import("@/pages/Locations"));
@@ -57,6 +51,7 @@ const BeRemembered = React.lazy(() => import("@/pages/BeRemembered"));
 const StopTheLeaks = React.lazy(() => import("@/pages/StopTheLeaks"));
 const Partners = React.lazy(() => import("@/pages/Partners"));
 const BuildMySite = React.lazy(() => import("@/pages/BuildMySite"));
+const VerticalPage = React.lazy(() => import("@/pages/VerticalPage"));
 const NotFound = React.lazy(() => import("@/pages/not-found"));
 
 // Non-critical chrome & heavy /app WebView bundle are lazy-loaded to keep initial JS fast
@@ -190,7 +185,7 @@ function Router() {
               <Route path="/privacy-policy" component={PrivacyPolicy} />
               <Route path="/terms-of-service" component={TermsOfService} />
               <Route path="/refund-policy" component={RefundPolicy} />
-              <Route path="/shipping-policy" component={RefundPolicy} />
+              <Route path="/shipping-policy"><Redirect to="/refund-policy" /></Route>
               <Route path="/grievance-officer" component={GrievanceOfficer} />
               <Route path="/contact" component={Contact} />
               <Route path="/verify-email" component={VerifyEmail} />
@@ -201,19 +196,20 @@ function Router() {
               <Route path="/free-demo" component={FreeDemo} />
               <Route path="/free-demo/thanks" component={FreeDemoThanks} />
               <Route path="/feedback" component={Feedback} />
-              <Route path="/share-your-experience" component={ShareYourExperience} />
+              <Route path="/share-your-experience"><Redirect to="/feedback" /></Route>
               <Route path="/free-audit" component={FreeAudit} />
               <Route path="/about-founder" component={AboutFounder} />
               <Route path="/blog" component={Blog} />
               <Route path="/blog/:slug" component={BlogPost} />
               <Route path="/tools/ai-readiness-check" component={AIReadinessCheck} />
-              <Route path="/alternatives/agency-alternative" component={AgencyAlternative} />
-              <Route path="/alternatives/freelancer-alternative" component={FreelancerAlternative} />
-              <Route path="/alternatives/diy-ai-alternative" component={DIYAlternative} />
-              <Route path="/refer" component={Refer} />
+              <Route path="/alternatives/agency-alternative"><Redirect to="/services" /></Route>
+              <Route path="/alternatives/freelancer-alternative"><Redirect to="/services" /></Route>
+              <Route path="/alternatives/diy-ai-alternative"><Redirect to="/services" /></Route>
+              <Route path="/refer"><Redirect to="/partners" /></Route>
               <Route path="/agency-partner" component={AgencyPartner} />
-              <Route path="/partnerships" component={Partnerships} />
-              <Route path="/partner"><Redirect to="/partnerships" /></Route>
+              <Route path="/partnerships"><Redirect to="/partners" /></Route>
+              <Route path="/partner"><Redirect to="/partners" /></Route>
+              <Route path="/industries/:slug" component={VerticalPage} />
               <Route path="/book-call" component={BookCall} />
               <Route path="/careers" component={Careers} />
               <Route path="/locations" component={Locations} />
