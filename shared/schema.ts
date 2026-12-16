@@ -407,6 +407,9 @@ export const funnelEvents = pgTable("funnel_events", {
   eventName: varchar("event_name", { length: 64 }).notNull(),
   page: varchar("page", { length: 120 }).default("/").notNull(),
   refId: varchar("ref_id", { length: 120 }),
+  track: varchar("track", { length: 32 }),
+  ageBand: varchar("age_band", { length: 32 }),
+  workStyle: varchar("work_style", { length: 32 }),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
@@ -415,5 +418,47 @@ export type InsertFunnelEventRecord = {
   eventName: string;
   page?: string;
   refId?: string | null;
+  track?: string | null;
+  ageBand?: string | null;
+  workStyle?: string | null;
+};
+
+// Aggregated weekly PII-scrubbed Bruno question counts (RLS enabled, service role only)
+export const brunoQuestions = pgTable("bruno_questions", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  week: varchar("week", { length: 16 }).notNull(),
+  text: text("text").notNull(),
+  count: integer("count").default(1).notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export type BrunoQuestion = typeof brunoQuestions.$inferSelect;
+
+// Anonymous consented visitor onboarding signals for Bruno tracks & weekly digest (RLS enabled, service role only)
+export const visitorSignals = pgTable("visitor_signals", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  sessionHash: varchar("session_hash", { length: 64 }).notNull(),
+  ageBand: varchar("age_band", { length: 32 }),
+  businessType: text("business_type"),
+  website: text("website"),
+  city: text("city"),
+  workStyle: varchar("work_style", { length: 32 }),
+  track: varchar("track", { length: 32 }).default("fast_visual").notNull(),
+  needsTags: jsonb("needs_tags").$type<string[]>().default(sql`'[]'::jsonb`).notNull(),
+  consentAt: timestamp("consent_at"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export type VisitorSignal = typeof visitorSignals.$inferSelect;
+export type UpsertVisitorSignalInput = {
+  sessionHash: string;
+  ageBand?: string | null;
+  businessType?: string | null;
+  website?: string | null;
+  city?: string | null;
+  workStyle?: string | null;
+  track: string;
+  needsTags?: string[];
+  consentAt?: Date | null;
 };
 

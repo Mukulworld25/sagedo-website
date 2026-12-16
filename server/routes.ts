@@ -20,6 +20,7 @@ import {
   sendOrderDeliveredEmail,
   sendOrderStatusUpdateEmail,
   sendOrderFeedbackRequestEmail,
+  sendWeeklyDigestEmail,
   sendAccountDeletionEmail,
   sendContactEmail,
   sendWelcomeEmail,
@@ -36,10 +37,10 @@ import {
   getPackageChecklist,
   toCustomerSafeOrder,
 } from "../shared/orderWorkflow.js";
-import { verifyCronSecret, runFeedbackReminderCronJob } from "./cron.js";
+import { verifyCronSecret, runFeedbackReminderCronJob, runWeeklyDigestCronJob } from "./cron.js";
 import { registerWallOfFameRoutes } from "./wall-of-fame.js";
 import { registerSiteDraftRoutes } from "./site-draft.js";
-import { registerFunnelRoutes, trackFunnelEventServer } from "./funnel.js";
+import { funnelDeps, registerFunnelRoutes, trackFunnelEventServer } from "./funnel.js";
 import { registerMobileChatRoutes } from "./mobile-chat.js";
 import { BrunoBrain } from "./bruno.js";
 import { insertContactMessageSchema } from "../shared/schema.js";
@@ -62,6 +63,8 @@ export const adminDeliveryDeps = {
   storage,
   sendOrderStatusUpdateEmail,
   sendOrderFeedbackRequestEmail,
+  sendWeeklyDigestEmail,
+  sendAdminTelegramAlertWithResult,
 };
 
 export const paymentDeps = {
@@ -885,6 +888,9 @@ export async function registerRoutes(app: Express): Promise<void> {
         eventName: 'order_started',
         page: '/orders',
         refId: canonicalPkg ? canonicalPkg.id : (targetPackageId || 'custom'),
+        track: req.body?.track || null,
+        ageBand: req.body?.ageBand || req.body?.age_band || null,
+        workStyle: req.body?.workStyle || req.body?.work_style || null,
       });
 
       // Only send order confirmation email immediately for FREE orders
@@ -966,6 +972,9 @@ export async function registerRoutes(app: Express): Promise<void> {
         eventName: 'checkout_opened',
         page: '/orders',
         refId: order.serviceId || resolvedOrderId,
+        track: req.body?.track || null,
+        ageBand: req.body?.ageBand || req.body?.age_band || null,
+        workStyle: req.body?.workStyle || req.body?.work_style || null,
       });
 
       res.json({
@@ -2618,6 +2627,33 @@ export async function registerRoutes(app: Express): Promise<void> {
   // Anonymous server-side funnel tracking routes (B9 6C)
   registerFunnelRoutes(app);
 
+  // Admin segmented funnel analytics (groups < 20 visitors redacted)
+  app.get('/api/admin/funnel', isAuthenticated, isAdmin, async (_req, res) => {
+    try {
+      const summary = await funnelDeps.storage.getFunnelAnalyticsSummary();
+      return res.json(summary);
+    } catch (error) {
+      console.error("Error fetching admin funnel analytics:", error);
+      return res.status(500).json({ message: "Failed to load funnel analytics" });
+    }
+  });
+
+  // Admin on-demand "Send test digest"
+  app.post('/api/admin/weekly-digest/test', isAuthenticated, isAdmin, async (_req, res) => {
+    try {
+      const result = await runWeeklyDigestCronJob({
+        storage: adminDeliveryDeps.storage,
+        sendDigestEmail: adminDeliveryDeps.sendWeeklyDigestEmail,
+        sendDigestTelegram: adminDeliveryDeps.sendAdminTelegramAlertWithResult,
+        isTest: true,
+      });
+      return res.json(result);
+    } catch (error) {
+      console.error("Test weekly digest failed:", error);
+      return res.status(500).json({ ok: false, message: "Failed to send test digest" });
+    }
+  });
+
   // Daily Vercel Cron: one-time 3-day feedback reminder for delivered orders without feedback
   const handleFeedbackReminderCron = async (req: any, res: any) => {
     if (!verifyCronSecret(req.headers.authorization, process.env.CRON_SECRET)) {
@@ -2636,4 +2672,31 @@ export async function registerRoutes(app: Express): Promise<void> {
   };
   app.get('/api/cron/feedback-reminders', handleFeedbackReminderCron);
   app.post('/api/cron/feedback-reminders', handleFeedbackReminderCron);
+
+  // Weekly Vercel Cron (Mondays 09:00 IST = 03:30 UTC): aggregate digest email + Telegram
+  const handleWeeklyDigestCron = async (req: any, res: any) => {
+    const cronSecret = (process.env.CRON_SECRET || "").trim();
+    if (!cronSecret) {
+      console.error("Weekly digest cron disabled: CRON_SECRET env var is unset");
+      return res.status(503).json({ ok: false, message: "CRON_SECRET is not configured" });
+    }
+    if (!verifyCronSecret(req.headers.authorization, cronSecret)) {
+      return res.status(401).json({ ok: false, message: "Unauthorized" });
+    }
+    try {
+      const isTest = req.query?.test === "1" || req.query?.test === "true" || req.body?.test === true;
+      const result = await runWeeklyDigestCronJob({
+        storage: adminDeliveryDeps.storage,
+        sendDigestEmail: adminDeliveryDeps.sendWeeklyDigestEmail,
+        sendDigestTelegram: adminDeliveryDeps.sendAdminTelegramAlertWithResult,
+        isTest,
+      });
+      return res.json(result);
+    } catch (error) {
+      console.error("Weekly digest cron failed:", error);
+      return res.status(500).json({ ok: false, message: "Weekly digest cron failed" });
+    }
+  };
+  app.get('/api/cron/weekly-digest', handleWeeklyDigestCron);
+  app.post('/api/cron/weekly-digest', handleWeeklyDigestCron);
 }

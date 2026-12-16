@@ -77,6 +77,61 @@ export default function Admin() {
     queryKey: ["/api/admin/wall-of-fame"],
     enabled: isAuthenticated && user?.isAdmin === true,
   });
+
+  const { data: funnelSummary } = useQuery<{
+    minGroupVisitors: number;
+    totals: {
+      brunoOpened: number;
+      draftStarted: number;
+      draftLeadSubmitted: number;
+      orderStarted: number;
+      checkoutOpened: number;
+    };
+    byTrack: Array<{
+      key: string;
+      label: string;
+      hidden: boolean;
+      visitors: number | null;
+      conversions: number | null;
+      conversionRatePct: number | null;
+    }>;
+    byAgeBand: Array<{
+      key: string;
+      label: string;
+      hidden: boolean;
+      visitors: number | null;
+      conversions: number | null;
+      conversionRatePct: number | null;
+    }>;
+  }>({
+    queryKey: ["/api/admin/funnel"],
+    enabled: isAuthenticated && user?.isAdmin === true,
+  });
+
+  const [digestStatusMessage, setDigestStatusMessage] = useState<string | null>(null);
+  const [digestSending, setDigestSending] = useState(false);
+
+  const handleSendTestDigest = async () => {
+    setDigestSending(true);
+    setDigestStatusMessage(null);
+    try {
+      const resp = await fetch("/api/admin/weekly-digest/test", {
+        method: "POST",
+        credentials: "include",
+      });
+      const data = await resp.json().catch(() => ({}));
+      if (!resp.ok) {
+        throw new Error(data?.message || "Failed to send test digest");
+      }
+      setDigestStatusMessage(
+        `Test digest completed (email: ${data?.emailSent ? "sent" : "skipped/failed"}, telegram: ${data?.telegramSent ? "sent" : "skipped"})`
+      );
+    } catch (err: any) {
+      setDigestStatusMessage(err?.message || "Failed to send test digest");
+    } finally {
+      setDigestSending(false);
+    }
+  };
   const wallEntries = wallData?.entries || [];
   const pendingWallCount = wallEntries.filter((w) => w.status === "pending" && !w.approved).length;
 
@@ -363,6 +418,7 @@ export default function Admin() {
             <TabsTrigger value="marketing">Marketing Ops</TabsTrigger>
             <TabsTrigger value="feedback">Feedback</TabsTrigger>
             <TabsTrigger value="portfolio">Portfolio</TabsTrigger>
+            <TabsTrigger value="funnel" data-testid="admin-tab-funnel">Funnel &amp; Digest</TabsTrigger>
           </TabsList>
 
           <TabsContent value="orders" className="space-y-4">
@@ -782,6 +838,121 @@ export default function Admin() {
                 <Button onClick={() => postPortfolioMutation.mutate()} disabled={postPortfolioMutation.isPending}>
                   {postPortfolioMutation.isPending ? "Posting..." : "Add to Showcase"}
                 </Button>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          <TabsContent value="funnel" className="space-y-4">
+            <Card>
+              <CardContent className="p-5 space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <h3 className="text-lg font-bold">Weekly Digest</h3>
+                    <p className="text-xs text-muted-foreground">
+                      Automated every Monday 09:00 IST. Test delivery to ADMIN_EMAIL and Telegram now.
+                    </p>
+                  </div>
+                  <Button
+                    type="button"
+                    data-testid="admin-send-test-digest-btn"
+                    onClick={handleSendTestDigest}
+                    disabled={digestSending}
+                  >
+                    {digestSending ? "Sending..." : "Send test digest"}
+                  </Button>
+                </div>
+                {digestStatusMessage && (
+                  <p
+                    data-testid="admin-digest-status"
+                    className="text-xs rounded-md border px-3 py-2 bg-muted/50"
+                  >
+                    {digestStatusMessage}
+                  </p>
+                )}
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardContent className="p-5 space-y-4">
+                <div>
+                  <h3 className="text-lg font-bold">Funnel Conversion by Track &amp; Age Group</h3>
+                  <p className="text-xs text-muted-foreground">
+                    Groups with fewer than {funnelSummary?.minGroupVisitors ?? 20} visitors are hidden for privacy.
+                  </p>
+                </div>
+
+                {funnelSummary && (
+                  <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 text-center">
+                    <div className="p-3 rounded-lg border bg-background">
+                      <div className="text-xs text-muted-foreground">Bruno Opened</div>
+                      <div className="text-xl font-bold">{funnelSummary.totals.brunoOpened}</div>
+                    </div>
+                    <div className="p-3 rounded-lg border bg-background">
+                      <div className="text-xs text-muted-foreground">Draft Started</div>
+                      <div className="text-xl font-bold">{funnelSummary.totals.draftStarted}</div>
+                    </div>
+                    <div className="p-3 rounded-lg border bg-background">
+                      <div className="text-xs text-muted-foreground">Draft Leads</div>
+                      <div className="text-xl font-bold">{funnelSummary.totals.draftLeadSubmitted}</div>
+                    </div>
+                    <div className="p-3 rounded-lg border bg-background">
+                      <div className="text-xs text-muted-foreground">Orders Started</div>
+                      <div className="text-xl font-bold">{funnelSummary.totals.orderStarted}</div>
+                    </div>
+                    <div className="p-3 rounded-lg border bg-background">
+                      <div className="text-xs text-muted-foreground">Checkout Opened</div>
+                      <div className="text-xl font-bold">{funnelSummary.totals.checkoutOpened}</div>
+                    </div>
+                  </div>
+                )}
+
+                <div className="grid md:grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <h4 className="text-sm font-semibold">By Visitor Track</h4>
+                    <div className="space-y-2" data-testid="admin-funnel-by-track">
+                      {(funnelSummary?.byTrack || []).map((row) => (
+                        <div
+                          key={row.key}
+                          className="flex items-center justify-between gap-2 rounded-lg border p-3 text-sm"
+                        >
+                          <span className="font-medium">{row.label}</span>
+                          {row.hidden ? (
+                            <span className="text-xs text-muted-foreground">
+                              Hidden (&lt; {funnelSummary?.minGroupVisitors ?? 20} visitors)
+                            </span>
+                          ) : (
+                            <span className="text-xs font-mono">
+                              {row.conversions}/{row.visitors} ({row.conversionRatePct}%)
+                            </span>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="space-y-2">
+                    <h4 className="text-sm font-semibold">By Age Group</h4>
+                    <div className="space-y-2" data-testid="admin-funnel-by-age">
+                      {(funnelSummary?.byAgeBand || []).map((row) => (
+                        <div
+                          key={row.key}
+                          className="flex items-center justify-between gap-2 rounded-lg border p-3 text-sm"
+                        >
+                          <span className="font-medium">{row.label}</span>
+                          {row.hidden ? (
+                            <span className="text-xs text-muted-foreground">
+                              Hidden (&lt; {funnelSummary?.minGroupVisitors ?? 20} visitors)
+                            </span>
+                          ) : (
+                            <span className="text-xs font-mono">
+                              {row.conversions}/{row.visitors} ({row.conversionRatePct}%)
+                            </span>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
               </CardContent>
             </Card>
           </TabsContent>

@@ -5,6 +5,7 @@ import {
   PINNED_PER_MODEL_TIMEOUT_MS,
   PINNED_TOTAL_BUDGET_MS,
   resolveBrunoTone,
+  resolveBrunoTrack,
   sanitizeBrunoProfile,
 } from "./bruno.js";
 import { CONTACT } from "../shared/contact.js";
@@ -45,7 +46,7 @@ export function buildMobileSystemInstruction(
 ): string {
   const prefs = userPrefs && typeof userPrefs === "object" ? (userPrefs as Record<string, unknown>) : {};
   const profile = sanitizeBrunoProfile(prefs);
-  const resolvedTone = resolveBrunoTone(profile);
+  const track = resolveBrunoTrack({ workStyle: profile.workStyle, ageBand: profile.ageBand });
   const nameRaw = sanitizeHeaderString(prefs.name, 60) || sanitizeHeaderString(sessionUserName, 60);
   const personaKey = typeof prefs.persona === "string" ? prefs.persona.trim() : "business";
   const personaDesc = PERSONA_MAP[personaKey] || PERSONA_MAP.business;
@@ -63,21 +64,20 @@ export function buildMobileSystemInstruction(
   const personaPart = ` Persona: ${personaDesc}.`;
   const tonePart = toneRaw ? ` Tone: ${toneRaw}.` : "";
   const ageTonePart =
-    resolvedTone === "55_plus"
-      ? ` Tone preference (55+): Use simpler everyday words, zero unexplained jargon, and mention Call or WhatsApp (${CONTACT.phone}) first.`
-      : resolvedTone === "under_40"
-        ? ` Tone preference (Under 40): Be fast, direct, tool-first, and highlight quick starter links.`
-        : "";
+    track === "trust_talk"
+      ? ` Track (Trust and talk): Introduce our human team early, use simpler everyday words, zero unexplained jargon, share calm anonymised examples, and offer a WhatsApp call at ${CONTACT.phone}.`
+      : ` Track (Fast and visual): Reply in at most 2 crisp sentences with direct links to /build-my-site and starter packages, plus Talk to a human.`;
   const stylePart =
     profile.style === "quick"
-      ? " Answer length: keep it crisp in 2 to 3 short sentences."
-      : profile.style === "detailed"
-        ? " Answer length: give clear step-by-step details."
+      ? " Answer length: keep it crisp in at most 2 short sentences."
+      : profile.style === "detailed" && track === "trust_talk"
+        ? " Answer length: give clear calm step-by-step details."
         : "";
   const ctxParts = [
     profile.businessType ? `Business: ${profile.businessType}` : "",
     profile.city ? `City: ${profile.city}` : "",
     profile.website ? `Website: ${profile.website}` : "",
+    profile.workStyle ? `Work style: ${profile.workStyle}` : "",
   ].filter(Boolean);
   const ctxPart = ctxParts.length > 0 ? ` Visitor context: ${ctxParts.join(", ")}.` : "";
   const locPart = hasCoords
@@ -87,7 +87,7 @@ export function buildMobileSystemInstruction(
   return (
     `You are Sage, the core intelligence of SAGEDO. You are not a bot; you are an AI Operating System.` +
     `${namePart}${personaPart}${tonePart}${ageTonePart}${stylePart}${ctxPart}${locPart} ` +
-    `Use simple English (no em dashes). Never block answering if profile questions are skipped, and always end with "What else do you need?".`
+    `Use simple English (no em dashes). Never block answering if profile questions are skipped, keep Talk to a human open (${CONTACT.phone}), and always end with "Anything else you need?".`
   );
 }
 
