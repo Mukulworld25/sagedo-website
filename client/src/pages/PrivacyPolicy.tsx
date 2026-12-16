@@ -15,7 +15,7 @@ export default function PrivacyPolicy() {
                 <Card className="glass p-8 space-y-6">
                     <section>
                         <p className="text-sm text-muted-foreground mb-4">
-                            Last Updated: November 14, 2026
+                            Last Updated: December 16, 2026
                         </p>
                         <p className="text-muted-foreground">
                             SAGEDO ("we," "our," or "us") is committed to protecting your privacy. This Privacy Policy explains how we collect, use, disclose, and safeguard your information when you use our website and services, in compliance with the Digital Personal Data Protection Act, 2023 (DPDP Act) and other applicable Indian laws.
@@ -86,28 +86,29 @@ export default function PrivacyPolicy() {
                                 <li><strong>Grievance:</strong> File a complaint with the Data Protection Board of India</li>
                             </ul>
                             <p className="mt-3">
-                                To exercise these rights, contact us at: <strong>mukul@sagedo.in</strong>
+                                To exercise these rights, contact us at: <strong>hello@sagedo.in</strong>
                             </p>
                         </div>
                     </section>
 
                     <section>
-                        <h2 className="text-2xl font-bold text-foreground mb-3">6. Cookies &amp; First-Party Telemetry</h2>
+                        <h2 className="text-2xl font-bold text-foreground mb-3">6. Cookies, Heatmaps, Bruno Chat &amp; Visitor Signals</h2>
                         <div className="space-y-3 text-muted-foreground">
                             <p>
-                                <strong>Essential Cookies:</strong> We use essential cookies for authentication and session management. These are necessary for our services to function.
+                                <strong>Essential Cookies:</strong> We use essential cookies for authentication and session management. These are necessary for our website to function.
                             </p>
                             <p>
-                                <strong>Page-Visit Tracking:</strong> If you accept cookies, we log the visited page path and timestamp to understand aggregate traffic. We do not store your IP address or browser user agent, and no visit tracking request is made if cookies are rejected.
+                                <strong>Microsoft Clarity Heatmaps (Strictly After Consent):</strong> Only after you click Accept in the cookie banner and once the page finishes loading, Microsoft Clarity records anonymous clicks, taps, and scrolls to show where pages feel confusing or easy to use. Every form input and the Bruno chat box are masked before recording so typed personal details are never captured. Before Accept is clicked (including incognito sessions), Clarity never loads.
                             </p>
                             <p>
-                                <strong>First-Party High-Intent Telemetry:</strong> Designed to align with the Digital Personal Data Protection Act, 2023 (DPDP Act), we deploy minimal, privacy-first telemetry on select conversion pages (such as our visibility pillar) strictly after you grant consent via our cookie consent banner.
+                                <strong>Bruno Chat Questions (No Contact Details):</strong> Common questions visitors ask Bruno are automatically scrubbed of phone numbers, email addresses, and self-introduced names and tallied weekly to help us improve our plain-English answers.
                             </p>
-                            <ul className="list-disc pl-6 space-y-1">
-                                <li><strong>Permitted Signals:</strong> We record strictly 4 user action signals (<code className="text-xs bg-muted px-1.5 py-0.5 rounded">persona_selected</code>, <code className="text-xs bg-muted px-1.5 py-0.5 rounded">chooser_completed</code>, <code className="text-xs bg-muted px-1.5 py-0.5 rounded">add_to_scope</code>, <code className="text-xs bg-muted px-1.5 py-0.5 rounded">whatsapp_click</code>) and campaign referral tags (<code className="text-xs bg-muted px-1.5 py-0.5 rounded">utm_source</code>, <code className="text-xs bg-muted px-1.5 py-0.5 rounded">utm_medium</code>, <code className="text-xs bg-muted px-1.5 py-0.5 rounded">utm_campaign</code>). Your chosen business need, budget range, and urgency are recorded with the event, without name, phone number, or free-text inputs.</li>
-                                <li><strong>Zero Persistent PII or Behavioral Surveillance:</strong> SAGEDO does not store IP addresses in its event data; the hosting provider may keep standard server logs. We do NOT collect or record scroll depth, session recordings, or free-text inputs.</li>
-                                <li><strong>Consent Gating &amp; Revocation:</strong> Telemetry is entirely gated by your cookie consent status (<code className="text-xs bg-muted px-1.5 py-0.5 rounded">cookie-consent: accepted</code>). If consent is declined or withheld, zero telemetry beacons are dispatched. You may withdraw consent at any time by contacting us at mukul@sagedo.in or by resetting your browser preferences.</li>
-                            </ul>
+                            <p>
+                                <strong>Visitor Signals &amp; What They Are Used For:</strong> When you optionally share your age group, business type, website address, city, or preferred way to work with us inside Bruno (any question can be skipped anytime), we store an anonymous session signal without phone numbers or emails. These signals are used only to show examples relevant to your stage, tailor Bruno between fast visual summaries and calm talk-first guidance, and report aggregate conversion trends (with cohorts under 20 visitors hidden). Your phone number, email, or needs tags are saved for follow-up strictly after you give explicit consent, and are used only via the follow-up channel you chose.
+                            </p>
+                            <p>
+                                <strong>Consent Gating &amp; Revocation:</strong> Analytics, Clarity heatmaps, and Google Ads stay blocked unless cookie consent is granted (<code className="text-xs bg-muted px-1.5 py-0.5 rounded">cookie-consent: accepted</code>). You may withdraw consent anytime by rejecting cookies or contacting us at hello@sagedo.in.
+                            </p>
                         </div>
                     </section>
 

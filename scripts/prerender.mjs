@@ -405,8 +405,8 @@ const routes = [
   {
     path: '/privacy-policy',
     title: "Privacy Policy | SAGEDO",
-    description: "Read the SAGEDO Privacy Policy covering data collection, Razorpay billing security, and DPDP Act compliance.",
-    content: `<h1>Privacy Policy — SAGEDO</h1><p>This privacy policy explains how SAGEDO collects, uses, and protects your personal information when you use our services.</p>`,
+    description: "Read the SAGEDO Privacy Policy covering consent-first Microsoft Clarity heatmaps, anonymized Bruno questions, visitor signals, and DPDP Act compliance.",
+    content: `<h1>Privacy Policy - SAGEDO</h1><p>Only after you click Accept in our cookie banner does Microsoft Clarity record anonymous clicks and scrolls with all form inputs and the Bruno chat box masked. Common Bruno questions are scrubbed of phone numbers, emails, and names to improve answers. Optional visitor signals tailor examples and tracks, and contact details are saved only with explicit consent.</p>`,
   },
   {
     path: '/terms-of-service',

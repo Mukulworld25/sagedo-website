@@ -712,8 +712,12 @@ export function registerSiteDraftRoutes(
           }
         }
 
+        const sigTrack = typeof req.body?.track === "string" ? req.body.track : null;
+        const sigAgeBand = typeof req.body?.ageBand === "string" ? req.body.ageBand : typeof req.body?.age_band === "string" ? req.body.age_band : null;
+        const sigWorkStyle = typeof req.body?.workStyle === "string" ? req.body.workStyle : typeof req.body?.work_style === "string" ? req.body.work_style : null;
+
         trackFunnelEventServer(
-          { eventName: "draft_started", page: "/build-my-site" },
+          { eventName: "draft_started", page: "/build-my-site", track: sigTrack, ageBand: sigAgeBand, workStyle: sigWorkStyle },
           siteDraftDeps.storage
         );
 
@@ -731,7 +735,7 @@ export function registerSiteDraftRoutes(
         });
 
         trackFunnelEventServer(
-          { eventName: "draft_completed", page: "/build-my-site", refId: id },
+          { eventName: "draft_completed", page: "/build-my-site", refId: id, track: sigTrack, ageBand: sigAgeBand, workStyle: sigWorkStyle },
           siteDraftDeps.storage
         );
 
@@ -818,7 +822,14 @@ export function registerSiteDraftRoutes(
       }
 
       trackFunnelEventServer(
-        { eventName: "draft_lead_submitted", page: "/build-my-site", refId: id },
+        {
+          eventName: "draft_lead_submitted",
+          page: "/build-my-site",
+          refId: id,
+          track: typeof req.body?.track === "string" ? req.body.track : null,
+          ageBand: typeof req.body?.ageBand === "string" ? req.body.ageBand : null,
+          workStyle: typeof req.body?.workStyle === "string" ? req.body.workStyle : null,
+        },
         siteDraftDeps.storage
       );
 

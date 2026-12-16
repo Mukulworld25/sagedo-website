@@ -34,9 +34,33 @@ import {
   siteDrafts,
   type InsertFunnelEventRecord,
   funnelEvents,
+  brunoQuestions,
+  visitorSignals,
+  type VisitorSignal,
+  type UpsertVisitorSignalInput,
 } from "../shared/schema.js";
+import {
+  computeWoWComparison,
+  applyFunnelPrivacyThreshold,
+  getIstWeekKey,
+  summarizeSegmentedFunnelFromData,
+  type DigestMetricComparison,
+  type WeeklyDigestMetrics,
+  type SegmentedFunnelCohort,
+  type FunnelAnalyticsSummary,
+} from "../shared/funnel.js";
+export {
+  computeWoWComparison,
+  applyFunnelPrivacyThreshold,
+  getIstWeekKey,
+  summarizeSegmentedFunnelFromData,
+  type DigestMetricComparison,
+  type WeeklyDigestMetrics,
+  type SegmentedFunnelCohort,
+  type FunnelAnalyticsSummary,
+};
 import type { SiteDraftSpec } from "../shared/site-draft.js";
-import { db, isDatabaseConfigured } from "./db.js";
+import { db, isDatabaseConfigured, pool } from "./db.js";
 import { eq, desc, sql, gte, and, gt, lt, lte, isNotNull, isNull, inArray } from "drizzle-orm";
 
 export interface OrderSummaryItem {
@@ -136,8 +160,15 @@ export interface IStorage {
   ): Promise<SiteDraft | undefined>;
   purgeExpiredSiteDrafts(): Promise<number>;
 
-  // Funnel tracking (anonymous counters only)
+  // Funnel tracking (anonymous counters + segmented cohorts)
   recordFunnelEvent(entry: InsertFunnelEventRecord): Promise<void>;
+  getFunnelAnalyticsSummary(): Promise<FunnelAnalyticsSummary>;
+
+  // Bruno weekly questions + consented visitor signals (Run 15)
+  recordBrunoQuestion(week: string, text: string): Promise<void>;
+  upsertVisitorSignal(input: UpsertVisitorSignalInput): Promise<VisitorSignal>;
+  getVisitorSignalBySessionHash(sessionHash: string): Promise<VisitorSignal | undefined>;
+  getWeeklyDigestMetrics(now?: Date): Promise<WeeklyDigestMetrics>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -906,7 +937,314 @@ export class DatabaseStorage implements IStorage {
       eventName: entry.eventName,
       page: entry.page || "/",
       refId: entry.refId ?? null,
+      track: entry.track ?? null,
+      ageBand: entry.ageBand ?? null,
+      workStyle: entry.workStyle ?? null,
     });
+  }
+
+  async getFunnelAnalyticsSummary(): Promise<FunnelAnalyticsSummary> {
+    if (!db) {
+      return summarizeSegmentedFunnelFromData([], []);
+    }
+    const [eventsRows, signalRows] = await Promise.all([
+      db
+        .select({
+          eventName: funnelEvents.eventName,
+          track: funnelEvents.track,
+          ageBand: funnelEvents.ageBand,
+        })
+        .from(funnelEvents),
+      db
+        .select({
+          track: visitorSignals.track,
+          ageBand: visitorSignals.ageBand,
+        })
+        .from(visitorSignals),
+    ]);
+    return summarizeSegmentedFunnelFromData(eventsRows, signalRows);
+  }
+
+  async recordBrunoQuestion(week: string, text: string): Promise<void> {
+    if (!db) return;
+    await db
+      .insert(brunoQuestions)
+      .values({ week, text, count: 1 })
+      .onConflictDoUpdate({
+        target: [brunoQuestions.week, brunoQuestions.text],
+        set: { count: sql`${brunoQuestions.count} + 1` },
+      });
+  }
+
+  async upsertVisitorSignal(input: UpsertVisitorSignalInput): Promise<VisitorSignal> {
+    if (!db) throw new Error("Database not configured");
+    const [existing] = await db
+      .select()
+      .from(visitorSignals)
+      .where(eq(visitorSignals.sessionHash, input.sessionHash));
+
+    if (existing) {
+      const [updated] = await db
+        .update(visitorSignals)
+        .set({
+          ageBand: input.ageBand !== undefined ? input.ageBand : existing.ageBand,
+          businessType: input.businessType !== undefined ? input.businessType : existing.businessType,
+          website: input.website !== undefined ? input.website : existing.website,
+          city: input.city !== undefined ? input.city : existing.city,
+          workStyle: input.workStyle !== undefined ? input.workStyle : existing.workStyle,
+          track: input.track || existing.track,
+          needsTags:
+            input.consentAt && Array.isArray(input.needsTags)
+              ? Array.from(new Set([...(existing.needsTags || []), ...input.needsTags])).slice(0, 12)
+              : existing.needsTags,
+          consentAt: existing.consentAt || input.consentAt || null,
+        })
+        .where(eq(visitorSignals.id, existing.id))
+        .returning();
+      return updated;
+    }
+
+    const [created] = await db
+      .insert(visitorSignals)
+      .values({
+        sessionHash: input.sessionHash,
+        ageBand: input.ageBand ?? null,
+        businessType: input.businessType ?? null,
+        website: input.website ?? null,
+        city: input.city ?? null,
+        workStyle: input.workStyle ?? null,
+        track: input.track || "fast_visual",
+        needsTags: input.consentAt && Array.isArray(input.needsTags) ? input.needsTags.slice(0, 12) : [],
+        consentAt: input.consentAt ?? null,
+      })
+      .returning();
+    return created;
+  }
+
+  async getVisitorSignalBySessionHash(sessionHash: string): Promise<VisitorSignal | undefined> {
+    if (!db) return undefined;
+    const [row] = await db
+      .select()
+      .from(visitorSignals)
+      .where(eq(visitorSignals.sessionHash, sessionHash));
+    return row;
+  }
+
+  async getWeeklyDigestMetrics(now: Date = new Date()): Promise<WeeklyDigestMetrics> {
+    const end = now;
+    const startCurrent = new Date(end.getTime() - 7 * 24 * 60 * 60 * 1000);
+    const startPrev = new Date(end.getTime() - 14 * 24 * 60 * 60 * 1000);
+    const weekKey = getIstWeekKey(new Date(end.getTime() - 24 * 60 * 60 * 1000));
+
+    if (!pool) {
+      return {
+        weekKey,
+        periodStartIso: startCurrent.toISOString(),
+        periodEndIso: end.toISOString(),
+        consentedVisitors: computeWoWComparison(0, 0),
+        topPages: [],
+        brunoChats: { ...computeWoWComparison(0, 0), questionAsks: 0 },
+        leads: { ...computeWoWComparison(0, 0), bySource: [], byTrack: [] },
+        buildMySiteStarts: { ...computeWoWComparison(0, 0), completed: 0 },
+        orders: { ...computeWoWComparison(0, 0), paidCount: 0, revenueInr: 0 },
+        topBrunoQuestions: [],
+      };
+    }
+
+    const safeCount = async (queryText: string, params: unknown[]): Promise<number> => {
+      try {
+        const res = await pool.query(queryText, params);
+        return Number(res.rows?.[0]?.c || 0);
+      } catch {
+        return 0;
+      }
+    };
+
+    const [visCurr, visPrev] = await Promise.all([
+      safeCount(`SELECT count(*)::int AS c FROM site_visits WHERE visited_at >= $1 AND visited_at <= $2`, [
+        startCurrent,
+        end,
+      ]),
+      safeCount(`SELECT count(*)::int AS c FROM site_visits WHERE visited_at >= $1 AND visited_at < $2`, [
+        startPrev,
+        startCurrent,
+      ]),
+    ]);
+
+    const topPagesRes = await pool
+      .query(
+        `SELECT coalesce(path, '/') AS path, count(*)::int AS c
+         FROM site_visits
+         WHERE visited_at >= $1 AND visited_at <= $2
+         GROUP BY 1
+         ORDER BY c DESC
+         LIMIT 10`,
+        [startCurrent, end]
+      )
+      .catch(() => ({ rows: [] }));
+
+    const [brunoCurr, brunoPrev, brunoQuestionsCurrRes] = await Promise.all([
+      safeCount(
+        `SELECT count(*)::int AS c FROM funnel_events WHERE event_name = 'bruno_opened' AND created_at >= $1 AND created_at <= $2`,
+        [startCurrent, end]
+      ),
+      safeCount(
+        `SELECT count(*)::int AS c FROM funnel_events WHERE event_name = 'bruno_opened' AND created_at >= $1 AND created_at < $2`,
+        [startPrev, startCurrent]
+      ),
+      pool
+        .query(
+          `SELECT text, count::int AS count
+           FROM bruno_questions
+           WHERE week = $1
+           ORDER BY count DESC, created_at DESC
+           LIMIT 10`,
+          [weekKey]
+        )
+        .catch(() => ({ rows: [] })),
+    ]);
+
+    const questionAsks = await safeCount(
+      `SELECT coalesce(sum(count), 0)::int AS c FROM bruno_questions WHERE week = $1`,
+      [weekKey]
+    );
+
+    const [draftStartCurr, draftStartPrev, draftCompletedCurr] = await Promise.all([
+      safeCount(
+        `SELECT count(*)::int AS c FROM funnel_events WHERE event_name = 'draft_started' AND created_at >= $1 AND created_at <= $2`,
+        [startCurrent, end]
+      ),
+      safeCount(
+        `SELECT count(*)::int AS c FROM funnel_events WHERE event_name = 'draft_started' AND created_at >= $1 AND created_at < $2`,
+        [startPrev, startCurrent]
+      ),
+      safeCount(
+        `SELECT count(*)::int AS c FROM funnel_events WHERE event_name = 'draft_completed' AND created_at >= $1 AND created_at <= $2`,
+        [startCurrent, end]
+      ),
+    ]);
+
+    const [ordersCurrRow, ordersPrevCount] = await Promise.all([
+      pool
+        .query(
+          `SELECT count(*)::int AS c,
+                  count(*) FILTER (WHERE payment_status = 'paid')::int AS paid_c,
+                  coalesce(sum(CASE WHEN payment_status = 'paid' THEN amount_paid ELSE 0 END), 0)::int AS rev
+           FROM orders
+           WHERE created_at >= $1 AND created_at <= $2`,
+          [startCurrent, end]
+        )
+        .then((r: { rows?: any[] }) => r.rows?.[0] || { c: 0, paid_c: 0, rev: 0 })
+        .catch(() => ({ c: 0, paid_c: 0, rev: 0 })),
+      safeCount(`SELECT count(*)::int AS c FROM orders WHERE created_at >= $1 AND created_at < $2`, [
+        startPrev,
+        startCurrent,
+      ]),
+    ]);
+
+    // Leads by source (demo_requests, book_call_requests, site_drafts, contact_messages)
+    const demoSourcesRes = await pool
+      .query(
+        `SELECT coalesce(nullif(trim(utm_source), ''), 'free_demo') AS source, count(*)::int AS c
+         FROM demo_requests
+         WHERE created_at >= $1 AND created_at <= $2
+         GROUP BY 1
+         ORDER BY c DESC`,
+        [startCurrent, end]
+      )
+      .catch(() => ({ rows: [] }));
+
+    const [bookCurr, bookPrev, contactCurr, contactPrev, draftLeadCurr, draftLeadPrev, demoPrevTotal] =
+      await Promise.all([
+        safeCount(
+          `SELECT count(*)::int AS c FROM book_call_requests WHERE created_at >= $1 AND created_at <= $2`,
+          [startCurrent, end]
+        ),
+        safeCount(
+          `SELECT count(*)::int AS c FROM book_call_requests WHERE created_at >= $1 AND created_at < $2`,
+          [startPrev, startCurrent]
+        ),
+        safeCount(
+          `SELECT count(*)::int AS c FROM contact_messages WHERE created_at >= $1 AND created_at <= $2`,
+          [startCurrent, end]
+        ),
+        safeCount(
+          `SELECT count(*)::int AS c FROM contact_messages WHERE created_at >= $1 AND created_at < $2`,
+          [startPrev, startCurrent]
+        ),
+        safeCount(
+          `SELECT count(*)::int AS c FROM site_drafts WHERE consent = true AND created_at >= $1 AND created_at <= $2`,
+          [startCurrent, end]
+        ),
+        safeCount(
+          `SELECT count(*)::int AS c FROM site_drafts WHERE consent = true AND created_at >= $1 AND created_at < $2`,
+          [startPrev, startCurrent]
+        ),
+        safeCount(
+          `SELECT count(*)::int AS c FROM demo_requests WHERE created_at >= $1 AND created_at < $2`,
+          [startPrev, startCurrent]
+        ),
+      ]);
+
+    const bySourceMap = new Map<string, number>();
+    let demoCurrTotal = 0;
+    for (const row of demoSourcesRes.rows as Array<{ source: string; c: number }>) {
+      const c = Number(row.c || 0);
+      demoCurrTotal += c;
+      bySourceMap.set(row.source, (bySourceMap.get(row.source) || 0) + c);
+    }
+    if (bookCurr > 0) bySourceMap.set("book_call", bookCurr);
+    if (draftLeadCurr > 0) bySourceMap.set("build_my_site", draftLeadCurr);
+    if (contactCurr > 0) bySourceMap.set("contact_or_partners", contactCurr);
+
+    const leadsCurr = demoCurrTotal + bookCurr + draftLeadCurr + contactCurr;
+    const leadsPrev = demoPrevTotal + bookPrev + draftLeadPrev + contactPrev;
+
+    const trackCountsRes = await pool
+      .query(
+        `SELECT coalesce(track, 'unknown') AS track, count(*)::int AS c
+         FROM visitor_signals
+         WHERE created_at >= $1 AND created_at <= $2
+         GROUP BY 1
+         ORDER BY c DESC`,
+        [startCurrent, end]
+      )
+      .catch(() => ({ rows: [] }));
+
+    return {
+      weekKey,
+      periodStartIso: startCurrent.toISOString(),
+      periodEndIso: end.toISOString(),
+      consentedVisitors: computeWoWComparison(visCurr, visPrev),
+      topPages: (topPagesRes.rows as Array<{ path: string; c: number }>).map((r) => ({
+        path: String(r.path || "/"),
+        count: Number(r.c || 0),
+      })),
+      brunoChats: { ...computeWoWComparison(brunoCurr, brunoPrev), questionAsks },
+      leads: {
+        ...computeWoWComparison(leadsCurr, leadsPrev),
+        bySource: Array.from(bySourceMap.entries()).map(([source, count]) => ({ source, count })),
+        byTrack: (trackCountsRes.rows as Array<{ track: string; c: number }>).map((r) => ({
+          track: String(r.track || "unknown"),
+          count: Number(r.c || 0),
+        })),
+      },
+      buildMySiteStarts: {
+        ...computeWoWComparison(draftStartCurr, draftStartPrev),
+        completed: draftCompletedCurr,
+      },
+      orders: {
+        ...computeWoWComparison(Number(ordersCurrRow.c || 0), ordersPrevCount),
+        paidCount: Number(ordersCurrRow.paid_c || 0),
+        revenueInr: Number(ordersCurrRow.rev || 0),
+      },
+      topBrunoQuestions: (brunoQuestionsCurrRes.rows as Array<{ text: string; count: number }>).map(
+        (r) => ({
+          text: String(r.text || ""),
+          count: Number(r.count || 0),
+        })
+      ),
+    };
   }
 }
 

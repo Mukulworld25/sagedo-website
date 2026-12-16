@@ -51,7 +51,7 @@ export default function CookieConsent() {
           <Cookie className="w-4 h-4 sm:w-5 sm:h-5 text-primary shrink-0 mt-0.5 sm:mt-0" />
           <p className="text-xs sm:text-sm text-neutral-300 leading-snug">
             <span className="font-semibold text-white">Your cookie choice:</span>{' '}
-            Essential cookies keep the site working. Analytics and Google Ads cookies are used only after you click Accept.{' '}
+            Essential cookies keep the site working. After you click Accept, Microsoft Clarity records anonymous clicks and scrolls (with all form inputs and the Bruno chat masked) and Google Analytics/Ads measure visits. Common Bruno questions are saved without contact details to improve answers.{' '}
             <Link href="/privacy-policy">
               <span className="text-primary hover:underline cursor-pointer font-medium">Privacy Policy</span>
             </Link>

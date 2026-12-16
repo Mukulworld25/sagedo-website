@@ -20,6 +20,7 @@ import { SeoHead } from "@/components/SeoHead";
 import { Button } from "@/components/ui/button";
 import { WhatsAppIcon } from "@/components/icons/PlatformIcons";
 import { CONTACT } from "@shared/contact";
+import { getStoredVisitorContext } from "@/lib/visitorSignals";
 import {
   SITE_PALETTES,
   SITE_PALETTE_THEMES,
@@ -558,6 +559,7 @@ export default function BuildMySite() {
 
     setGenerating(true);
     setGenStepIdx(0);
+    const visitorCtx = getStoredVisitorContext();
     try {
       const res = await fetch("/api/site-draft", {
         method: "POST",
@@ -566,6 +568,9 @@ export default function BuildMySite() {
           description: trimmed,
           city: city.trim(),
           website: honeypot,
+          track: visitorCtx.track,
+          ageBand: visitorCtx.ageBand,
+          workStyle: visitorCtx.workStyle,
         }),
       });
       const data = await res.json().catch(() => ({}));
@@ -634,6 +639,7 @@ export default function BuildMySite() {
     }
 
     setLeadSubmitting(true);
+    const visitorCtx = getStoredVisitorContext();
     try {
       const res = await fetch(`/api/site-draft/${encodeURIComponent(draftId)}/lead`, {
         method: "POST",
@@ -645,6 +651,9 @@ export default function BuildMySite() {
           consent: true,
           website: honeypot,
           spec,
+          track: visitorCtx.track,
+          ageBand: visitorCtx.ageBand,
+          workStyle: visitorCtx.workStyle,
         }),
       });
       const data = await res.json().catch(() => ({}));

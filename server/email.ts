@@ -871,6 +871,38 @@ export async function sendOrderFeedbackRequestEmail(
   }
 }
 
+export async function sendWeeklyDigestEmail(params: {
+  subject: string;
+  html: string;
+}): Promise<AlertChannelResult> {
+  const apiKey = (process.env.RESEND_API_KEY || '').trim();
+  const adminTarget = (process.env.ADMIN_EMAIL || ADMIN_EMAIL).trim();
+  if (!EMAIL_RE.test(adminTarget)) {
+    return { ok: false, status: null, error: 'Missing or invalid ADMIN_EMAIL' };
+  }
+  if (!apiKey && process.env.NODE_ENV === 'production') {
+    return { ok: false, status: null, error: 'Missing RESEND_API_KEY' };
+  }
+
+  try {
+    const { error } = await resend.emails.send({
+      from: 'SAGEDO <noreply@sagedo.in>',
+      to: [adminTarget],
+      replyTo: getSupportReplyTo(),
+      subject: params.subject.replace(/\u2014/g, '-'),
+      html: params.html.replace(/\u2014/g, '-'),
+    });
+    if (error) {
+      const info = logResendFailure('Weekly digest email error', error);
+      return { ok: false, status: info.status, error: info.message };
+    }
+    return { ok: true, status: 200, error: null };
+  } catch (err) {
+    const info = logResendFailure('Weekly digest email exception', err);
+    return { ok: false, status: info.status, error: info.message };
+  }
+}
+
 export async function notifyAdmins(subject: string, textBody: string): Promise<void> {
   await Promise.allSettled([
     sendAdminTelegramAlert(`${subject}\n\n${textBody}`),

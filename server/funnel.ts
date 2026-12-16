@@ -1,11 +1,16 @@
 import type { Express } from "express";
 import rateLimit from "express-rate-limit";
 import { waitUntil } from "@vercel/functions";
+import { z } from "zod";
 import { storage, type IStorage } from "./storage.js";
 import {
-  funnelEventInputSchema,
+  FUNNEL_EVENT_NAMES,
+  resolveVisitorTrack,
+  sanitizeAgeBand,
   sanitizeFunnelPage,
   sanitizeFunnelRefId,
+  sanitizeTrack,
+  sanitizeWorkStyle,
   type FunnelEventName,
 } from "../shared/funnel.js";
 
@@ -35,6 +40,44 @@ function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
   });
 }
 
+function stripPiiFromSignalText(raw: unknown, maxLen: number): string | null {
+  if (typeof raw !== "string") return null;
+  const cleaned = raw
+    .replace(/[\r\n\t]+/g, " ")
+    .replace(/\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/gi, "")
+    .replace(/(?:\+?\d[\d\s\-().]{7,18}\d)/g, "")
+    .trim()
+    .slice(0, maxLen);
+  return cleaned || null;
+}
+
+export const funnelEventInputSchema = z.object({
+  eventName: z.enum(FUNNEL_EVENT_NAMES),
+  page: z.string().max(200).optional(),
+  refId: z.string().max(200).optional().nullable(),
+  track: z.string().max(40).optional().nullable(),
+  ageBand: z.string().max(40).optional().nullable(),
+  age_band: z.string().max(40).optional().nullable(),
+  workStyle: z.string().max(40).optional().nullable(),
+  work_style: z.string().max(40).optional().nullable(),
+});
+
+export const visitorSignalInputSchema = z
+  .object({
+    sessionHash: z.string().trim().min(8).max(64).regex(/^[a-zA-Z0-9_-]+$/),
+    ageBand: z.string().max(40).optional().nullable(),
+    age_band: z.string().max(40).optional().nullable(),
+    businessType: z.string().max(120).optional().nullable(),
+    business_type: z.string().max(120).optional().nullable(),
+    website: z.string().max(160).optional().nullable(),
+    city: z.string().max(80).optional().nullable(),
+    workStyle: z.string().max(40).optional().nullable(),
+    work_style: z.string().max(40).optional().nullable(),
+    needsTags: z.array(z.string().trim().max(48)).max(10).optional(),
+    consent: z.boolean().optional(),
+  })
+  .strict();
+
 /**
  * Records a first-party anonymous funnel event asynchronously using waitUntil without blocking responses.
  */
@@ -43,12 +86,18 @@ export function trackFunnelEventServer(
     eventName: FunnelEventName;
     page: string;
     refId?: string | null;
+    track?: string | null;
+    ageBand?: string | null;
+    workStyle?: string | null;
   },
   storageOverride?: IStorage
 ): void {
   const targetStorage = storageOverride || funnelDeps.storage;
   const page = sanitizeFunnelPage(opts.page);
   const refId = sanitizeFunnelRefId(opts.refId);
+  const workStyle = sanitizeWorkStyle(opts.workStyle);
+  const ageBand = sanitizeAgeBand(opts.ageBand);
+  const track = sanitizeTrack(opts.track) || (workStyle || ageBand ? resolveVisitorTrack({ workStyle, ageBand }) : null);
 
   const work = withTimeout(
     Promise.resolve().then(() =>
@@ -56,6 +105,9 @@ export function trackFunnelEventServer(
         eventName: opts.eventName,
         page,
         refId,
+        track,
+        ageBand,
+        workStyle,
       })
     ),
     funnelDeps.timeoutMs
@@ -84,7 +136,7 @@ export function createFunnelLimiter() {
 }
 
 /**
- * Registers write-only funnel ingestion endpoint (no public read endpoint).
+ * Registers write-only funnel & consented visitor signal endpoints (no public read endpoint).
  */
 export function registerFunnelRoutes(app: Express) {
   const limiter = createFunnelLimiter();
@@ -97,6 +149,11 @@ export function registerFunnelRoutes(app: Express) {
 
     const page = sanitizeFunnelPage(parsed.data.page);
     const refId = sanitizeFunnelRefId(parsed.data.refId);
+    const workStyle = sanitizeWorkStyle(parsed.data.workStyle ?? parsed.data.work_style);
+    const ageBand = sanitizeAgeBand(parsed.data.ageBand ?? parsed.data.age_band);
+    const track =
+      sanitizeTrack(parsed.data.track) ||
+      (workStyle || ageBand ? resolveVisitorTrack({ workStyle, ageBand }) : null);
 
     try {
       await withTimeout(
@@ -104,12 +161,56 @@ export function registerFunnelRoutes(app: Express) {
           eventName: parsed.data.eventName,
           page,
           refId,
+          track,
+          ageBand,
+          workStyle,
         }),
         funnelDeps.timeoutMs
       );
       return res.status(204).end();
     } catch {
       return res.status(204).end();
+    }
+  });
+
+  app.post("/api/visitor-signals", limiter, async (req, res) => {
+    const parsed = visitorSignalInputSchema.safeParse(req.body);
+    if (!parsed.success) {
+      return res.status(400).json({
+        ok: false,
+        message: "Invalid visitor signal payload",
+      });
+    }
+
+    const d = parsed.data;
+    const ageBand = sanitizeAgeBand(d.ageBand ?? d.age_band);
+    const workStyle = sanitizeWorkStyle(d.workStyle ?? d.work_style);
+    const track = resolveVisitorTrack({ workStyle, ageBand });
+    const consentGranted = d.consent === true;
+    const cleanedNeedsTags = consentGranted && Array.isArray(d.needsTags)
+      ? d.needsTags
+          .map((t) => stripPiiFromSignalText(t, 40))
+          .filter((t): t is string => Boolean(t))
+      : [];
+
+    try {
+      const saved = await withTimeout(
+        funnelDeps.storage.upsertVisitorSignal({
+          sessionHash: d.sessionHash,
+          ageBand: ageBand ?? undefined,
+          businessType: stripPiiFromSignalText(d.businessType ?? d.business_type, 80) ?? undefined,
+          website: stripPiiFromSignalText(d.website, 120) ?? undefined,
+          city: stripPiiFromSignalText(d.city, 60) ?? undefined,
+          workStyle: workStyle ?? undefined,
+          track,
+          needsTags: cleanedNeedsTags,
+          consentAt: consentGranted ? new Date() : null,
+        }),
+        funnelDeps.timeoutMs
+      );
+      return res.status(200).json({ ok: true, id: saved.id, track: saved.track });
+    } catch {
+      return res.status(200).json({ ok: false, track });
     }
   });
 }

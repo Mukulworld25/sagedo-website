@@ -18,6 +18,7 @@ import OrderActivityFeed from "@/components/OrderActivityFeed";
 import { getOrderStatusMeta } from "@shared/orderWorkflow";
 import { getPricingPackage, PricingPackage, ALL_PACKAGES, MICRO_FUNNEL_PACKAGES, SMB_LAUNCHPAD_PACKAGES, ENTERPRISE_SOVEREIGN_SUITES, calculateDueToday } from "@/config/pricing";
 import { trackOrderPaid } from "@/hooks/useAnalytics";
+import { getStoredVisitorContext } from "@/lib/visitorSignals";
 
 // Declare Razorpay on window
 declare global {
@@ -262,11 +263,17 @@ export default function Orders() {
     }
 
     try {
+      const visitorCtx = getStoredVisitorContext();
       const res = await fetch('/api/payment/create-order', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
-        body: JSON.stringify({ orderId }),
+        body: JSON.stringify({
+          orderId,
+          track: visitorCtx.track,
+          ageBand: visitorCtx.ageBand,
+          workStyle: visitorCtx.workStyle,
+        }),
       });
 
       const paymentOrder = await res.json().catch(() => ({}));
@@ -566,6 +573,7 @@ export default function Orders() {
     const effectivePlan = isMicroPackage ? 'full' : paymentPlan;
     setOrderError(null);
 
+    const visitorCtx = getStoredVisitorContext();
     orderMutation.mutate({
       customerName: isMicroPackage ? undefined : formData.name,
       customerEmail: formData.email,
@@ -578,6 +586,9 @@ export default function Orders() {
       whatsappNumber: !isMicroPackage && finalDeliveryPreference === 'whatsapp' ? cleanPhone : undefined,
       paymentPlan: effectivePlan,
       isFreeOrder: isFree,
+      track: visitorCtx.track,
+      ageBand: visitorCtx.ageBand,
+      workStyle: visitorCtx.workStyle,
     });
   };
 

@@ -23,9 +23,25 @@ import {
     type SiteDraft,
     type InsertSiteDraftRecord,
 } from "../shared/schema.js";
-import type { FunnelEvent, InsertFunnelEventRecord } from "../shared/schema.js";
+import type {
+    FunnelEvent,
+    InsertFunnelEventRecord,
+    VisitorSignal,
+    UpsertVisitorSignalInput,
+    BrunoQuestion,
+} from "../shared/schema.js";
 import type { SiteDraftSpec } from "../shared/site-draft.js";
-import { IStorage, type OrderSummaryItem } from "./storage.js";
+import type {
+    IStorage,
+    OrderSummaryItem,
+} from "./storage.js";
+import {
+    type WeeklyDigestMetrics,
+    type FunnelAnalyticsSummary,
+    computeWoWComparison,
+    getIstWeekKey,
+    summarizeSegmentedFunnelFromData,
+} from "../shared/funnel.js";
 import bcrypt from 'bcrypt';
 import { v4 as uuidv4 } from 'uuid';
 
@@ -42,6 +58,8 @@ export class MemStorage implements IStorage {
     private wallOfFameEntries: WallOfFameEntry[] = [];
     private siteDrafts: Map<string, SiteDraft> = new Map();
     private funnelEventsList: FunnelEvent[] = [];
+    private brunoQuestionsMap: Map<string, BrunoQuestion> = new Map();
+    private visitorSignalsMap: Map<string, VisitorSignal> = new Map();
     private usedEmails: Set<string> = new Set();
 
     constructor() {
@@ -389,7 +407,15 @@ export class MemStorage implements IStorage {
     async getAllGalleryItems(): Promise<Gallery[]> { return []; }
     async getVisibleGalleryItems(): Promise<Gallery[]> { return []; }
     async createGalleryItem(item: InsertGallery): Promise<Gallery> { throw new Error('Not impl'); }
-    async logVisit(visit: InsertSiteVisit): Promise<void> { }
+    async logVisit(visit: InsertSiteVisit): Promise<void> {
+        this.siteVisits.push({
+            id: uuidv4(),
+            ipHash: visit.ipHash ?? null,
+            userAgent: visit.userAgent ?? null,
+            path: visit.path ?? "/",
+            visitedAt: new Date(),
+        });
+    }
     async incrementServiceClick(serviceId: string): Promise<void> { }
     async createFeedback(feedback: InsertFeedback): Promise<Feedback> {
         const record: Feedback = {
@@ -580,8 +606,166 @@ export class MemStorage implements IStorage {
             eventName: entry.eventName,
             page: entry.page || "/",
             refId: entry.refId ?? null,
+            track: entry.track ?? null,
+            ageBand: entry.ageBand ?? null,
+            workStyle: entry.workStyle ?? null,
             createdAt: new Date(),
         });
+    }
+
+    async getFunnelAnalyticsSummary(): Promise<FunnelAnalyticsSummary> {
+        return summarizeSegmentedFunnelFromData(
+            this.funnelEventsList.map((e) => ({
+                eventName: e.eventName,
+                track: e.track,
+                ageBand: e.ageBand,
+            })),
+            Array.from(this.visitorSignalsMap.values()).map((s) => ({
+                track: s.track,
+                ageBand: s.ageBand,
+            }))
+        );
+    }
+
+    async recordBrunoQuestion(week: string, text: string): Promise<void> {
+        const key = `${week}::${text}`;
+        const existing = this.brunoQuestionsMap.get(key);
+        if (existing) {
+            existing.count += 1;
+            return;
+        }
+        this.brunoQuestionsMap.set(key, {
+            id: uuidv4(),
+            week,
+            text,
+            count: 1,
+            createdAt: new Date(),
+        });
+    }
+
+    getBrunoQuestionsForTest(): BrunoQuestion[] {
+        return Array.from(this.brunoQuestionsMap.values());
+    }
+
+    async upsertVisitorSignal(input: UpsertVisitorSignalInput): Promise<VisitorSignal> {
+        const existing = this.visitorSignalsMap.get(input.sessionHash);
+        if (existing) {
+            const updated: VisitorSignal = {
+                ...existing,
+                ageBand: input.ageBand !== undefined ? input.ageBand : existing.ageBand,
+                businessType: input.businessType !== undefined ? input.businessType : existing.businessType,
+                website: input.website !== undefined ? input.website : existing.website,
+                city: input.city !== undefined ? input.city : existing.city,
+                workStyle: input.workStyle !== undefined ? input.workStyle : existing.workStyle,
+                track: input.track || existing.track,
+                needsTags:
+                    input.consentAt && Array.isArray(input.needsTags)
+                        ? Array.from(new Set([...(existing.needsTags || []), ...input.needsTags])).slice(0, 12)
+                        : existing.needsTags,
+                consentAt: existing.consentAt || input.consentAt || null,
+            };
+            this.visitorSignalsMap.set(input.sessionHash, updated);
+            return updated;
+        }
+        const created: VisitorSignal = {
+            id: uuidv4(),
+            sessionHash: input.sessionHash,
+            ageBand: input.ageBand ?? null,
+            businessType: input.businessType ?? null,
+            website: input.website ?? null,
+            city: input.city ?? null,
+            workStyle: input.workStyle ?? null,
+            track: input.track || "fast_visual",
+            needsTags: input.consentAt && Array.isArray(input.needsTags) ? input.needsTags.slice(0, 12) : [],
+            consentAt: input.consentAt ?? null,
+            createdAt: new Date(),
+        };
+        this.visitorSignalsMap.set(input.sessionHash, created);
+        return created;
+    }
+
+    async getVisitorSignalBySessionHash(sessionHash: string): Promise<VisitorSignal | undefined> {
+        return this.visitorSignalsMap.get(sessionHash);
+    }
+
+    async getWeeklyDigestMetrics(now: Date = new Date()): Promise<WeeklyDigestMetrics> {
+        const end = now;
+        const startCurrent = new Date(end.getTime() - 7 * 24 * 60 * 60 * 1000);
+        const startPrev = new Date(end.getTime() - 14 * 24 * 60 * 60 * 1000);
+        const weekKey = getIstWeekKey(new Date(end.getTime() - 24 * 60 * 60 * 1000));
+
+        const inCurrent = (d?: Date | null) => Boolean(d && d >= startCurrent && d <= end);
+        const inPrev = (d?: Date | null) => Boolean(d && d >= startPrev && d < startCurrent);
+
+        const visCurr = this.siteVisits.filter((v) => inCurrent(v.visitedAt)).length;
+        const visPrev = this.siteVisits.filter((v) => inPrev(v.visitedAt)).length;
+        const pageMap = new Map<string, number>();
+        for (const v of this.siteVisits) {
+            if (inCurrent(v.visitedAt)) {
+                const p = v.path || "/";
+                pageMap.set(p, (pageMap.get(p) || 0) + 1);
+            }
+        }
+
+        const brunoCurr = this.funnelEventsList.filter((e) => e.eventName === "bruno_opened" && inCurrent(e.createdAt)).length;
+        const brunoPrev = this.funnelEventsList.filter((e) => e.eventName === "bruno_opened" && inPrev(e.createdAt)).length;
+        const draftStartCurr = this.funnelEventsList.filter((e) => e.eventName === "draft_started" && inCurrent(e.createdAt)).length;
+        const draftStartPrev = this.funnelEventsList.filter((e) => e.eventName === "draft_started" && inPrev(e.createdAt)).length;
+        const draftCompleted = this.funnelEventsList.filter((e) => e.eventName === "draft_completed" && inCurrent(e.createdAt)).length;
+
+        const currOrders = Array.from(this.orders.values()).filter((o) => inCurrent(o.createdAt));
+        const prevOrders = Array.from(this.orders.values()).filter((o) => inPrev(o.createdAt));
+        const paidOrders = currOrders.filter((o) => o.paymentStatus === "paid");
+
+        const currDraftLeads = Array.from(this.siteDrafts.values()).filter((d) => d.consent && inCurrent(d.createdAt)).length;
+        const prevDraftLeads = Array.from(this.siteDrafts.values()).filter((d) => d.consent && inPrev(d.createdAt)).length;
+        const currContacts = this.contactMessages.filter((c) => inCurrent(c.createdAt)).length;
+        const prevContacts = this.contactMessages.filter((c) => inPrev(c.createdAt)).length;
+
+        const trackMap = new Map<string, number>();
+        for (const sig of this.visitorSignalsMap.values()) {
+            if (inCurrent(sig.createdAt)) {
+                trackMap.set(sig.track, (trackMap.get(sig.track) || 0) + 1);
+            }
+        }
+
+        const questions = Array.from(this.brunoQuestionsMap.values())
+            .filter((q) => q.week === weekKey)
+            .sort((a, b) => b.count - a.count)
+            .slice(0, 10)
+            .map((q) => ({ text: q.text, count: q.count }));
+
+        const questionAsks = Array.from(this.brunoQuestionsMap.values())
+            .filter((q) => q.week === weekKey)
+            .reduce((acc, q) => acc + q.count, 0);
+
+        const bySource: Array<{ source: string; count: number }> = [];
+        if (currDraftLeads > 0) bySource.push({ source: "build_my_site", count: currDraftLeads });
+        if (currContacts > 0) bySource.push({ source: "contact_or_partners", count: currContacts });
+
+        return {
+            weekKey,
+            periodStartIso: startCurrent.toISOString(),
+            periodEndIso: end.toISOString(),
+            consentedVisitors: computeWoWComparison(visCurr, visPrev),
+            topPages: Array.from(pageMap.entries())
+                .sort((a, b) => b[1] - a[1])
+                .slice(0, 10)
+                .map(([path, count]) => ({ path, count })),
+            brunoChats: { ...computeWoWComparison(brunoCurr, brunoPrev), questionAsks },
+            leads: {
+                ...computeWoWComparison(currDraftLeads + currContacts, prevDraftLeads + prevContacts),
+                bySource,
+                byTrack: Array.from(trackMap.entries()).map(([track, count]) => ({ track, count })),
+            },
+            buildMySiteStarts: { ...computeWoWComparison(draftStartCurr, draftStartPrev), completed: draftCompleted },
+            orders: {
+                ...computeWoWComparison(currOrders.length, prevOrders.length),
+                paidCount: paidOrders.length,
+                revenueInr: paidOrders.reduce((s, o) => s + Number(o.amountPaid || 0), 0),
+            },
+            topBrunoQuestions: questions,
+        };
     }
 
     getFunnelEventsForTest(): FunnelEvent[] {

@@ -10,20 +10,23 @@ declare global {
     clarity?: ((...args: any[]) => void) & { q?: any[][] };
     __sagedoClarityLoaded?: boolean;
     __sagedoClarityScheduled?: boolean;
+    __sagedoClarityObserver?: boolean;
   }
 }
 
 const GA_MEASUREMENT_ID = "G-YHNDTN14K7";
 const GOOGLE_ADS_ID = "AW-17699709927";
+export const CLARITY_PROJECT_ID = "ztuj7q07e3";
 export const COOKIE_CONSENT_KEY = "cookie-consent";
 export const CONSENT_CHANGE_EVENT = "sagedo-consent-change";
 const CLARITY_ID_RE = /^[a-zA-Z0-9_-]{4,32}$/;
 
 /**
- * Returns the configured Microsoft Clarity project ID from VITE_CLARITY_ID if valid.
+ * Returns the public Microsoft Clarity project ID for https://sagedo.in.
  */
 export function getClarityProjectId(): string {
-  const raw = String(import.meta.env.VITE_CLARITY_ID || "").trim();
+  const override = String(import.meta.env.VITE_CLARITY_ID || "").trim();
+  const raw = override || CLARITY_PROJECT_ID;
   return CLARITY_ID_RE.test(raw) ? raw : "";
 }
 
@@ -35,13 +38,53 @@ export function shouldLoadClarity(
 }
 
 /**
- * Injects Microsoft Clarity only when cookie consent is granted and VITE_CLARITY_ID is present.
- * Intended to be called exclusively after page load & idle callback so LCP is never delayed.
+ * Ensures all form controls and the Bruno chat box carry data-clarity-mask="true" before Clarity runs.
+ */
+export function applyClarityInputMasks(root: ParentNode = document): void {
+  if (typeof document === "undefined") return;
+  try {
+    const nodes = root.querySelectorAll(
+      'form, input, textarea, select, [data-testid="bruno-popup"], [data-testid="mobile-bruno-tab"]'
+    );
+    nodes.forEach((node) => {
+      if (node.getAttribute("data-clarity-mask") !== "true") {
+        node.setAttribute("data-clarity-mask", "true");
+      }
+    });
+  } catch {}
+}
+
+/**
+ * Injects Microsoft Clarity only when cookie consent is granted and browser is idle after page load.
  */
 export function initClarityIfConsented(): boolean {
   if (typeof window === "undefined" || typeof document === "undefined") return false;
   const clarityId = getClarityProjectId();
   if (!shouldLoadClarity(hasAnalyticsConsent(), clarityId)) return false;
+
+  applyClarityInputMasks(document);
+
+  if (!window.__sagedoClarityObserver && typeof MutationObserver !== "undefined" && document.body) {
+    window.__sagedoClarityObserver = true;
+    const observer = new MutationObserver((mutations) => {
+      if (!hasAnalyticsConsent()) return;
+      for (const mut of mutations) {
+        mut.addedNodes.forEach((node) => {
+          if (node instanceof HTMLElement) {
+            if (
+              node.matches(
+                'form, input, textarea, select, [data-testid="bruno-popup"], [data-testid="mobile-bruno-tab"]'
+              )
+            ) {
+              node.setAttribute("data-clarity-mask", "true");
+            }
+            applyClarityInputMasks(node);
+          }
+        });
+      }
+    });
+    observer.observe(document.body, { childList: true, subtree: true });
+  }
 
   const existing = document.querySelector('script[data-sagedo-clarity="true"]');
   if (existing || window.__sagedoClarityLoaded) return true;
@@ -172,7 +215,32 @@ export function useAnalytics() {
       if (cancelled || !hasAnalyticsConsent()) return;
 
       enableConsentAndLoadTracking();
-      scheduleClarityDeferred();
+      if (hasAnalyticsConsent()) {
+        applyClarityInputMasks(document);
+
+  if (!window.__sagedoClarityObserver && typeof MutationObserver !== "undefined" && document.body) {
+    window.__sagedoClarityObserver = true;
+    const observer = new MutationObserver((mutations) => {
+      if (!hasAnalyticsConsent()) return;
+      for (const mut of mutations) {
+        mut.addedNodes.forEach((node) => {
+          if (node instanceof HTMLElement) {
+            if (
+              node.matches(
+                'form, input, textarea, select, [data-testid="bruno-popup"], [data-testid="mobile-bruno-tab"]'
+              )
+            ) {
+              node.setAttribute("data-clarity-mask", "true");
+            }
+            applyClarityInputMasks(node);
+          }
+        });
+      }
+    });
+    observer.observe(document.body, { childList: true, subtree: true });
+  }
+        scheduleClarityDeferred();
+      }
 
       if (typeof window.gtag === "function") {
         window.gtag("config", GA_MEASUREMENT_ID, {
@@ -198,6 +266,15 @@ export function useAnalytics() {
       }, 250);
     };
 
+    let routeMaskTimer: number | undefined;
+    if (hasAnalyticsConsent()) {
+      routeMaskTimer = window.setTimeout(() => {
+        if (!cancelled && hasAnalyticsConsent()) {
+          applyClarityInputMasks(document);
+        }
+      }, 350);
+    }
+
     if (document.readyState === "complete") {
       scheduleAfterLoad();
     } else {
@@ -211,6 +288,7 @@ export function useAnalytics() {
     return () => {
       cancelled = true;
       if (idleTimer !== undefined) window.clearTimeout(idleTimer);
+      if (routeMaskTimer !== undefined) window.clearTimeout(routeMaskTimer);
       window.removeEventListener("load", scheduleAfterLoad);
       window.removeEventListener(CONSENT_CHANGE_EVENT, onConsentChange);
     };
