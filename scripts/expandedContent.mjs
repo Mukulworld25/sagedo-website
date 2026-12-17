@@ -1408,30 +1408,32 @@ export function buildVerticalPrerenderRoutes() {
       ctaHref: v.ctaHref || '/free-demo',
     });
 
+    const faqJsonLd = {
+      '@context': 'https://schema.org',
+      '@type': 'FAQPage',
+      mainEntity: (v.faqs || []).map((f) => ({
+        '@type': 'Question',
+        name: f.question,
+        acceptedAnswer: { '@type': 'Answer', text: f.answer },
+      })),
+    };
+    const breadcrumbJsonLd = {
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://sagedo.in/' },
+        { '@type': 'ListItem', position: 2, name: 'Services', item: 'https://sagedo.in/services' },
+        { '@type': 'ListItem', position: 3, name: v.name, item: `https://sagedo.in${v.path}` },
+      ],
+    };
+
     return {
       path: v.path,
       title: v.title,
       description: v.description,
-      jsonLd: [
-        {
-          '@context': 'https://schema.org',
-          '@type': 'FAQPage',
-          mainEntity: (v.faqs || []).map((f) => ({
-            '@type': 'Question',
-            name: f.question,
-            acceptedAnswer: { '@type': 'Answer', text: f.answer },
-          })),
-        },
-        {
-          '@context': 'https://schema.org',
-          '@type': 'BreadcrumbList',
-          itemListElement: [
-            { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://sagedo.in/' },
-            { '@type': 'ListItem', position: 2, name: 'Services', item: 'https://sagedo.in/services' },
-            { '@type': 'ListItem', position: 3, name: v.name, item: `https://sagedo.in${v.path}` },
-          ],
-        },
-      ],
+      jsonLd: [faqJsonLd, breadcrumbJsonLd]
+        .map((schema) => `<script type="application/ld+json">${JSON.stringify(schema)}</script>`)
+        .join('\n  '),
       content: html,
     };
   });
