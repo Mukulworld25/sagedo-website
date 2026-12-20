@@ -10,7 +10,6 @@ import { allServices, ServiceDetail } from "@/data/serviceData";
 import { SMB_LAUNCHPAD_PACKAGES, ENTERPRISE_SOVEREIGN_SUITES } from "@/config/pricing";
 const ServiceDetailModal = React.lazy(() => import("@/components/ServiceDetailModal"));
 const ShowroomSection = React.lazy(() => import("@/components/ShowroomSection"));
-import { motion, AnimatePresence } from "framer-motion";
 import { clsx } from "clsx";
 import { Helmet } from "react-helmet-async";
 import { twMerge } from "tailwind-merge";
@@ -294,9 +293,8 @@ export default function Services() {
                   )}
                 >
                   {isActive && (
-                    <motion.div
-                      layoutId="activeTabGlow"
-                      className={cn("absolute inset-0 rounded-xl bg-gradient-to-r", tab.color)}
+                    <div
+                      className={cn("absolute inset-0 rounded-xl bg-gradient-to-r transition-opacity duration-200", tab.color)}
                       style={{ opacity: 0.08 }}
                     />
                   )}
@@ -322,9 +320,8 @@ export default function Services() {
                     </p>
                   </div>
                   {isActive && (
-                    <motion.div
-                      layoutId="activeTabBorder"
-                      className={cn("absolute bottom-0 left-0 right-0 h-0.5 bg-gradient-to-r", tab.color)}
+                    <div
+                      className={cn("absolute bottom-0 left-0 right-0 h-0.5 bg-gradient-to-r transition-opacity duration-200", tab.color)}
                     />
                   )}
                 </button>
@@ -427,14 +424,10 @@ export default function Services() {
       {/* TAB CONTENT (SHOWN WHEN NOT SEARCHING) */}
       {!searchQuery.trim() && (
         <div className="max-w-7xl mx-auto px-4 pb-32">
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={activeTab}
-              initial={{ opacity: 0, y: 15 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -15 }}
-              transition={{ duration: 0.25 }}
-            >
+          <div
+            key={activeTab}
+            className="animate-in fade-in duration-200"
+          >
               {/* ───────────────────────────────────────────────────────────── */}
               {/* TAB 1: SMB LAUNCHPAD (₹15,000 / ₹35,000 / ₹50,000) */}
               {/* ───────────────────────────────────────────────────────────── */}
@@ -1207,8 +1200,7 @@ export default function Services() {
                   </div>
                 </div>
               )}
-            </motion.div>
-          </AnimatePresence>
+          </div>
         </div>
       )}
     </div>

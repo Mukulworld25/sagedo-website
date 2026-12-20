@@ -42,6 +42,7 @@ import { registerWallOfFameRoutes } from "./wall-of-fame.js";
 import { registerSiteDraftRoutes } from "./site-draft.js";
 import { funnelDeps, registerFunnelRoutes, trackFunnelEventServer } from "./funnel.js";
 import { registerMobileChatRoutes } from "./mobile-chat.js";
+import { registerSpeedTestRoutes } from "./speed-test.js";
 import { BrunoBrain } from "./bruno.js";
 import { insertContactMessageSchema } from "../shared/schema.js";
 import { getPricingPackage, calculateDueToday, normalizePaymentPlan, validateOrderSubmissionPrice } from "../shared/pricing.js";
@@ -2626,6 +2627,9 @@ export async function registerRoutes(app: Express): Promise<void> {
 
   // Anonymous server-side funnel tracking routes (B9 6C)
   registerFunnelRoutes(app);
+
+  // Real Google PageSpeed Insights speed test (Run 17 / P1.13)
+  registerSpeedTestRoutes(app);
 
   // Admin segmented funnel analytics (groups < 20 visitors redacted)
   app.get('/api/admin/funnel', isAuthenticated, isAdmin, async (_req, res) => {

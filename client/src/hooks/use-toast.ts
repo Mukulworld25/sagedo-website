@@ -132,6 +132,9 @@ let memoryState: State = { toasts: [] }
 
 function dispatch(action: Action) {
   memoryState = reducer(memoryState, action)
+  if (action.type === "ADD_TOAST" && typeof window !== "undefined") {
+    window.dispatchEvent(new CustomEvent("sagedo:toast"))
+  }
   listeners.forEach((listener) => {
     listener(memoryState)
   })
