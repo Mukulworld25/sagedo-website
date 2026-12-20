@@ -31,6 +31,7 @@ import type {
     BrunoQuestion,
 } from "../shared/schema.js";
 import type { SiteDraftSpec } from "../shared/site-draft.js";
+import type { SpeedTestResult } from "../shared/speed-test.js";
 import type {
     IStorage,
     OrderSummaryItem,
@@ -60,6 +61,7 @@ export class MemStorage implements IStorage {
     private funnelEventsList: FunnelEvent[] = [];
     private brunoQuestionsMap: Map<string, BrunoQuestion> = new Map();
     private visitorSignalsMap: Map<string, VisitorSignal> = new Map();
+    private speedTestCacheMap: Map<string, { result: SpeedTestResult; expiresAt: Date }> = new Map();
     private usedEmails: Set<string> = new Set();
 
     constructor() {
@@ -770,5 +772,19 @@ export class MemStorage implements IStorage {
 
     getFunnelEventsForTest(): FunnelEvent[] {
         return [...this.funnelEventsList];
+    }
+
+    async getSpeedTestCache(normalizedUrl: string, now: Date = new Date()): Promise<SpeedTestResult | undefined> {
+        const entry = this.speedTestCacheMap.get(normalizedUrl);
+        if (!entry) return undefined;
+        if (entry.expiresAt <= now) {
+            this.speedTestCacheMap.delete(normalizedUrl);
+            return undefined;
+        }
+        return entry.result;
+    }
+
+    async setSpeedTestCache(normalizedUrl: string, result: SpeedTestResult, expiresAt: Date): Promise<void> {
+        this.speedTestCacheMap.set(normalizedUrl, { result, expiresAt });
     }
 }

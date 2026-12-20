@@ -13,6 +13,7 @@ import {
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 import type { SiteDraftSpec } from "./site-draft.js";
+import type { SpeedTestResult } from "./speed-test.js";
 
 // Session storage table (required for Replit Auth)
 export const sessions = pgTable(
@@ -461,4 +462,14 @@ export type UpsertVisitorSignalInput = {
   needsTags?: string[];
   consentAt?: Date | null;
 };
+
+// 24-hour cache of Google PageSpeed Insights lab/field results (RLS enabled, service role only)
+export const speedTestCache = pgTable("speed_test_cache", {
+  url: varchar("url", { length: 512 }).primaryKey(),
+  resultJson: jsonb("result_json").$type<SpeedTestResult>().notNull(),
+  fetchedAt: timestamp("fetched_at").defaultNow().notNull(),
+  expiresAt: timestamp("expires_at").notNull(),
+});
+
+export type SpeedTestCacheRow = typeof speedTestCache.$inferSelect;
 

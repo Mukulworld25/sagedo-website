@@ -69,10 +69,17 @@ function DeferredChrome() {
   const [loadToaster, setLoadToaster] = React.useState(false);
 
   React.useEffect(() => {
-    const tToaster = window.setTimeout(() => setLoadToaster(true), 1200);
+    const enableToaster = () => setLoadToaster(true);
+    window.addEventListener("sagedo:toast", enableToaster, { once: true });
+    window.addEventListener("pointerdown", enableToaster, { passive: true, once: true });
+    window.addEventListener("touchstart", enableToaster, { passive: true, once: true });
+    window.addEventListener("keydown", enableToaster, { passive: true, once: true });
     const tExit = window.setTimeout(() => setLoadExitPopup(true), 15000);
     return () => {
-      window.clearTimeout(tToaster);
+      window.removeEventListener("sagedo:toast", enableToaster);
+      window.removeEventListener("pointerdown", enableToaster);
+      window.removeEventListener("touchstart", enableToaster);
+      window.removeEventListener("keydown", enableToaster);
       window.clearTimeout(tExit);
     };
   }, []);
@@ -109,6 +116,8 @@ function DeferredBrunoMount() {
     } catch {}
 
     const enable = () => setShouldLoad(true);
+    const openExplicit = () => setShouldLoad(true);
+    window.addEventListener("sagedo:open-bruno", openExplicit);
     window.addEventListener("scroll", enable, { passive: true, once: true });
     window.addEventListener("pointerdown", enable, { passive: true, once: true });
     window.addEventListener("touchstart", enable, { passive: true, once: true });
@@ -116,6 +125,7 @@ function DeferredBrunoMount() {
     const timer = window.setTimeout(enable, 9000);
 
     return () => {
+      window.removeEventListener("sagedo:open-bruno", openExplicit);
       window.removeEventListener("scroll", enable);
       window.removeEventListener("pointerdown", enable);
       window.removeEventListener("touchstart", enable);

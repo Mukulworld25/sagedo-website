@@ -15,7 +15,7 @@ export default function PrivacyPolicy() {
                 <Card className="glass p-8 space-y-6">
                     <section>
                         <p className="text-sm text-muted-foreground mb-4">
-                            Last Updated: December 16, 2026
+                            Last Updated: December 20, 2026
                         </p>
                         <p className="text-muted-foreground">
                             SAGEDO ("we," "our," or "us") is committed to protecting your privacy. This Privacy Policy explains how we collect, use, disclose, and safeguard your information when you use our website and services, in compliance with the Digital Personal Data Protection Act, 2023 (DPDP Act) and other applicable Indian laws.
@@ -105,6 +105,9 @@ export default function PrivacyPolicy() {
                             </p>
                             <p>
                                 <strong>Visitor Signals &amp; What They Are Used For:</strong> When you optionally share your age group, business type, website address, city, or preferred way to work with us inside Bruno (any question can be skipped anytime), we store an anonymous session signal without phone numbers or emails. These signals are used only to show examples relevant to your stage, tailor Bruno between fast visual summaries and calm talk-first guidance, and report aggregate conversion trends (with cohorts under 20 visitors hidden). Your phone number, email, or needs tags are saved for follow-up strictly after you give explicit consent, and are used only via the follow-up channel you chose.
+                            </p>
+                            <p>
+                                <strong>Speed Test Cache:</strong> Public website addresses entered in our speed test tool and their Google PageSpeed results are cached for 24 hours to prevent duplicate lookups and protect rate limits.
                             </p>
                             <p>
                                 <strong>Consent Gating &amp; Revocation:</strong> Analytics, Clarity heatmaps, and Google Ads stay blocked unless cookie consent is granted (<code className="text-xs bg-muted px-1.5 py-0.5 rounded">cookie-consent: accepted</code>). You may withdraw consent anytime by rejecting cookies or contacting us at hello@sagedo.in.

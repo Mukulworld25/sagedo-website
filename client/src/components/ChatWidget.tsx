@@ -222,6 +222,32 @@ export default function ChatWidget() {
 
   // Pop up smoothly once per session when visitor scrolls past hero
   useEffect(() => {
+    const applyPendingOpen = (message?: string) => {
+      setIsDismissed(false);
+      setIsOpen(true);
+      setShowLeadForm(false);
+      if (typeof message === "string" && message.trim()) {
+        setInputText(message.trim());
+      }
+    };
+
+    const pending = (window as any).__sagedoPendingBrunoMessage;
+    if (typeof pending === "string" && pending.trim()) {
+      delete (window as any).__sagedoPendingBrunoMessage;
+      applyPendingOpen(pending);
+    }
+
+    const onOpenBruno = (event: Event) => {
+      const detail = (event as CustomEvent<{ message?: string }>).detail;
+      delete (window as any).__sagedoPendingBrunoMessage;
+      applyPendingOpen(detail?.message);
+    };
+
+    window.addEventListener("sagedo:open-bruno", onOpenBruno);
+    return () => window.removeEventListener("sagedo:open-bruno", onOpenBruno);
+  }, []);
+
+  useEffect(() => {
     if (isDismissed) return;
 
     const triggerAfterHero = () => {

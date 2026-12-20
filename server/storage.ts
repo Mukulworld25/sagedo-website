@@ -38,7 +38,9 @@ import {
   visitorSignals,
   type VisitorSignal,
   type UpsertVisitorSignalInput,
+  speedTestCache,
 } from "../shared/schema.js";
+import type { SpeedTestResult } from "../shared/speed-test.js";
 import {
   computeWoWComparison,
   applyFunnelPrivacyThreshold,
@@ -169,6 +171,10 @@ export interface IStorage {
   upsertVisitorSignal(input: UpsertVisitorSignalInput): Promise<VisitorSignal>;
   getVisitorSignalBySessionHash(sessionHash: string): Promise<VisitorSignal | undefined>;
   getWeeklyDigestMetrics(now?: Date): Promise<WeeklyDigestMetrics>;
+
+  // Real PageSpeed Insights cache (24h TTL, RLS enabled)
+  getSpeedTestCache(normalizedUrl: string, now?: Date): Promise<SpeedTestResult | undefined>;
+  setSpeedTestCache(normalizedUrl: string, result: SpeedTestResult, expiresAt: Date): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -1245,6 +1251,36 @@ export class DatabaseStorage implements IStorage {
         })
       ),
     };
+  }
+
+  async getSpeedTestCache(normalizedUrl: string, now: Date = new Date()): Promise<SpeedTestResult | undefined> {
+    if (!db) return undefined;
+    const [row] = await db
+      .select({ resultJson: speedTestCache.resultJson })
+      .from(speedTestCache)
+      .where(and(eq(speedTestCache.url, normalizedUrl), gt(speedTestCache.expiresAt, now)));
+    return row?.resultJson;
+  }
+
+  async setSpeedTestCache(normalizedUrl: string, result: SpeedTestResult, expiresAt: Date): Promise<void> {
+    if (!db) return;
+    const fetchedAt = new Date();
+    await db
+      .insert(speedTestCache)
+      .values({
+        url: normalizedUrl,
+        resultJson: result,
+        fetchedAt,
+        expiresAt,
+      })
+      .onConflictDoUpdate({
+        target: speedTestCache.url,
+        set: {
+          resultJson: result,
+          fetchedAt,
+          expiresAt,
+        },
+      });
   }
 }
 
