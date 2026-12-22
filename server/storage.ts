@@ -39,8 +39,16 @@ import {
   type VisitorSignal,
   type UpsertVisitorSignalInput,
   speedTestCache,
+  emailUnsubscribes,
+  leadFollowupEmails,
+  demoRequests,
+  type EmailUnsubscribe,
 } from "../shared/schema.js";
 import type { SpeedTestResult } from "../shared/speed-test.js";
+import {
+  classifyOrderWorkBucket,
+  isPaidOrderInProgress,
+} from "../shared/availability.js";
 import {
   computeWoWComparison,
   applyFunnelPrivacyThreshold,
@@ -75,6 +83,17 @@ export interface OrderSummaryItem {
   customerName: string | null;
   customerEmail: string;
   createdAt: Date | null;
+}
+
+export interface EligibleFollowupLead {
+  leadSource: "demo_request" | "site_draft";
+  leadId: string;
+  leadName: string;
+  leadEmail: string;
+  businessName: string;
+  createdAt: Date;
+  sentSteps: string[];
+  totalSentForEmail: number;
 }
 
 export interface IStorage {
@@ -175,6 +194,29 @@ export interface IStorage {
   // Real PageSpeed Insights cache (24h TTL, RLS enabled)
   getSpeedTestCache(normalizedUrl: string, now?: Date): Promise<SpeedTestResult | undefined>;
   setSpeedTestCache(normalizedUrl: string, result: SpeedTestResult, expiresAt: Date): Promise<void>;
+
+  // Availability queue counts (paid orders currently in progress, zero PII)
+  getActivePaidOrderCounts(): Promise<{ activeShortOrders: number; activeBuildOrders: number }>;
+
+  // Lead follow-up emails (consent-only, max 3 per email ever, one-click unsubscribe)
+  listEligibleFollowupLeads(): Promise<EligibleFollowupLead[]>;
+  isEmailUnsubscribed(email: string): Promise<boolean>;
+  hasOrderForEmail(email: string): Promise<boolean>;
+  countFollowupEmailsForEmail(email: string): Promise<number>;
+  claimLeadFollowupEmail(input: {
+    leadSource: "demo_request" | "site_draft";
+    leadId: string;
+    leadEmail: string;
+    step: string;
+    unsubscribeToken: string;
+  }): Promise<boolean>;
+  markLeadFollowupEmailStatus(
+    leadSource: "demo_request" | "site_draft",
+    leadId: string,
+    step: string,
+    status: "sent" | "failed"
+  ): Promise<void>;
+  unsubscribeByToken(token: string): Promise<{ ok: boolean; email?: string }>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -1281,6 +1323,255 @@ export class DatabaseStorage implements IStorage {
           expiresAt,
         },
       });
+  }
+
+  async getActivePaidOrderCounts(): Promise<{ activeShortOrders: number; activeBuildOrders: number }> {
+    if (!db) return { activeShortOrders: 0, activeBuildOrders: 0 };
+    const rows = await db
+      .select({
+        serviceId: orders.serviceId,
+        serviceName: orders.serviceName,
+        status: orders.status,
+        paymentStatus: orders.paymentStatus,
+      })
+      .from(orders)
+      .where(sql`lower(coalesce(${orders.paymentStatus}, '')) = 'paid'`);
+
+    let activeShortOrders = 0;
+    let activeBuildOrders = 0;
+    for (const row of rows) {
+      if (!isPaidOrderInProgress({ paymentStatus: row.paymentStatus, status: row.status })) {
+        continue;
+      }
+      const bucket = classifyOrderWorkBucket(row.serviceId, row.serviceName);
+      if (bucket === "build") activeBuildOrders += 1;
+      else activeShortOrders += 1;
+    }
+    return { activeShortOrders, activeBuildOrders };
+  }
+
+  async isEmailUnsubscribed(email: string): Promise<boolean> {
+    if (!db) return false;
+    const clean = email.trim().toLowerCase();
+    if (!clean) return false;
+    const [row] = await db
+      .select({ email: emailUnsubscribes.email })
+      .from(emailUnsubscribes)
+      .where(eq(emailUnsubscribes.email, clean));
+    return Boolean(row);
+  }
+
+  async hasOrderForEmail(email: string): Promise<boolean> {
+    if (!db) return false;
+    const clean = email.trim().toLowerCase();
+    if (!clean) return false;
+    const [row] = await db
+      .select({ id: orders.id })
+      .from(orders)
+      .where(sql`lower(${orders.customerEmail}) = ${clean}`)
+      .limit(1);
+    return Boolean(row);
+  }
+
+  async countFollowupEmailsForEmail(email: string): Promise<number> {
+    if (!db) return 0;
+    const clean = email.trim().toLowerCase();
+    if (!clean) return 0;
+    const [res] = await db
+      .select({ count: sql<number>`count(*)::int` })
+      .from(leadFollowupEmails)
+      .where(
+        and(
+          eq(leadFollowupEmails.leadEmail, clean),
+          inArray(leadFollowupEmails.status, ["claimed", "sent"])
+        )
+      );
+    return Number(res?.count || 0);
+  }
+
+  async listEligibleFollowupLeads(): Promise<EligibleFollowupLead[]> {
+    if (!db || !pool) return [];
+    const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+    const [demoRows, draftRows, sentRows, unsubRows, orderRows] = await Promise.all([
+      pool
+        .query(
+          `SELECT id::text AS id, name, business_name, email, created_at
+           FROM demo_requests
+           WHERE consent = true
+             AND email_followup_consent = true
+             AND email IS NOT NULL
+             AND trim(email) <> ''`
+        )
+        .then((r: { rows?: any[] }) => r.rows || [])
+        .catch(() => []),
+      db
+        .select({
+          id: siteDrafts.id,
+          leadName: siteDrafts.leadName,
+          leadEmail: siteDrafts.leadEmail,
+          prompt: siteDrafts.prompt,
+          createdAt: siteDrafts.createdAt,
+        })
+        .from(siteDrafts)
+        .where(and(eq(siteDrafts.consent, true), isNotNull(siteDrafts.leadEmail)))
+        .catch(() => []),
+      db
+        .select({
+          leadSource: leadFollowupEmails.leadSource,
+          leadId: leadFollowupEmails.leadId,
+          leadEmail: leadFollowupEmails.leadEmail,
+          step: leadFollowupEmails.step,
+          status: leadFollowupEmails.status,
+        })
+        .from(leadFollowupEmails)
+        .where(inArray(leadFollowupEmails.status, ["claimed", "sent"]))
+        .catch(() => []),
+      db
+        .select({ email: emailUnsubscribes.email })
+        .from(emailUnsubscribes)
+        .catch(() => []),
+      db
+        .select({ email: orders.customerEmail })
+        .from(orders)
+        .catch(() => []),
+    ]);
+
+    const unsubSet = new Set(unsubRows.map((u: { email: string }) => u.email.trim().toLowerCase()));
+    const orderedSet = new Set(orderRows.map((o: { email: string }) => (o.email || "").trim().toLowerCase()));
+
+    const stepsByLead = new Map<string, string[]>();
+    const countByEmail = new Map<string, number>();
+    for (const s of sentRows) {
+      const k = `${s.leadSource}::${s.leadId}`;
+      const list = stepsByLead.get(k) || [];
+      list.push(s.step);
+      stepsByLead.set(k, list);
+      const em = (s.leadEmail || "").trim().toLowerCase();
+      if (em) countByEmail.set(em, (countByEmail.get(em) || 0) + 1);
+    }
+
+    const results: EligibleFollowupLead[] = [];
+    for (const d of demoRows) {
+      const email = String(d.email || "").trim().toLowerCase();
+      if (!EMAIL_RE.test(email) || unsubSet.has(email) || orderedSet.has(email)) continue;
+      results.push({
+        leadSource: "demo_request",
+        leadId: String(d.id),
+        leadName: String(d.name || "there").trim(),
+        leadEmail: email,
+        businessName: String(d.business_name || "your business").trim(),
+        createdAt: d.created_at ? new Date(d.created_at) : new Date(),
+        sentSteps: stepsByLead.get(`demo_request::${d.id}`) || [],
+        totalSentForEmail: countByEmail.get(email) || 0,
+      });
+    }
+
+    for (const d of draftRows) {
+      const email = String(d.leadEmail || "").trim().toLowerCase();
+      if (!EMAIL_RE.test(email) || unsubSet.has(email) || orderedSet.has(email)) continue;
+      results.push({
+        leadSource: "site_draft",
+        leadId: String(d.id),
+        leadName: String(d.leadName || "there").trim(),
+        leadEmail: email,
+        businessName: "your website draft",
+        createdAt: d.createdAt ? new Date(d.createdAt) : new Date(),
+        sentSteps: stepsByLead.get(`site_draft::${d.id}`) || [],
+        totalSentForEmail: countByEmail.get(email) || 0,
+      });
+    }
+
+    return results;
+  }
+
+  async claimLeadFollowupEmail(input: {
+    leadSource: "demo_request" | "site_draft";
+    leadId: string;
+    leadEmail: string;
+    step: string;
+    unsubscribeToken: string;
+  }): Promise<boolean> {
+    if (!db) return false;
+    const cleanEmail = input.leadEmail.trim().toLowerCase();
+    const existingCount = await this.countFollowupEmailsForEmail(cleanEmail);
+    if (existingCount >= 3) return false;
+
+    const inserted = await db
+      .insert(leadFollowupEmails)
+      .values({
+        leadSource: input.leadSource,
+        leadId: input.leadId,
+        leadEmail: cleanEmail,
+        step: input.step,
+        status: "claimed",
+        unsubscribeToken: input.unsubscribeToken,
+      })
+      .onConflictDoNothing()
+      .returning({ id: leadFollowupEmails.id });
+
+    return inserted.length > 0;
+  }
+
+  async markLeadFollowupEmailStatus(
+    leadSource: "demo_request" | "site_draft",
+    leadId: string,
+    step: string,
+    status: "sent" | "failed"
+  ): Promise<void> {
+    if (!db) return;
+    await db
+      .update(leadFollowupEmails)
+      .set({
+        status,
+        sentAt: status === "sent" ? new Date() : null,
+      })
+      .where(
+        and(
+          eq(leadFollowupEmails.leadSource, leadSource),
+          eq(leadFollowupEmails.leadId, leadId),
+          eq(leadFollowupEmails.step, step)
+        )
+      );
+  }
+
+  async unsubscribeByToken(token: string): Promise<{ ok: boolean; email?: string }> {
+    if (!db) return { ok: false };
+    const cleanToken = String(token || "").trim();
+    if (cleanToken.length < 16) return { ok: false };
+
+    const [row] = await db
+      .select({
+        leadEmail: leadFollowupEmails.leadEmail,
+        unsubscribeToken: leadFollowupEmails.unsubscribeToken,
+      })
+      .from(leadFollowupEmails)
+      .where(eq(leadFollowupEmails.unsubscribeToken, cleanToken))
+      .limit(1);
+
+    if (!row?.leadEmail) {
+      const [already] = await db
+        .select({ email: emailUnsubscribes.email })
+        .from(emailUnsubscribes)
+        .where(eq(emailUnsubscribes.token, cleanToken))
+        .limit(1);
+      if (already?.email) {
+        return { ok: true, email: already.email };
+      }
+      return { ok: false };
+    }
+
+    const email = row.leadEmail.trim().toLowerCase();
+    await db
+      .insert(emailUnsubscribes)
+      .values({
+        email,
+        token: cleanToken,
+        source: "lead_followup",
+      })
+      .onConflictDoNothing();
+
+    return { ok: true, email };
   }
 }
 

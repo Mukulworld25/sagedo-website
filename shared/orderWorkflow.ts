@@ -138,7 +138,7 @@ export const PACKAGE_CHECKLISTS: Record<string, PackageChecklistItem[]> = {
     {
       id: "wa_collect_number",
       stage: "collect",
-      label: "Verify Business WhatsApp number, business type, top 5 customer FAQs, and team alert destination",
+      label: "Verify Business WhatsApp number, business hours, greeting, away message, FAQs, and quick replies",
     },
     {
       id: "wa_collect_docs",

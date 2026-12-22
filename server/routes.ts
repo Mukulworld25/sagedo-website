@@ -20,6 +20,7 @@ import {
   sendOrderDeliveredEmail,
   sendOrderStatusUpdateEmail,
   sendOrderFeedbackRequestEmail,
+  sendLeadFollowupEmail,
   sendWeeklyDigestEmail,
   sendAccountDeletionEmail,
   sendContactEmail,
@@ -37,7 +38,8 @@ import {
   getPackageChecklist,
   toCustomerSafeOrder,
 } from "../shared/orderWorkflow.js";
-import { verifyCronSecret, runFeedbackReminderCronJob, runWeeklyDigestCronJob } from "./cron.js";
+import { verifyCronSecret, runFeedbackReminderCronJob, runLeadFollowupCronJob, runWeeklyDigestCronJob } from "./cron.js";
+import { computeAvailability } from "../shared/availability.js";
 import { registerWallOfFameRoutes } from "./wall-of-fame.js";
 import { registerSiteDraftRoutes } from "./site-draft.js";
 import { funnelDeps, registerFunnelRoutes, trackFunnelEventServer } from "./funnel.js";
@@ -64,6 +66,7 @@ export const adminDeliveryDeps = {
   storage,
   sendOrderStatusUpdateEmail,
   sendOrderFeedbackRequestEmail,
+  sendLeadFollowupEmail,
   sendWeeklyDigestEmail,
   sendAdminTelegramAlertWithResult,
 };
@@ -2293,6 +2296,7 @@ export async function registerRoutes(app: Express): Promise<void> {
         interests,
         note,
         consent,
+        email_followup_consent,
         honeypot,
         utm_source,
         utm_medium,
@@ -2340,6 +2344,11 @@ export async function registerRoutes(app: Express): Promise<void> {
         return res.status(400).json({ message: 'WhatsApp contact consent is required' });
       }
 
+      const cleanEmail =
+        typeof email === 'string' && /\S+@\S+\.\S+/.test(email.trim())
+          ? email.trim().toLowerCase()
+          : null;
+      const hasEmailFollowupConsent = Boolean(cleanEmail && email_followup_consent === true);
       const enrichedNote = email
         ? [note ? note.trim() : null, `Email: ${email.trim()}`].filter(Boolean).join(' | ')
         : (note ? note.trim() : null);
@@ -2353,6 +2362,9 @@ export async function registerRoutes(app: Express): Promise<void> {
             business_name: normalizedBizName,
             city: normalizedCity,
             whatsapp: contactIdentifier,
+            email: cleanEmail,
+            email_followup_consent: hasEmailFollowupConsent,
+            email_followup_consent_at: hasEmailFollowupConsent ? new Date().toISOString() : null,
             website: website ? website.trim() : null,
             interests: Array.isArray(interests) ? interests : [],
             note: enrichedNote,
@@ -2658,7 +2670,60 @@ export async function registerRoutes(app: Express): Promise<void> {
     }
   });
 
-  // Daily Vercel Cron: one-time 3-day feedback reminder for delivered orders without feedback
+  // Public honest start-date availability (zero PII, computed from config + paid orders in progress)
+  app.get('/api/availability', async (_req, res) => {
+    try {
+      const counts = await adminDeliveryDeps.storage.getActivePaidOrderCounts();
+      const summary = computeAvailability({
+        activeShortOrders: counts.activeShortOrders,
+        activeBuildOrders: counts.activeBuildOrders,
+      });
+      res.setHeader('Cache-Control', 'public, max-age=60');
+      return res.json({ ok: true, ...summary });
+    } catch (error) {
+      console.error("Availability lookup error:", error);
+      const fallback = computeAvailability({ activeShortOrders: 0, activeBuildOrders: 0 });
+      return res.json({ ok: true, ...fallback });
+    }
+  });
+
+  // One-click email unsubscribe (GET for browser link click, POST for RFC 8058 mail clients)
+  app.get('/api/unsubscribe', async (req, res) => {
+    const token = String(req.query?.token || '').trim();
+    try {
+      const result = await adminDeliveryDeps.storage.unsubscribeByToken(token);
+      if (!result.ok) {
+        return res.status(400).type('html').send(
+          `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Unsubscribe | SAGEDO</title></head><body style="font-family:Segoe UI,Arial,sans-serif;background:#0b0f17;color:#f8fafc;padding:40px;max-width:520px;margin:0 auto;"><h1>Invalid or expired link</h1><p>This unsubscribe link could not be verified. If you want to stop follow-up emails, please reply to hello@sagedo.in and we will remove your address right away.</p><p><a href="https://sagedo.in" style="color:#fb7185;">Back to SAGEDO</a></p></body></html>`
+        );
+      }
+      return res.status(200).type('html').send(
+        `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Unsubscribed | SAGEDO</title></head><body style="font-family:Segoe UI,Arial,sans-serif;background:#0b0f17;color:#f8fafc;padding:40px;max-width:520px;margin:0 auto;"><h1>You are unsubscribed</h1><p>You will not receive any more follow-up emails from SAGEDO at this address.</p><p><a href="https://sagedo.in" style="color:#fb7185;">Back to SAGEDO</a></p></body></html>`
+      );
+    } catch (error) {
+      console.error("Unsubscribe GET error:", error);
+      return res.status(500).type('html').send(
+        `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Unsubscribe | SAGEDO</title></head><body style="font-family:Segoe UI,Arial,sans-serif;background:#0b0f17;color:#f8fafc;padding:40px;max-width:520px;margin:0 auto;"><h1>Something went wrong</h1><p>Please try again in a moment or email hello@sagedo.in to unsubscribe.</p></body></html>`
+      );
+    }
+  });
+
+  app.post('/api/unsubscribe', async (req, res) => {
+    const token = String(req.query?.token || req.body?.token || '').trim();
+    try {
+      const result = await adminDeliveryDeps.storage.unsubscribeByToken(token);
+      if (!result.ok) {
+        return res.status(400).json({ ok: false, message: "Invalid or expired unsubscribe token" });
+      }
+      return res.status(200).json({ ok: true, message: "Unsubscribed" });
+    } catch (error) {
+      console.error("Unsubscribe POST error:", error);
+      return res.status(500).json({ ok: false, message: "Failed to unsubscribe" });
+    }
+  });
+
+  // Daily Vercel Cron: 3-day feedback reminders + consent-only day 2 / day 5 lead follow-ups
+  // (No extra Vercel cron added so we stay within the Hobby 2-cron limit.)
   const handleFeedbackReminderCron = async (req: any, res: any) => {
     if (!verifyCronSecret(req.headers.authorization, process.env.CRON_SECRET)) {
       return res.status(401).json({ message: "Unauthorized" });
@@ -2668,7 +2733,17 @@ export async function registerRoutes(app: Express): Promise<void> {
         storage: adminDeliveryDeps.storage,
         sendFeedbackEmail: adminDeliveryDeps.sendOrderFeedbackRequestEmail,
       });
-      return res.json(summary);
+      let leadFollowups: { ok: boolean; checked: number; sent: number; skipped: number; errors: number };
+      try {
+        leadFollowups = await runLeadFollowupCronJob({
+          storage: adminDeliveryDeps.storage,
+          sendLeadFollowupEmail: adminDeliveryDeps.sendLeadFollowupEmail,
+        });
+      } catch (followupErr) {
+        console.error("Lead follow-up cron failed:", followupErr);
+        leadFollowups = { ok: false, checked: 0, sent: 0, skipped: 0, errors: 1 };
+      }
+      return res.json({ ...summary, leadFollowups });
     } catch (error) {
       console.error("Feedback reminder cron failed:", error);
       return res.status(500).json({ message: "Cron job failed" });

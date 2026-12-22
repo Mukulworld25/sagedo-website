@@ -32,6 +32,37 @@ export interface FeedbackReminderCronResult {
   errors: number;
 }
 
+export interface LeadFollowupCronDeps {
+  storage: Pick<
+    IStorage,
+    | "listEligibleFollowupLeads"
+    | "isEmailUnsubscribed"
+    | "hasOrderForEmail"
+    | "countFollowupEmailsForEmail"
+    | "claimLeadFollowupEmail"
+    | "markLeadFollowupEmailStatus"
+  >;
+  sendLeadFollowupEmail: (params: {
+    leadName?: string | null;
+    leadEmail: string;
+    businessName?: string | null;
+    leadSource: "demo_request" | "site_draft";
+    step: "day2" | "day5";
+    unsubscribeToken: string;
+    isTest?: boolean;
+  }) => Promise<AlertChannelResult>;
+  now?: () => Date;
+  isTest?: boolean;
+}
+
+export interface LeadFollowupCronResult {
+  ok: boolean;
+  checked: number;
+  sent: number;
+  skipped: number;
+  errors: number;
+}
+
 export interface WeeklyDigestCronDeps {
   storage: Pick<IStorage, "getWeeklyDigestMetrics">;
   sendDigestEmail: (params: { subject: string; html: string }) => Promise<AlertChannelResult>;
@@ -237,6 +268,120 @@ export async function runFeedbackReminderCronJob(
         errors++;
       }
     } catch {
+      errors++;
+    }
+  }
+
+  return {
+    ok: true,
+    checked: candidates.length,
+    sent,
+    skipped,
+    errors,
+  };
+}
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+export const MAX_FOLLOWUP_EMAILS_PER_LEAD = 3;
+
+/**
+ * Runs consent-only day 2 and day 5 lead follow-ups inside the existing daily cron.
+ * Enforces: valid email + explicit follow-up consent, max 3 emails per lead email ever,
+ * stop when an order is placed or lead unsubscribes, atomic claim before sending.
+ */
+export async function runLeadFollowupCronJob(
+  deps: LeadFollowupCronDeps
+): Promise<LeadFollowupCronResult> {
+  const nowMs = (deps.now ? deps.now() : new Date()).getTime();
+  const candidates = await deps.storage.listEligibleFollowupLeads();
+  let sent = 0;
+  let skipped = 0;
+  let errors = 0;
+
+  for (const lead of candidates) {
+    const email = lead.leadEmail.trim().toLowerCase();
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      skipped++;
+      continue;
+    }
+
+    if (lead.totalSentForEmail >= MAX_FOLLOWUP_EMAILS_PER_LEAD) {
+      skipped++;
+      continue;
+    }
+
+    if (await deps.storage.isEmailUnsubscribed(email)) {
+      skipped++;
+      continue;
+    }
+
+    if (await deps.storage.hasOrderForEmail(email)) {
+      skipped++;
+      continue;
+    }
+
+    const currentCount = await deps.storage.countFollowupEmailsForEmail(email);
+    if (currentCount >= MAX_FOLLOWUP_EMAILS_PER_LEAD) {
+      skipped++;
+      continue;
+    }
+
+    const ageDays = (nowMs - new Date(lead.createdAt).getTime()) / DAY_MS;
+    let stepToSend: "day2" | "day5" | null = null;
+
+    if (ageDays >= 5 && ageDays <= 21 && !lead.sentSteps.includes("day5")) {
+      stepToSend = "day5";
+    } else if (ageDays >= 2 && ageDays < 14 && !lead.sentSteps.includes("day2")) {
+      stepToSend = "day2";
+    }
+
+    if (!stepToSend) {
+      skipped++;
+      continue;
+    }
+
+    const unsubscribeToken = crypto.randomBytes(24).toString("hex");
+    const claimed = await deps.storage.claimLeadFollowupEmail({
+      leadSource: lead.leadSource,
+      leadId: lead.leadId,
+      leadEmail: email,
+      step: stepToSend,
+      unsubscribeToken,
+    });
+
+    if (!claimed) {
+      skipped++;
+      continue;
+    }
+
+    try {
+      const result = await deps.sendLeadFollowupEmail({
+        leadName: lead.leadName,
+        leadEmail: email,
+        businessName: lead.businessName,
+        leadSource: lead.leadSource,
+        step: stepToSend,
+        unsubscribeToken,
+        isTest: deps.isTest,
+      });
+      await deps.storage.markLeadFollowupEmailStatus(
+        lead.leadSource,
+        lead.leadId,
+        stepToSend,
+        result.ok ? "sent" : "failed"
+      );
+      if (result.ok) {
+        sent++;
+      } else {
+        errors++;
+      }
+    } catch {
+      await deps.storage.markLeadFollowupEmailStatus(
+        lead.leadSource,
+        lead.leadId,
+        stepToSend,
+        "failed"
+      );
       errors++;
     }
   }

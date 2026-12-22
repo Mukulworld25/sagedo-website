@@ -122,15 +122,15 @@ export default function BookCall() {
         <title>Book a Founder Strategy Call | SAGEDO Mohali</title>
         <meta
           name="description"
-          content="Talk directly to Mukul Dhiman, founder of SAGEDO. Guaranteed 48-Hour functional prototype with 90% SLA money-back warranty."
+          content="Talk directly to Mukul Dhiman, founder of SAGEDO. 48-Hour functional prototype milestone backed by our 90% milestone-gated Refund Policy."
         />
         <link rel="canonical" href="https://sagedo.in/book-call" />
         <meta property="og:title" content="Book a Founder Strategy Call | SAGEDO Mohali" />
-        <meta property="og:description" content="Talk directly to Mukul Dhiman, founder of SAGEDO. Guaranteed 48-Hour functional prototype with 90% SLA money-back warranty." />
+        <meta property="og:description" content="Talk directly to Mukul Dhiman, founder of SAGEDO. 48-Hour functional prototype milestone backed by our 90% milestone-gated Refund Policy." />
         <meta property="og:url" content="https://sagedo.in/book-call" />
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content="Book a Founder Strategy Call | SAGEDO Mohali" />
-        <meta name="twitter:description" content="Talk directly to Mukul Dhiman, founder of SAGEDO. Guaranteed 48-Hour functional prototype with 90% SLA money-back warranty." />
+        <meta name="twitter:description" content="Talk directly to Mukul Dhiman, founder of SAGEDO. 48-Hour functional prototype milestone backed by our 90% milestone-gated Refund Policy." />
       </Helmet>
 
       <main className="min-h-screen bg-[#09090b] text-white pt-24 pb-20 relative overflow-hidden">
@@ -208,7 +208,7 @@ export default function BookCall() {
                   Every commissioned sprint includes an agreed 48-Hour Functional Prototype milestone. If we fail to deliver a live, functional preview on your agreed schedule:
                 </p>
                 <div className="p-3 rounded-xl bg-black/40 border border-amber-500/20 text-xs text-amber-300 font-bold mb-3">
-                  👉 90% of your advance fee is refunded immediately. Zero excuses. Zero lock-in.
+                  Eligible for a 90% refund of that milestone fee under our Refund Policy (reviewed in 2 to 3 business days, initiated in 3 to 5 business days via Razorpay).
                 </div>
                 <p className="text-[10px] text-neutral-500 italic">
                   (10% covers raw third-party infrastructure and Cloud API provisioning costs).
@@ -528,7 +528,7 @@ export default function BookCall() {
                               </span>
                             </p>
                             <p className="text-[11px] text-neutral-400">
-                              Priority slot reservation with guaranteed 48-Hour Functional Prototype &amp; 90% SLA money-back warranty.
+                              Priority slot reservation with 48-Hour Functional Prototype milestone and 90% milestone-gated Refund Policy.
                             </p>
                           </div>
                         </div>

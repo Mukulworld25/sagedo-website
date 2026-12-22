@@ -40,8 +40,8 @@ export default function RefundPolicy() {
                             </div>
 
                             <div>
-                                <h3 className="font-semibold text-foreground mb-2">48-Hour Functional Prototype & Delivery Timelines</h3>
-                                <p>All builds are backed by our <strong className="text-foreground">48-Hour Functional Prototype Guarantee</strong>. Full production milestones are phased: 7 calendar days for SMB LaunchPad Starter, 10–12 days for LaunchPad Growth, 14 days for Digital Presence Engine, 28 days for Sovereign Revenue Engine™, and 45–60 days for Enterprise Infrastructure.</p>
+                                <h3 className="font-semibold text-foreground mb-2">48-Hour Functional Prototype &amp; Delivery Timelines</h3>
+                                <p>Quick-fix micro packages (full payment only): <strong className="text-foreground">48 hours</strong> for SEO Fix, <strong className="text-foreground">72 hours</strong> for Full Visibility Fix, and WhatsApp Auto-Reply go-live depends on Meta WhatsApp Business verification approval (draft within 24 hours). Larger builds include our <strong className="text-foreground">48-Hour Functional Prototype Guarantee</strong> with phased production delivery: 7 calendar days for SMB LaunchPad Starter, 10 to 12 days for LaunchPad Growth, 14 to 18 days for LaunchPad Scale, 14 days for Digital Presence Engine, 28 days for Sovereign Revenue Engine, and 45 to 60 days for Enterprise Infrastructure.</p>
                             </div>
 
                             <div>
@@ -206,7 +206,7 @@ export default function RefundPolicy() {
                             <p>For orders under split payment plans, deliverables are released in stages corresponding to each payment milestone.</p>
                             <ul className="list-disc pl-6 space-y-2">
                                 <li><strong>50/50 Plan:</strong> Phase 1 deliverables released after 50% payment. Final deliverables released after balance payment.</li>
-                                <li><strong>3-Part Plan:</strong> Deliverables released in 3 stages — after each installment is received.</li>
+                                <li><strong>3-Part Plan:</strong> Deliverables released in 3 stages, after each installment is received.</li>
                                 <li>Final project files, source code, and admin access are transferred only after full payment is complete.</li>
                             </ul>
                         </div>

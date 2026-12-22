@@ -110,6 +110,9 @@ export default function PrivacyPolicy() {
                                 <strong>Speed Test Cache:</strong> Public website addresses entered in our speed test tool and their Google PageSpeed results are cached for 24 hours to prevent duplicate lookups and protect rate limits.
                             </p>
                             <p>
+                                <strong>Optional Lead Follow-Up Emails:</strong> If you provide your email and explicitly consent to follow-up emails on our preview or website draft forms, we may send up to 2 short check-in emails (day 2 and day 5) and never more than 3 total. Every email includes a one-click unsubscribe link, and follow-ups stop automatically if you unsubscribe or place an order.
+                            </p>
+                            <p>
                                 <strong>Consent Gating &amp; Revocation:</strong> Analytics, Clarity heatmaps, and Google Ads stay blocked unless cookie consent is granted (<code className="text-xs bg-muted px-1.5 py-0.5 rounded">cookie-consent: accepted</code>). You may withdraw consent anytime by rejecting cookies or contacting us at hello@sagedo.in.
                             </p>
                         </div>

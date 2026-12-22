@@ -165,10 +165,29 @@ export default function PhoneSpeedAuditSection() {
                 <div
                   role="alert"
                   data-testid="speed-test-error"
-                  className="p-4 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-start gap-3 text-sm text-amber-100"
+                  className="p-4 rounded-xl bg-amber-500/10 border border-amber-500/30 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-sm text-amber-100"
                 >
-                  <AlertTriangle className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
-                  <p>{errorMessage}</p>
+                  <div className="flex items-start gap-3">
+                    <AlertTriangle className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
+                    <p>{errorMessage}</p>
+                  </div>
+                  <Button
+                    type="button"
+                    size="sm"
+                    data-testid="speed-test-error-ask-bruno"
+                    onClick={() => {
+                      const target = inputUrl.trim() || "my website";
+                      const prefill = `Can you run a quick speed check on ${target} and tell me what to fix first?`;
+                      if (typeof window !== "undefined") {
+                        (window as any).__sagedoPendingBrunoMessage = prefill;
+                        window.dispatchEvent(new CustomEvent("sagedo:open-bruno", { detail: { message: prefill } }));
+                      }
+                    }}
+                    className="h-9 px-4 bg-amber-500 hover:bg-amber-400 text-black font-bold text-xs rounded-lg shrink-0 cursor-pointer"
+                  >
+                    <MessageCircle className="w-3.5 h-3.5 mr-1.5" />
+                    Ask Bruno
+                  </Button>
                 </div>
               )}
 

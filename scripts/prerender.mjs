@@ -173,19 +173,19 @@ const routes = [
       <h2>What is SAGEDO?</h2>
       <p>SAGEDO is a Sovereign AI + Human Hybrid Execution Team. We combine AI speed with senior human systems engineering to deliver fast-by-design websites, zero-seat CRMs, and WhatsApp automations with 100% code ownership.</p>
       <h2>How much does SAGEDO cost?</h2>
-      <p>SAGEDO pricing is structured in three tiers: Digital Presence Engine (₹45,000–₹75,000 one-time, AMC ₹15,000/month), Sovereign Revenue Engine™ (₹1,50,000–₹2,50,000 one-time, AMC ₹25,000/month), and Enterprise Infrastructure (starting at ₹3,50,000, AMC ₹35,000/month).</p>
+      <p>Quick fixes start at ₹499 (SEO Fix), ₹999 (WhatsApp Auto-Reply Setup), and ₹1,500 (Full Visibility Fix). LaunchPad builds are ₹15,000, ₹35,000, and ₹50,000. Enterprise Sovereign Suites are ₹45,000 (Digital Presence Engine), ₹1,50,000 (Sovereign Revenue Engine), and starting at ₹3,50,000 (Enterprise Infrastructure).</p>
       <h2>How fast does SAGEDO deliver?</h2>
-      <p>The Digital Presence Engine is live in 14 days or you receive a full refund. Sovereign Revenue Engine™ goes live in 28 days, 10-gate QA certified. Enterprise Infrastructure timelines are scoped per engagement.</p>
+      <p>SEO Fix ships in 48 hours and Full Visibility Fix in 72 hours. WhatsApp Auto-Reply go-live depends on Meta approval (draft in 24 hours). LaunchPad builds ship in 7 to 18 calendar days. Digital Presence Engine ships in 14 calendar days, Sovereign Revenue Engine in 28 calendar days, and Enterprise Infrastructure in 45 to 60 calendar days, all backed by our 90% milestone-gated Refund Policy within 7 days of delivery.</p>
       <h2>Who founded SAGEDO?</h2>
       <p>Mukul Dhiman, systems architect and AI founder. He personally oversees every project.</p>
       <h2>Is SAGEDO available in my city?</h2>
       <p>Yes! SAGEDO serves all of India. Based at SCO-38, Mohali City Centre (Chandigarh Tricity), we work with clients across Delhi, Mumbai, Bangalore, Hyderabad, and all other cities via WhatsApp.</p>
       <h2>How much does an AI website cost in India?</h2>
-      <p>At SAGEDO, a professional AI-powered website starts at ₹45,000 with the Digital Presence Engine — live in 14 days or full refund. Traditional agencies charge ₹2-5 Lakhs.</p>
+      <p>At SAGEDO, a custom Website Design &amp; Development build starts at ₹10,000, LaunchPad Starter is ₹15,000 (7 calendar days), and Digital Presence Engine is ₹45,000 (14 calendar days), backed by our 90% milestone-gated Refund Policy within 7 days of delivery.</p>
       <h2>What is the best budget CRM setup for Indian small businesses?</h2>
-      <p>CRM and revenue automation at SAGEDO is delivered through Sovereign Revenue Engine™ (₹1,50,000–₹2,50,000 one-time, AMC ₹25,000/month) — CRM setup, lead automation, and WhatsApp integration, live in 28 days with 10-gate QA certification.</p>
+      <p>CRM and revenue automation starts with LaunchPad Scale (₹50,000, 14 to 18 calendar days) or standalone Lead Generation &amp; Custom CRM (₹30,000), and full enterprise CRM suites ship via Sovereign Revenue Engine (₹1,50,000, 28 calendar days).</p>
       <h2>How much does a WhatsApp sales bot cost in India?</h2>
-      <p>WhatsApp sales automation at SAGEDO is included in the Sovereign Revenue Engine™ tier (₹1,50,000–₹2,50,000 one-time, AMC ₹25,000/month), live in 28 days with 10-gate QA certification.</p>
+      <p>WhatsApp Auto-Reply Setup starts at ₹999 (go-live depends on Meta approval), and full WhatsApp Automation Bot builds start at ₹8,000.</p>
     `,
   },
 
@@ -424,7 +424,7 @@ const routes = [
     path: '/refund-policy',
     title: "Refund, Cancellation & Delivery | SAGEDO",
     description: "SAGEDO refund, cancellation, and delivery policy including our 48-hour prototype guarantee and support process.",
-    content: `<h1>Refund Policy — SAGEDO</h1><p>Every service has a 48-hour delivery guarantee. If we miss the deadline, you get a full refund. No questions asked.</p>`,
+    content: `<h1>Refund, Cancellation &amp; Delivery Policy</h1><p>Quick-fix micro packages (full payment only): SEO Fix in 48 hours, Full Visibility Fix in 72 hours, and WhatsApp Auto-Reply go-live depends on Meta WhatsApp Business verification approval. Larger builds include a 48-hour functional prototype milestone with 7 to 60 calendar day production windows.</p><p>Cancellation before work starts: 100% refund within 1 hour, 50% after 1 hour before prototype starts. After work begins: Milestone-Gated 90% Money-Back Guarantee within 7 days of delivery if an agreed milestone is missed or fails agreed specifications after revisions (10% covers non-recoverable cloud, API, domain, and gateway costs). Review takes 2 to 3 business days; approved refunds are initiated in 3 to 5 business days via Razorpay.</p>`,
   },
   {
     path: '/grievance-officer',
@@ -437,7 +437,7 @@ const routes = [
   {
     path: '/book-call',
     title: "Book a Founder Strategy Call | SAGEDO Mohali",
-    description: "Talk directly to Mukul Dhiman, founder of SAGEDO. Guaranteed 48-Hour functional prototype with 90% SLA money-back warranty.",
+    description: "Talk directly to Mukul Dhiman, founder of SAGEDO. 48-Hour functional prototype milestone backed by our 90% milestone-gated Refund Policy.",
     content: `<h1>Book a Free Strategy Call with the Founder</h1><p>Talk directly to Mukul Dhiman — systems architect and founder of SAGEDO. Get a brutally honest assessment of where your business stands digitally and exactly what to fix first.</p><h2>What You'll Get</h2><ul><li>5-Point Digital Health Check — Website, SEO, Social, Automation, Lead Capture scored honestly</li><li>Custom Execution Roadmap — Exactly what to build first, how long, and what it costs</li><li>Competitor Analysis — Quick scan of your top 3 competitors</li><li>No-BS Pricing — Transparent quote on the spot</li></ul><p>Book your slot now at sagedo.in/book-call or WhatsApp +91 6284925684</p>`,
   },
 
@@ -945,7 +945,7 @@ const routes = [
       "@type": "FAQPage",
       "mainEntity": [
         { "@type": "Question", "name": "Who signs the Studio Release Certificate?", "acceptedAnswer": { "@type": "Answer", "text": "A senior human engineer signs off after hands-on testing of speed, security, forms, and calculations." } },
-        { "@type": "Question", "name": "How does your 90% refund policy work?", "acceptedAnswer": { "@type": "Answer", "text": "Refund up to 90% within 7 days of delivery if unsatisfied; 10% covers API and setup costs." } }
+        { "@type": "Question", "name": "How does your 90% refund policy work?", "acceptedAnswer": { "@type": "Answer", "text": "If an agreed milestone is missed or does not match agreed specifications after revisions, request a 90% refund within 7 days of delivery; 10% covers non-recoverable API and setup costs." } }
       ]
     })}</script>`,
     content: `

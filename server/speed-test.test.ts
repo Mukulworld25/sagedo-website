@@ -172,6 +172,7 @@ async function runTests() {
     assert.equal(quotaRes.body.ok, false);
     if (!quotaRes.body.ok) {
       assert.equal(quotaRes.body.errorCode, "quota");
+      assert.equal(quotaRes.body.message, "Speed test is being set up. Ask Bruno for a speed check.");
       assert.equal(quotaRes.body.message.includes("\u2014"), false);
     }
 

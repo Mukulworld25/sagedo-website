@@ -903,6 +903,101 @@ export async function sendWeeklyDigestEmail(params: {
   }
 }
 
+export interface LeadFollowupEmailInput {
+  leadName?: string | null;
+  leadEmail: string;
+  businessName?: string | null;
+  leadSource: 'demo_request' | 'site_draft';
+  step: 'day2' | 'day5';
+  unsubscribeToken: string;
+  isTest?: boolean;
+}
+
+/**
+ * Plain-English consent-only lead follow-up email (day 2 or day 5).
+ * English only, zero em dashes, includes one-click unsubscribe token link & RFC 8058 headers.
+ */
+export async function sendLeadFollowupEmail(
+  data: LeadFollowupEmailInput
+): Promise<AlertChannelResult> {
+  const replyTo = getSupportReplyTo();
+  const cleanBiz = (data.businessName || 'your business').replace(/[\u2013\u2014]/g, '-').trim();
+  const isDraft = data.leadSource === 'site_draft';
+  const rawSubject =
+    data.step === 'day2'
+      ? isDraft
+        ? 'Your website draft is ready to review at SAGEDO'
+        : 'Checking in on your SAGEDO preview request'
+      : 'Final check-in from SAGEDO (no pressure)';
+
+  const target = resolveSafeEmailTarget({
+    customerEmail: data.leadEmail,
+    customerName: data.leadName,
+    subject: rawSubject,
+    isTest: data.isTest,
+  });
+
+  if (!EMAIL_RE.test(target.to)) {
+    return { ok: false, status: null, error: 'Invalid lead email' };
+  }
+
+  const unsubUrl = `https://sagedo.in/api/unsubscribe?token=${encodeURIComponent(data.unsubscribeToken)}`;
+  const bodyCopy =
+    data.step === 'day2'
+      ? isDraft
+        ? `Two days ago you saved a website draft with SAGEDO and asked us to follow up. If you want a human review or want to turn that draft into a live website, just reply to this email.`
+        : `Two days ago you asked SAGEDO for a preview for ${sanitize(cleanBiz)}. If you have any questions about next steps or timelines, just reply to this email or check our fixed-price packages.`
+      : `This is our last follow-up email about ${sanitize(cleanBiz)}. If the timing is not right, no problem at all. You can reach us anytime at ${CONTACT.phone} or reply here when you are ready.`;
+
+  const html = `
+    <div style="font-family: 'Segoe UI', Arial, sans-serif; max-width: 600px; margin: 0 auto; background: #111827; color: #f9fafb; padding: 28px; border-radius: 12px;">
+      <p style="color: #f43f5e; font-weight: bold; margin: 0 0 12px 0; font-size: 16px;">${CONTACT.brandName}</p>
+      <p style="font-size: 15px; color: #e5e7eb; line-height: 1.6;">
+        Hi ${sanitize((data.leadName || 'there').replace(/[\u2013\u2014]/g, '-'))},
+      </p>
+      <p style="font-size: 15px; color: #e5e7eb; line-height: 1.6;">
+        ${bodyCopy}
+      </p>
+      <p style="margin: 22px 0;">
+        <a href="https://sagedo.in/orders" style="display: inline-block; background: #e11d48; color: #ffffff; text-decoration: none; font-weight: bold; padding: 12px 20px; border-radius: 8px; font-size: 14px;">
+          View packages and start date
+        </a>
+      </p>
+      <p style="font-size: 13px; color: #9ca3af; line-height: 1.6;">
+        Questions? Reply to ${sanitize(replyTo)} or message us on WhatsApp at ${CONTACT.phone}.<br>
+        The ${CONTACT.brandName} Team
+      </p>
+      <hr style="border: none; border-top: 1px solid #1f2937; margin: 20px 0;" />
+      <p style="font-size: 12px; color: #9ca3af; line-height: 1.5;">
+        You are receiving this email because you gave consent for follow-up updates on sagedo.in.<br>
+        <a href="${unsubUrl}" style="color: #fb7185; text-decoration: underline;">Unsubscribe in one click</a>
+      </p>
+    </div>
+  `.replace(/[\u2013\u2014]/g, '-');
+
+  try {
+    const { error } = await resend.emails.send({
+      from: 'SAGEDO <noreply@sagedo.in>',
+      to: [target.to],
+      replyTo,
+      subject: target.subject.replace(/[\u2013\u2014]/g, '-'),
+      html,
+      headers: {
+        'List-Unsubscribe': `<${unsubUrl}>`,
+        'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click',
+      },
+    });
+    if (error) {
+      const info = logResendFailure('Lead follow-up email error', error);
+      return { ok: false, status: info.status, error: info.message };
+    }
+    return { ok: true, status: 200, error: null };
+  } catch (err) {
+    const info = logResendFailure('Lead follow-up email exception', err);
+    return { ok: false, status: info.status, error: info.message };
+  }
+}
+
 export async function notifyAdmins(subject: string, textBody: string): Promise<void> {
   await Promise.allSettled([
     sendAdminTelegramAlert(`${subject}\n\n${textBody}`),

@@ -54,15 +54,15 @@ export default function BeRemembered() {
         },
         {
           id: "refund_guarantee_card",
-          titleOverride: "7-Day 90% Refund Guarantee",
+          titleOverride: "7-Day 90% Refund Policy",
           priceOverride: "Written SLA",
-          slaOverride: "90% refund within 7 days of delivery if unsatisfied",
+          slaOverride: "90% refund within 7 days if milestone is missed or off-spec",
           descriptionOverride:
-            "We back our human-verified work with a straightforward refund policy so trying SAGEDO carries clear, low-risk protection.",
+            "If an agreed milestone is missed or fails agreed specifications after revisions, request a 90% refund within 7 days of delivery.",
           hrefOverride: "/refund-policy",
           ctaLabel: "Read Refund Policy",
           featuresOverride: [
-            "Up to 90% refund within 7 days if unsatisfied",
+            "Up to 90% milestone-gated refund within 7 days",
             "10% covers direct third-party setup and API costs",
             "Plain-English policy with zero hidden clauses",
           ],
@@ -111,7 +111,7 @@ export default function BeRemembered() {
         {
           question: "How does your 90% refund policy work?",
           answer:
-            "If you are not satisfied within 7 days of delivery, we refund 90% of your payment cleanly, retaining only 10% for third-party API, server setup, and tool usage costs incurred.",
+            "If an agreed milestone is missed or does not match agreed specifications after revisions, you can request a 90% refund within 7 days of delivery. 10% covers non-recoverable third-party API, server setup, and tool costs. Requests are reviewed in 2 to 3 business days.",
         },
         {
           question: "Can we automate Google and Trustpilot reviews safely?",

@@ -192,7 +192,7 @@ export default function StudioReleaseCertificate() {
               </div>
               <div>
                 <span className="text-[10px] uppercase text-[#0B0E14]/60 block font-bold">Warranty Period:</span>
-                <span className="font-bold">30-Day Critical SLA</span>
+                <span className="font-bold">7-Day Tech Warranty</span>
               </div>
             </div>
 

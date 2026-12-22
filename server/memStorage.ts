@@ -33,9 +33,14 @@ import type {
 import type { SiteDraftSpec } from "../shared/site-draft.js";
 import type { SpeedTestResult } from "../shared/speed-test.js";
 import type {
+    EligibleFollowupLead,
     IStorage,
     OrderSummaryItem,
 } from "./storage.js";
+import {
+    classifyOrderWorkBucket,
+    isPaidOrderInProgress,
+} from "../shared/availability.js";
 import {
     type WeeklyDigestMetrics,
     type FunnelAnalyticsSummary,
@@ -63,6 +68,26 @@ export class MemStorage implements IStorage {
     private visitorSignalsMap: Map<string, VisitorSignal> = new Map();
     private speedTestCacheMap: Map<string, { result: SpeedTestResult; expiresAt: Date }> = new Map();
     private usedEmails: Set<string> = new Set();
+    private demoRequestsList: Array<{
+        id: string;
+        name: string;
+        businessName: string;
+        email: string;
+        consent: boolean;
+        emailFollowupConsent: boolean;
+        createdAt: Date;
+    }> = [];
+    private emailUnsubscribesMap: Map<string, { email: string; token: string; unsubscribedAt: Date }> = new Map();
+    private leadFollowupEmailsList: Array<{
+        leadSource: "demo_request" | "site_draft";
+        leadId: string;
+        leadEmail: string;
+        step: string;
+        status: "claimed" | "sent" | "failed";
+        unsubscribeToken: string;
+        claimedAt: Date;
+        sentAt: Date | null;
+    }> = [];
 
     constructor() {
         this.seedData();
@@ -786,5 +811,170 @@ export class MemStorage implements IStorage {
 
     async setSpeedTestCache(normalizedUrl: string, result: SpeedTestResult, expiresAt: Date): Promise<void> {
         this.speedTestCacheMap.set(normalizedUrl, { result, expiresAt });
+    }
+
+    async getActivePaidOrderCounts(): Promise<{ activeShortOrders: number; activeBuildOrders: number }> {
+        let activeShortOrders = 0;
+        let activeBuildOrders = 0;
+        for (const o of this.orders.values()) {
+            if (!isPaidOrderInProgress({ paymentStatus: o.paymentStatus, status: o.status })) {
+                continue;
+            }
+            const bucket = classifyOrderWorkBucket(o.serviceId, o.serviceName);
+            if (bucket === "build") activeBuildOrders += 1;
+            else activeShortOrders += 1;
+        }
+        return { activeShortOrders, activeBuildOrders };
+    }
+
+    /** Test helper to insert consented/unconsented demo leads in unit tests */
+    addDemoLeadForTest(lead: {
+        id: string;
+        name: string;
+        businessName: string;
+        email: string;
+        consent: boolean;
+        emailFollowupConsent: boolean;
+        createdAt: Date;
+    }): void {
+        this.demoRequestsList.push(lead);
+    }
+
+    /** Test helper to force a site_draft createdAt timestamp in unit tests */
+    setSiteDraftCreatedAtForTest(id: string, createdAt: Date): void {
+        const row = this.siteDrafts.get(id);
+        if (row) {
+            this.siteDrafts.set(id, { ...row, createdAt });
+        }
+    }
+
+    async isEmailUnsubscribed(email: string): Promise<boolean> {
+        return this.emailUnsubscribesMap.has(email.trim().toLowerCase());
+    }
+
+    async hasOrderForEmail(email: string): Promise<boolean> {
+        const clean = email.trim().toLowerCase();
+        return Array.from(this.orders.values()).some(
+            (o) => (o.customerEmail || "").trim().toLowerCase() === clean
+        );
+    }
+
+    async countFollowupEmailsForEmail(email: string): Promise<number> {
+        const clean = email.trim().toLowerCase();
+        return this.leadFollowupEmailsList.filter(
+            (r) => r.leadEmail === clean && (r.status === "claimed" || r.status === "sent")
+        ).length;
+    }
+
+    async listEligibleFollowupLeads(): Promise<EligibleFollowupLead[]> {
+        const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        const results: EligibleFollowupLead[] = [];
+
+        const getMeta = (source: "demo_request" | "site_draft", id: string, email: string) => ({
+            sentSteps: this.leadFollowupEmailsList
+                .filter((r) => r.leadSource === source && r.leadId === id && (r.status === "claimed" || r.status === "sent"))
+                .map((r) => r.step),
+            totalSentForEmail: this.leadFollowupEmailsList.filter(
+                (r) => r.leadEmail === email && (r.status === "claimed" || r.status === "sent")
+            ).length,
+        });
+
+        for (const d of this.demoRequestsList) {
+            const email = d.email.trim().toLowerCase();
+            if (!d.consent || !d.emailFollowupConsent || !EMAIL_RE.test(email)) continue;
+            if (this.emailUnsubscribesMap.has(email)) continue;
+            if (await this.hasOrderForEmail(email)) continue;
+            const meta = getMeta("demo_request", d.id, email);
+            results.push({
+                leadSource: "demo_request",
+                leadId: d.id,
+                leadName: d.name,
+                leadEmail: email,
+                businessName: d.businessName,
+                createdAt: d.createdAt,
+                ...meta,
+            });
+        }
+
+        for (const d of this.siteDrafts.values()) {
+            const email = (d.leadEmail || "").trim().toLowerCase();
+            if (!d.consent || !EMAIL_RE.test(email)) continue;
+            if (this.emailUnsubscribesMap.has(email)) continue;
+            if (await this.hasOrderForEmail(email)) continue;
+            const meta = getMeta("site_draft", d.id, email);
+            results.push({
+                leadSource: "site_draft",
+                leadId: d.id,
+                leadName: d.leadName || "there",
+                leadEmail: email,
+                businessName: "your website draft",
+                createdAt: d.createdAt,
+                ...meta,
+            });
+        }
+
+        return results;
+    }
+
+    async claimLeadFollowupEmail(input: {
+        leadSource: "demo_request" | "site_draft";
+        leadId: string;
+        leadEmail: string;
+        step: string;
+        unsubscribeToken: string;
+    }): Promise<boolean> {
+        const cleanEmail = input.leadEmail.trim().toLowerCase();
+        const exists = this.leadFollowupEmailsList.some(
+            (r) => r.leadSource === input.leadSource && r.leadId === input.leadId && r.step === input.step
+        );
+        if (exists) return false;
+        const count = await this.countFollowupEmailsForEmail(cleanEmail);
+        if (count >= 3) return false;
+
+        this.leadFollowupEmailsList.push({
+            leadSource: input.leadSource,
+            leadId: input.leadId,
+            leadEmail: cleanEmail,
+            step: input.step,
+            status: "claimed",
+            unsubscribeToken: input.unsubscribeToken,
+            claimedAt: new Date(),
+            sentAt: null,
+        });
+        return true;
+    }
+
+    async markLeadFollowupEmailStatus(
+        leadSource: "demo_request" | "site_draft",
+        leadId: string,
+        step: string,
+        status: "sent" | "failed"
+    ): Promise<void> {
+        const row = this.leadFollowupEmailsList.find(
+            (r) => r.leadSource === leadSource && r.leadId === leadId && r.step === step
+        );
+        if (!row) return;
+        row.status = status;
+        row.sentAt = status === "sent" ? new Date() : null;
+    }
+
+    async unsubscribeByToken(token: string): Promise<{ ok: boolean; email?: string }> {
+        const cleanToken = String(token || "").trim();
+        if (cleanToken.length < 16) return { ok: false };
+        const row = this.leadFollowupEmailsList.find((r) => r.unsubscribeToken === cleanToken);
+        if (!row) {
+            for (const entry of this.emailUnsubscribesMap.values()) {
+                if (entry.token === cleanToken) return { ok: true, email: entry.email };
+            }
+            return { ok: false };
+        }
+        if (!this.emailUnsubscribesMap.has(row.leadEmail)) {
+            this.emailUnsubscribesMap.set(row.leadEmail, {
+                email: row.leadEmail,
+                token: cleanToken,
+                unsubscribedAt: new Date(),
+            });
+        }
+        return { ok: true, email: row.leadEmail };
     }
 }

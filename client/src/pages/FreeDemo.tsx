@@ -31,6 +31,7 @@ export default function FreeDemo() {
     const [interests, setInterests] = useState<string[]>([]);
     const [note, setNote] = useState('');
     const [consent, setConsent] = useState(false);
+    const [emailFollowupConsent, setEmailFollowupConsent] = useState(false);
 
     // Anti-spam honeypot (hidden from real users)
     const [honeypot, setHoneypot] = useState('');
@@ -111,6 +112,7 @@ export default function FreeDemo() {
             interests,
             note: note.trim() || undefined,
             consent,
+            email_followup_consent: Boolean(email.trim() && emailFollowupConsent),
             utm_source: utmParams.utm_source || undefined,
             utm_medium: utmParams.utm_medium || undefined,
             utm_campaign: utmParams.utm_campaign || undefined,
@@ -212,9 +214,9 @@ export default function FreeDemo() {
                             <span className="text-zinc-400 font-semibold">Contractual Timelines:</span>
                             <span className="text-rose-400 font-bold">24-Hour Preview</span>
                             <span className="text-zinc-600">•</span>
-                            <span className="text-zinc-200">3–7 Days Websites</span>
+                            <span className="text-zinc-200">7–18 Days Websites</span>
                             <span className="text-zinc-600">•</span>
-                            <span className="text-zinc-200">15–30 Days CRMs</span>
+                            <span className="text-zinc-200">14–28 Days CRMs</span>
                         </div>
                     </div>
 
@@ -354,6 +356,19 @@ export default function FreeDemo() {
                                     placeholder="rahul@example.com"
                                     className="bg-zinc-900 border-zinc-700 text-white placeholder:text-zinc-600 focus-visible:ring-rose-500 h-11"
                                 />
+                                {email.trim() && (
+                                    <label className="flex items-start gap-2.5 pt-1 cursor-pointer">
+                                        <Checkbox
+                                            id="emailFollowupConsent"
+                                            checked={emailFollowupConsent}
+                                            onCheckedChange={(checked) => setEmailFollowupConsent(checked === true)}
+                                            className="mt-0.5 border-zinc-600 data-[state=checked]:bg-rose-500 data-[state=checked]:border-rose-500"
+                                        />
+                                        <span className="text-xs text-zinc-400 leading-relaxed select-none">
+                                            Optional: send me up to 2 follow-up emails (day 2 and day 5) about this request. Unsubscribe anytime in one click.
+                                        </span>
+                                    </label>
+                                )}
                             </div>
 
                             <div className="space-y-2">
