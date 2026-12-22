@@ -1315,7 +1315,7 @@ export default function BuildMySite() {
                             className="mt-0.5 rounded border-zinc-700 bg-zinc-900 text-amber-500"
                           />
                           <span>
-                            I agree to let the SAGEDO team contact me about launching this draft website.
+                            I agree to let the SAGEDO team contact me about launching this draft website, including up to 2 follow-up emails (day 2 and day 5). Unsubscribe anytime in one click.
                           </span>
                         </label>
 

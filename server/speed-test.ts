@@ -15,6 +15,9 @@ import {
   type SpeedTestResult,
 } from "../shared/speed-test.js";
 
+export const SPEED_TEST_SETUP_MESSAGE =
+  "Speed test is being set up. Ask Bruno for a speed check.";
+
 const PSI_ENDPOINT = "https://www.googleapis.com/pagespeedonline/v5/runPagespeed";
 const SPEED_TEST_CACHE_TTL_MS = 24 * 60 * 60 * 1000;
 const SPEED_TEST_TIMEOUT_MS = 20_000;
@@ -500,13 +503,18 @@ export async function runSpeedTestLookup(rawUrl: unknown): Promise<{ status: num
     data = null;
   }
 
-  if (resp.status === 429 || data?.error?.status === "RESOURCE_EXHAUSTED") {
+  if (
+    resp.status === 429 ||
+    resp.status === 403 ||
+    data?.error?.status === "RESOURCE_EXHAUSTED" ||
+    data?.error?.status === "PERMISSION_DENIED"
+  ) {
     return {
       status: 200,
       body: {
         ok: false,
         errorCode: "quota",
-        message: "Google PageSpeed's test limit is busy right now. Please try again shortly, or ask Bruno for a manual speed check.",
+        message: SPEED_TEST_SETUP_MESSAGE,
       },
     };
   }

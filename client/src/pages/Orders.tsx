@@ -16,6 +16,7 @@ import { useAuth } from "@/hooks/useAuth";
 import RevealOnScroll from "@/components/ui/RevealOnScroll";
 import OrderActivityFeed from "@/components/OrderActivityFeed";
 import { getOrderStatusMeta } from "@shared/orderWorkflow";
+import { AvailabilityBadge } from "@/components/AvailabilityBadge";
 import { getPricingPackage, PricingPackage, ALL_PACKAGES, MICRO_FUNNEL_PACKAGES, SMB_LAUNCHPAD_PACKAGES, ENTERPRISE_SOVEREIGN_SUITES, calculateDueToday } from "@/config/pricing";
 import { trackOrderPaid } from "@/hooks/useAnalytics";
 import { getStoredVisitorContext } from "@/lib/visitorSignals";
@@ -48,6 +49,11 @@ export default function Orders() {
   const [microPlatform, setMicroPlatform] = useState<"WordPress" | "Wix" | "Shopify" | "Webflow" | "custom" | "other">("WordPress");
   const [microWhatsappNumber, setMicroWhatsappNumber] = useState("");
   const [microBusinessType, setMicroBusinessType] = useState("");
+  const [microBusinessHours, setMicroBusinessHours] = useState("");
+  const [microGreetingMessage, setMicroGreetingMessage] = useState("");
+  const [microAwayMessage, setMicroAwayMessage] = useState("");
+  const [microFaqs, setMicroFaqs] = useState("");
+  const [microQuickReplies, setMicroQuickReplies] = useState("");
   const [orderAmount, setOrderAmount] = useState(0); // Default 0
   const [isRazorpayLoaded, setIsRazorpayLoaded] = useState(false);
   const [isServiceLocked, setIsServiceLocked] = useState(false);
@@ -94,7 +100,17 @@ export default function Orders() {
   const isMicroSeoPackage = selectedPackage?.id === 'seo_fix' || selectedPackage?.id === 'full_visibility_fix';
   const isMicroWhatsappPackage = selectedPackage?.id === 'whatsapp_autoreply';
   const isBriefComplete = isMicroPackage
-    ? (isMicroSeoPackage ? Boolean(microWebsiteUrl.trim()) : Boolean(microWhatsappNumber.trim() && microBusinessType.trim()))
+    ? (isMicroSeoPackage
+        ? Boolean(microWebsiteUrl.trim())
+        : Boolean(
+            microWhatsappNumber.trim() &&
+            microBusinessType.trim() &&
+            microBusinessHours.trim() &&
+            microGreetingMessage.trim() &&
+            microAwayMessage.trim() &&
+            microFaqs.trim() &&
+            microQuickReplies.trim()
+          ))
     : formData.requirements.trim().length > 10;
 
   // Resolve selected service details for the preview panel
@@ -520,7 +536,55 @@ export default function Orders() {
           });
           return;
         }
-        finalRequirements = `Business WhatsApp Number: ${microWhatsappNumber.trim()}\nBusiness Type: ${microBusinessType.trim()}`;
+        if (!microBusinessHours.trim()) {
+          toast({
+            title: "Business Hours Required",
+            description: "Please enter your working days and hours (for example Mon to Sat, 10 AM to 7 PM).",
+            variant: "destructive",
+          });
+          return;
+        }
+        if (!microGreetingMessage.trim()) {
+          toast({
+            title: "Greeting Message Required",
+            description: "Please enter the welcome greeting customers should receive first.",
+            variant: "destructive",
+          });
+          return;
+        }
+        if (!microAwayMessage.trim()) {
+          toast({
+            title: "Away Message Required",
+            description: "Please enter the reply customers should receive after business hours.",
+            variant: "destructive",
+          });
+          return;
+        }
+        if (!microFaqs.trim()) {
+          toast({
+            title: "FAQs Required",
+            description: "Please list the common questions and answers your customers ask.",
+            variant: "destructive",
+          });
+          return;
+        }
+        if (!microQuickReplies.trim()) {
+          toast({
+            title: "Quick Replies Required",
+            description: "Please enter short quick-reply options (for example Price list, Location, Book call).",
+            variant: "destructive",
+          });
+          return;
+        }
+        finalRequirements = [
+          `Business WhatsApp Number: ${microWhatsappNumber.trim()}`,
+          `Business Type: ${microBusinessType.trim()}`,
+          `Business Hours: ${microBusinessHours.trim()}`,
+          `Greeting Message: ${microGreetingMessage.trim()}`,
+          `Away Message: ${microAwayMessage.trim()}`,
+          `FAQs:\n${microFaqs.trim()}`,
+          `Quick Replies:\n${microQuickReplies.trim()}`,
+        ].join("\n\n");
       }
     } else if (formData.deliveryPreference === 'whatsapp') {
       const INDIAN_PHONE_REGEX = /^(?:\+91|0)?[6-9]\d{9}$/;
@@ -711,8 +775,12 @@ export default function Orders() {
                 Place Your Order
               </h1>
               <p className="text-base sm:text-lg text-muted-foreground">
-                Tell us what you need. Our AI + Human execution team delivers within 24–48 hours.
+                Tell us what you need. Micro SEO fixes deliver in 48 hours; website and CRM builds follow each package window below.
               </p>
+              <div className="mt-3 flex flex-wrap items-center justify-center lg:justify-start gap-x-5 gap-y-1.5" data-testid="orders-availability-strip">
+                <AvailabilityBadge bucket="short" compact />
+                <AvailabilityBadge bucket="build" />
+              </div>
             </div>
 
             {/* Results Wall — Real Outcomes from Case Studies */}
@@ -1075,6 +1143,22 @@ export default function Orders() {
 
                     {isMicroWhatsappPackage && (
                       <>
+                        <div className="p-4 rounded-xl bg-amber-500/10 border border-amber-500/25 space-y-2" data-testid="wa-what-we-need-list">
+                          <p className="text-xs font-bold uppercase tracking-wider text-amber-300">
+                            What we need from you
+                          </p>
+                          <ul className="space-y-1 text-xs text-neutral-200 list-disc pl-4">
+                            <li>Business WhatsApp number and business type</li>
+                            <li>Business hours (open days and timings)</li>
+                            <li>Greeting message for new chats</li>
+                            <li>Away message for after-hours messages</li>
+                            <li>Top customer FAQs with short answers</li>
+                            <li>Quick replies (button or shortcut replies)</li>
+                          </ul>
+                          <p className="text-[11px] text-neutral-400 pt-1">
+                            No automated WhatsApp Cloud API or calling runs at checkout. Go-live depends on Meta WhatsApp Business verification approval and our team handles the paperwork with you.
+                          </p>
+                        </div>
                         <div className="space-y-2">
                           <Label htmlFor="micro-whatsapp-number" className="text-foreground">
                             Business WhatsApp Number <span className="text-destructive">*</span>
@@ -1102,6 +1186,81 @@ export default function Orders() {
                             placeholder="For example: Dental clinic, retail store, B2B supplier"
                             required
                             data-testid="input-micro-business-type"
+                            className="glass border-border/50"
+                          />
+                        </div>
+                        <div className="space-y-2">
+                          <Label htmlFor="micro-business-hours" className="text-foreground">
+                            Business Hours <span className="text-destructive">*</span>
+                          </Label>
+                          <Input
+                            id="micro-business-hours"
+                            type="text"
+                            value={microBusinessHours}
+                            onChange={(e) => setMicroBusinessHours(e.target.value)}
+                            placeholder="For example: Mon to Sat, 10:00 AM to 7:00 PM IST"
+                            required
+                            data-testid="input-micro-business-hours"
+                            className="glass border-border/50"
+                          />
+                        </div>
+                        <div className="space-y-2">
+                          <Label htmlFor="micro-greeting-message" className="text-foreground">
+                            Greeting Message <span className="text-destructive">*</span>
+                          </Label>
+                          <Textarea
+                            id="micro-greeting-message"
+                            value={microGreetingMessage}
+                            onChange={(e) => setMicroGreetingMessage(e.target.value)}
+                            placeholder="For example: Hello! Thanks for messaging us. How can we help you today?"
+                            rows={2}
+                            required
+                            data-testid="input-micro-greeting"
+                            className="glass border-border/50"
+                          />
+                        </div>
+                        <div className="space-y-2">
+                          <Label htmlFor="micro-away-message" className="text-foreground">
+                            Away Message <span className="text-destructive">*</span>
+                          </Label>
+                          <Textarea
+                            id="micro-away-message"
+                            value={microAwayMessage}
+                            onChange={(e) => setMicroAwayMessage(e.target.value)}
+                            placeholder="For example: We are closed right now. Leave your message and we will reply when we open."
+                            rows={2}
+                            required
+                            data-testid="input-micro-away"
+                            className="glass border-border/50"
+                          />
+                        </div>
+                        <div className="space-y-2">
+                          <Label htmlFor="micro-faqs" className="text-foreground">
+                            FAQs (Questions and Answers) <span className="text-destructive">*</span>
+                          </Label>
+                          <Textarea
+                            id="micro-faqs"
+                            value={microFaqs}
+                            onChange={(e) => setMicroFaqs(e.target.value)}
+                            placeholder="List 3 to 5 common questions and your short answers."
+                            rows={3}
+                            required
+                            data-testid="input-micro-faqs"
+                            className="glass border-border/50"
+                          />
+                        </div>
+                        <div className="space-y-2">
+                          <Label htmlFor="micro-quick-replies" className="text-foreground">
+                            Quick Replies <span className="text-destructive">*</span>
+                          </Label>
+                          <Textarea
+                            id="micro-quick-replies"
+                            value={microQuickReplies}
+                            onChange={(e) => setMicroQuickReplies(e.target.value)}
+                            placeholder="For example: Price list, Location map, Book appointment, Talk to team"
+                            rows={2}
+                            required
+                            data-testid="input-micro-quick-replies"
                             className="glass border-border/50"
                           />
                         </div>
@@ -1445,7 +1604,7 @@ export default function Orders() {
                     <Shield className="w-5 h-5 text-green-500 shrink-0 mt-0.5" />
                     <div>
                       <p className="text-sm font-bold text-green-400">90% Money-Back Guarantee</p>
-                      <p className="text-xs text-muted-foreground mt-1">Not satisfied? Get 90% of your payment back within 7 days of delivery. 10% retained for API, hosting, and setup costs. <a href="/refund-policy" className="text-primary hover:underline">Full policy →</a></p>
+                      <p className="text-xs text-muted-foreground mt-1">If an agreed milestone is missed or does not match scope after revisions, request a 90% refund within 7 days of delivery. 10% covers third-party API, hosting, and setup costs. <a href="/refund-policy" className="text-primary hover:underline">Full policy</a></p>
                     </div>
                   </div>
                 )}

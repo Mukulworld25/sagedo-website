@@ -268,6 +268,9 @@ export const demoRequests = pgTable("demo_requests", {
   website: text("website"),
   interests: text("interests").array(),
   note: text("note"),
+  email: text("email"),
+  emailFollowupConsent: boolean("email_followup_consent").default(false).notNull(),
+  emailFollowupConsentAt: timestamp("email_followup_consent_at"),
   consent: boolean("consent").default(false).notNull(),
   utmSource: text("utm_source"),
   utmMedium: text("utm_medium"),
@@ -472,4 +475,31 @@ export const speedTestCache = pgTable("speed_test_cache", {
 });
 
 export type SpeedTestCacheRow = typeof speedTestCache.$inferSelect;
+
+// One-click email unsubscribes (RLS enabled, service role only)
+export const emailUnsubscribes = pgTable("email_unsubscribes", {
+  email: varchar("email", { length: 255 }).primaryKey(),
+  token: varchar("token", { length: 128 }).notNull(),
+  source: varchar("source", { length: 64 }).default("lead_followup").notNull(),
+  reason: text("reason"),
+  unsubscribedAt: timestamp("unsubscribed_at").defaultNow().notNull(),
+});
+
+export type EmailUnsubscribe = typeof emailUnsubscribes.$inferSelect;
+
+// Consent-only lead follow-up email log (RLS enabled, service role only; max 3 per email ever)
+export const leadFollowupEmails = pgTable("lead_followup_emails", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  leadSource: varchar("lead_source", { length: 32 }).notNull(),
+  leadId: varchar("lead_id", { length: 128 }).notNull(),
+  leadEmail: varchar("lead_email", { length: 255 }).notNull(),
+  step: varchar("step", { length: 16 }).notNull(),
+  status: varchar("status", { length: 24 }).default("claimed").notNull(),
+  unsubscribeToken: varchar("unsubscribe_token", { length: 128 }).notNull(),
+  claimedAt: timestamp("claimed_at").defaultNow().notNull(),
+  sentAt: timestamp("sent_at"),
+});
+
+export type LeadFollowupEmail = typeof leadFollowupEmails.$inferSelect;
+
 

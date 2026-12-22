@@ -4,9 +4,11 @@ import { ArrowRight, CheckCircle2, ShieldCheck, X } from "lucide-react";
 import SovereignHero from "@/components/SovereignHero";
 import LazyBelowFold from "@/components/LazyBelowFold";
 import { SeoHead } from "@/components/SeoHead";
+import { AvailabilityBadge } from "@/components/AvailabilityBadge";
 
 const SovereignEngineShowcase = React.lazy(() => import("@/components/SovereignEngineShowcase"));
 const SovereignProofViewports = React.lazy(() => import("@/components/SovereignProofViewports"));
+const OurStandardSection = React.lazy(() => import("@/components/OurStandardSection"));
 const PhoneSpeedAuditSection = React.lazy(() => import("@/components/PhoneSpeedAuditSection"));
 const StudioReleaseCertificate = React.lazy(() => import("@/components/StudioReleaseCertificate"));
 const EliteTestimonialsSection = React.lazy(() => import("@/components/EliteTestimonialsSection"));
@@ -150,7 +152,8 @@ export default function Home() {
                     )}
                   </div>
                   <p className="text-3xl sm:text-4xl font-black text-white font-mono mb-4">{card.price}</p>
-                  <p className="text-sm text-neutral-300 leading-relaxed mb-6">{card.description}</p>
+                  <p className="text-sm text-neutral-300 leading-relaxed mb-4">{card.description}</p>
+                  <AvailabilityBadge bucket="short" compact className="mb-5" />
                 </div>
 
                 <Link href={`/orders?package=${card.id}`}>
@@ -188,6 +191,10 @@ export default function Home() {
 
       <LazyBelowFold minHeight={640}>
         <SovereignProofViewports />
+      </LazyBelowFold>
+
+      <LazyBelowFold minHeight={520}>
+        <OurStandardSection />
       </LazyBelowFold>
 
       <LazyBelowFold minHeight={620}>

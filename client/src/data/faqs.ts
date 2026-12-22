@@ -201,7 +201,7 @@ export const faqs: FAQItem[] = [
     {
         id: 'delivery_time',
         question: "How fast do you deliver execution projects?",
-        answer: "Depending on scale, we can deploy a landing page in 24 hours, or a complex automation suite in a few days. Our Hybrid model guarantees extreme speed without sacrificing precision.",
+        answer: "Micro SEO fixes deliver in 48 hours and Full Visibility Fixes in 72 hours. WhatsApp Auto-Reply go-live depends on Meta approval (draft in 24 hours). Custom websites and LaunchPad builds deliver in 7 to 18 calendar days, and full CRM builds in 14 to 28 calendar days, with a 48-hour prototype milestone on eligible builds.",
         keywords: ['fast', 'speed', 'time', 'when', 'deadline', 'urgent', 'turnaround'],
         category: 'service'
     },

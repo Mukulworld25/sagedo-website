@@ -811,7 +811,7 @@ export default function Services() {
                         <div>
                           <div className="absolute top-0 left-0 right-0 flex justify-center -translate-y-1/2">
                             <span className="bg-amber-500 text-black text-xs font-bold px-4 py-1 rounded-full uppercase tracking-wider">
-                              Most Popular — 3 spots left
+                              Most Popular
                             </span>
                           </div>
                           <div className="mb-6 p-3 bg-amber-500 text-black w-fit rounded-xl">
